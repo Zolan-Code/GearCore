@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { RolUsuario, TipoItemInventario } from '@prisma/client';
-import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RepuestosService } from './repuestos.service';
@@ -21,7 +21,7 @@ import { AjusteStockDto } from './dto/ajuste-stock.dto';
 import { ImportarRepuestosDto } from './dto/importar-repuestos.dto';
 
 @Controller('repuestos')
-@UseGuards(SupabaseAuthGuard, RolesGuard)
+@UseGuards(AuthGuard, RolesGuard)
 export class RepuestosController {
   constructor(private readonly repuestosService: RepuestosService) {}
 

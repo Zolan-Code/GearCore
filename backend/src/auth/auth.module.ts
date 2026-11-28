@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
-import { SupabaseAuthGuard } from './supabase-auth.guard';
+import { AuthGuard } from './auth.guard';
 import { RolesGuard } from './roles.guard';
+import { AuthController } from './auth.controller';
 
 @Module({
-  providers: [SupabaseAuthGuard, RolesGuard],
-  exports: [SupabaseAuthGuard, RolesGuard],
+  controllers: [AuthController],
+  providers: [AuthGuard, RolesGuard],
+  exports: [AuthGuard, RolesGuard],
 })
 export class AuthModule {}

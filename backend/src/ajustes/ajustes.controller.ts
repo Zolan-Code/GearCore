@@ -7,14 +7,14 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { RolUsuario } from '@prisma/client';
-import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { AjustesService } from './ajustes.service';
 import { ActualizarConfiguracionDto } from './dto/actualizar-configuracion.dto';
 
 @Controller('ajustes')
-@UseGuards(SupabaseAuthGuard, RolesGuard)
+@UseGuards(AuthGuard, RolesGuard)
 export class AjustesController {
   constructor(private readonly ajustesService: AjustesService) {}
 

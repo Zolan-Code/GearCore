@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { EstadoCotizacion, RolUsuario } from '@prisma/client';
-import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { CotizacionesService } from './cotizaciones.service';
@@ -22,7 +22,7 @@ import { ActualizarCotizacionDto } from './dto/actualizar-cotizacion.dto';
 import { CambiarEstadoCotizacionDto } from './dto/cambiar-estado-cotizacion.dto';
 
 @Controller('cotizaciones')
-@UseGuards(SupabaseAuthGuard, RolesGuard)
+@UseGuards(AuthGuard, RolesGuard)
 export class CotizacionesController {
   constructor(
     private readonly cotizacionesService: CotizacionesService,

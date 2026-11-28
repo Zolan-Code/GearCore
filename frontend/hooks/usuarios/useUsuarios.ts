@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { fetchWithAuth } from '../../lib/api';
-import { supabase } from '../../lib/supabaseClient';
 
 export type Rol = 'ADMINISTRADOR' | 'RECEPCIONISTA' | 'MECANICO';
 
@@ -99,18 +98,10 @@ export function useActualizarMiPerfil() {
 
   return useMutation({
     mutationFn: async ({ nombre }: { nombre: string }) => {
-      const perfilActualizado = await fetchWithAuth<Usuario>('/perfil', {
+      return fetchWithAuth<Usuario>('/perfil', {
         method: 'PATCH',
         body: JSON.stringify({ nombre }),
       });
-
-      try {
-        await supabase.auth.updateUser({ data: { nombre } });
-      } catch (err) {
-        console.warn('No se pudo sincronizar metadata en Supabase Auth:', err);
-      }
-
-      return perfilActualizado;
     },
     onSuccess: (perfilActualizado) => {
       queryClient.setQueryData(['perfil'], perfilActualizado);
@@ -154,20 +145,9 @@ export function useCambiarRolUsuario() {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
       queryClient.invalidateQueries({ queryKey: ['auditoria'] });
 
-      // 2. Si el usuario modificado es el usuario actualmente logueado:
-      try {
-        const { data } = await supabase.auth.getSession();
-        const currentUserId = data.session?.user?.id;
-
-        if (currentUserId && currentUserId === variables.usuarioId) {
-          // Refrescar sesión de Supabase Auth para sincronizar JWT y user_metadata local
-          await supabase.auth.refreshSession();
-
-          // Invalidar y revalidar el perfil activo para que el sidebar se actualice al instante
-          await queryClient.invalidateQueries({ queryKey: ['perfil'] });
-        }
-      } catch (err) {
-        console.warn('Error al sincronizar sesión propia tras cambio de rol:', err);
+      // 2. Si el usuario modificado es el propio, refrescar el perfil para que el sidebar se actualice
+      if (queryClient.getQueryData<Usuario>(['perfil'])?.id === variables.usuarioId) {
+        await queryClient.invalidateQueries({ queryKey: ['perfil'] });
       }
     },
   });
@@ -186,6 +166,23 @@ export function useToggleEstadoUsuario() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
+      queryClient.invalidateQueries({ queryKey: ['auditoria'] });
+    },
+  });
+}
+
+// Mutación: Restablecer contraseña de otro usuario (solo Administrador)
+export function useRestablecerPassword() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ usuarioId, password }: { usuarioId: string; password: string }) => {
+      return fetchWithAuth(`/usuarios/${usuarioId}/password`, {
+        method: 'PATCH',
+        body: JSON.stringify({ password }),
+      });
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['auditoria'] });
     },
   });

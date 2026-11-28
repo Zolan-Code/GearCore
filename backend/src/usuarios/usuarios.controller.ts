@@ -10,16 +10,17 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { RolUsuario } from '@prisma/client';
-import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { UsuariosService } from './usuarios.service';
 import { CrearUsuarioDto } from './dto/crear-usuario.dto';
 import { CambiarRolDto } from './dto/cambiar-rol.dto';
 import { CambiarEstadoDto } from './dto/cambiar-estado.dto';
+import { RestablecerPasswordDto } from './dto/restablecer-password.dto';
 
 @Controller('usuarios')
-@UseGuards(SupabaseAuthGuard, RolesGuard)
+@UseGuards(AuthGuard, RolesGuard)
 @Roles(RolUsuario.ADMINISTRADOR)
 export class UsuariosController {
   constructor(private readonly usuariosService: UsuariosService) {}
@@ -53,5 +54,14 @@ export class UsuariosController {
     @Req() req: any,
   ) {
     return this.usuariosService.cambiarEstado(id, dto, req.user?.id);
+  }
+
+  @Patch(':id/password')
+  async restablecerPassword(
+    @Param('id') id: string,
+    @Body() dto: RestablecerPasswordDto,
+    @Req() req: any,
+  ) {
+    return this.usuariosService.restablecerPassword(id, dto.password, req.user?.id);
   }
 }

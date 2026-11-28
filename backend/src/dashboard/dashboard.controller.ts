@@ -1,6 +1,6 @@
 import { Controller, Get, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { Response } from 'express';
-import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { DashboardService } from './dashboard.service';
@@ -8,7 +8,7 @@ import { DashboardPdfService } from './services/dashboard-pdf.service';
 import { FiltroDashboardDto } from './dto/filtro-dashboard.dto';
 
 @Controller('dashboard')
-@UseGuards(SupabaseAuthGuard, RolesGuard)
+@UseGuards(AuthGuard, RolesGuard)
 export class DashboardController {
   constructor(
     private readonly dashboardService: DashboardService,

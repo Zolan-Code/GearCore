@@ -1,14 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { supabase } from '../../lib/supabaseClient';
+import { fetchWithAuth } from '../../lib/api';
+import { guardarToken } from '../../lib/sesion';
 import styles from './login.module.css';
-
-interface ToastState {
-  title: string;
-  message: string;
-  icon: string;
-}
 
 export default function LoginPage() {
   const [view, setView] = useState<'login' | 'reset'>('login');
@@ -18,14 +13,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [toast, setToast] = useState<ToastState | null>(null);
-
-  function triggerToast(title: string, message: string, icon = 'ℹ️') {
-    setToast({ title, message, icon });
-    setTimeout(() => {
-      setToast(null);
-    }, 4500);
-  }
 
   async function handleLoginSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,18 +21,13 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+      const { token } = await fetchWithAuth<{ token: string }>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim(), password }),
       });
-
-      if (authError) {
-        setError(authError.message);
-        return;
-      }
+      guardarToken(token);
 
       setSuccess('Sesión iniciada correctamente. Redirigiendo...');
-      console.log('Sesión iniciada:', data.session);
       window.location.href = '/';
     } catch (err: any) {
       setError(err?.message || 'Ocurrió un error inesperado al iniciar sesión.');
@@ -54,57 +36,8 @@ export default function LoginPage() {
     }
   }
 
-  async function handleResetSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setSuccess(null);
-
-    if (!email.trim()) {
-      setError('Por favor ingresa tu correo electrónico.');
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/login`,
-      });
-
-      if (resetError) {
-        setError(resetError.message);
-      } else {
-        setSuccess(`Enlace enviado a ${email.trim()}. Revisa tu bandeja de entrada.`);
-        triggerToast('Correo enviado', 'Instrucciones enviadas correctamente a tu correo.', '✓');
-      }
-    } catch (err: any) {
-      setError(err?.message || 'No se pudo enviar el correo de recuperación.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
     <div className={styles.container}>
-      {/* Notificación flotante (Toast) */}
-      {toast && (
-        <div className={styles.toastContainer} role="alert">
-          <span className={styles.toastIcon}>{toast.icon}</span>
-          <div className={styles.toastContent}>
-            <div className={styles.toastTitle}>{toast.title}</div>
-            <div className={styles.toastMessage}>{toast.message}</div>
-          </div>
-          <button
-            type="button"
-            className={styles.toastClose}
-            onClick={() => setToast(null)}
-            aria-label="Cerrar notificación"
-          >
-            ×
-          </button>
-        </div>
-      )}
-
       {/* Columna Izquierda: Logo e Identidad */}
       <div className={styles.heroSide}>
         <div className={styles.heroContent}>
@@ -262,29 +195,11 @@ export default function LoginPage() {
             <>
               <h2 className={styles.cardTitle}>Recuperar Contraseña</h2>
               <p className={styles.cardSubtitle}>
-                Ingresa tu correo para recibir un enlace de restablecimiento.
+                Pide al administrador del taller que restablezca tu contraseña desde
+                «Usuarios y Seguridad». Luego podrás cambiarla en «Mi Perfil».
               </p>
 
-              <form onSubmit={handleResetSubmit} className={styles.form}>
-                <div className={styles.fieldGroup}>
-                  <label className={styles.label}>Correo electrónico</label>
-                  <input
-                    type="email"
-                    placeholder="Ingresa tu correo"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className={styles.input}
-                    required
-                  />
-                </div>
-
-                {error && <div className={styles.errorBanner}>{error}</div>}
-                {success && <div className={styles.successBanner}>{success}</div>}
-
-                <button type="submit" disabled={loading} className={styles.submitBtn}>
-                  {loading ? 'Enviando enlace...' : 'Enviar Enlace'}
-                </button>
-
+              <div className={styles.form}>
                 <a
                   href="#login"
                   onClick={(e) => {
@@ -297,7 +212,7 @@ export default function LoginPage() {
                 >
                   ← Volver a Iniciar Sesión
                 </a>
-              </form>
+              </div>
             </>
           )}
         </div>

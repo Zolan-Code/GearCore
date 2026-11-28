@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import styles from './mi-perfil.module.css';
 import { useMiPerfil, useActualizarMiPerfil, Rol, getNombreRol } from '../../hooks/usuarios/useUsuarios';
-import { supabase } from '../../lib/supabaseClient';
+import { fetchWithAuth } from '../../lib/api';
 
 export default function MiPerfilView() {
   const { data: perfil, isLoading, isError, refetch } = useMiPerfil();
@@ -50,7 +50,7 @@ export default function MiPerfilView() {
     }
   }
 
-  // Manejador: Cambiar Contraseña (Supabase Auth con verificación de contraseña actual)
+  // Manejador: Cambiar Contraseña (el backend verifica la contraseña actual)
   async function handleCambiarPassword(e: React.FormEvent) {
     e.preventDefault();
     setErrorPassword(null);
@@ -79,22 +79,10 @@ export default function MiPerfilView() {
     try {
       setCambiandoPassword(true);
 
-      // 1. Re-autenticar con la contraseña actual para verificar identidad
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: perfil.email,
-        password: passwordActual,
+      await fetchWithAuth('/perfil/password', {
+        method: 'PATCH',
+        body: JSON.stringify({ actual: passwordActual, nueva: password }),
       });
-
-      if (signInError) {
-        throw new Error('La contraseña actual ingresada es incorrecta.');
-      }
-
-      // 2. Si la contraseña actual es válida, actualizar a la nueva
-      const { error: updateError } = await supabase.auth.updateUser({ password });
-
-      if (updateError) {
-        throw updateError;
-      }
 
       setSuccessPassword(true);
       setPasswordActual('');
@@ -237,7 +225,7 @@ export default function MiPerfilView() {
                 value={perfil.email}
                 disabled
                 readOnly
-                title="El correo está vinculado a tu cuenta en Supabase Auth"
+                title="El correo es tu usuario de acceso y no se puede cambiar"
               />
             </div>
 
@@ -285,7 +273,7 @@ export default function MiPerfilView() {
             <div>
               <h3 className={styles.cardTitle}>Cambio de Contraseña</h3>
               <p className={styles.cardSubtitle}>
-                Gestiona tus credenciales de acceso seguras a través de Supabase Auth
+                Cambia la contraseña con la que ingresas a GearCore
               </p>
             </div>
           </div>
@@ -296,7 +284,7 @@ export default function MiPerfilView() {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                <span>¡Contraseña actualizada exitosamente en Supabase!</span>
+                <span>¡Contraseña actualizada exitosamente!</span>
               </div>
             )}
 

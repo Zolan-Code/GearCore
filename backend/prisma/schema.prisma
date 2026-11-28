@@ -1,11 +1,11 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["omitApi"]
 }
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  url      = env("DATABASE_URL")
 }
 
 enum RolUsuario {
@@ -31,6 +31,8 @@ model Perfil {
   rol      RolUsuario @default(MECANICO)
   activo   Boolean    @default(true)
   creadoEn DateTime   @default(now())
+  // Hash bcrypt; nunca se devuelve en la API (omit global en PrismaService)
+  passwordHash String?
 
   ordenesAsignadas      OrdenTrabajo[]         @relation("MecanicoAsignado")
   auditorias            RegistroAuditoria[]

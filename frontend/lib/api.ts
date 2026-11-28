@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient';
+import { borrarToken, obtenerToken } from './sesion';
 
 function getNormalizedApiUrl(): string {
   let url = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api').trim();
@@ -18,38 +18,20 @@ function buildRequestUrl(endpoint: string): string {
 }
 
 /**
- * Obtiene un token de acceso válido de Supabase, refrescándolo si ya expiró o está por expirar.
+ * Token vencido o usuario desactivado: se cierra la sesión y se vuelve al login.
  */
-async function getFreshAccessToken(): Promise<string | null> {
-  try {
-    const sessionPromise = supabase.auth.getSession();
-    const timeoutPromise = new Promise<{ data: { session: null } }>((resolve) =>
-      setTimeout(() => resolve({ data: { session: null } }), 3000)
-    );
-    const { data } = await Promise.race([sessionPromise, timeoutPromise]);
-    let session = data.session;
-
-    // Si no hay sesión o el token expira en menos de 60 segundos, refrescar
-    const nowInSeconds = Math.floor(Date.now() / 1000);
-    if (session && session.expires_at && session.expires_at - nowInSeconds < 60) {
-      const { data: refreshData, error } = await supabase.auth.refreshSession();
-      if (!error && refreshData.session) {
-        session = refreshData.session;
-      }
-    }
-
-    return session?.access_token || null;
-  } catch {
-    return null;
+function sesionExpirada() {
+  borrarToken();
+  if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+    window.location.href = '/login';
   }
 }
 
 export async function fetchWithAuth<T = any>(
   endpoint: string,
   options: RequestInit = {},
-  isRetry = false,
 ): Promise<T> {
-  let token = await getFreshAccessToken();
+  const token = obtenerToken();
 
   const headers = new Headers(options.headers || {});
   if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
@@ -62,7 +44,7 @@ export async function fetchWithAuth<T = any>(
 
   const url = buildRequestUrl(endpoint);
   
-  // Timeout de 30 segundos para soportar operaciones transaccionales hacia Supabase
+  // Timeout de 30 segundos para soportar operaciones transaccionales
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
 
@@ -82,12 +64,8 @@ export async function fetchWithAuth<T = any>(
     clearTimeout(timeoutId);
   }
 
-  // Si el backend responde 401 por token expirado, intentar refrescar una vez y reintentar
-  if (response.status === 401 && !isRetry) {
-    const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
-    if (!refreshError && refreshData.session?.access_token) {
-      return fetchWithAuth<T>(endpoint, options, true);
-    }
+  if (response.status === 401 && token) {
+    sesionExpirada();
   }
 
   const responseData = await response.json().catch(() => null);
@@ -105,9 +83,8 @@ export async function fetchWithAuth<T = any>(
 export async function fetchBlobWithAuth(
   endpoint: string,
   options: RequestInit = {},
-  isRetry = false,
 ): Promise<Blob> {
-  let token = await getFreshAccessToken();
+  const token = obtenerToken();
 
   const headers = new Headers(options.headers || {});
   if (token) {
@@ -135,12 +112,8 @@ export async function fetchBlobWithAuth(
     clearTimeout(timeoutId);
   }
 
-  // Si el backend responde 401 por token expirado, intentar refrescar una vez y reintentar
-  if (response.status === 401 && !isRetry) {
-    const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
-    if (!refreshError && refreshData.session?.access_token) {
-      return fetchBlobWithAuth(endpoint, options, true);
-    }
+  if (response.status === 401 && token) {
+    sesionExpirada();
   }
 
   if (!response.ok) {

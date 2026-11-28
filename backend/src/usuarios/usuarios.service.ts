@@ -4,32 +4,20 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { RolUsuario } from '@prisma/client';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { CrearUsuarioDto } from './dto/crear-usuario.dto';
 import { CambiarRolDto } from './dto/cambiar-rol.dto';
 import { CambiarEstadoDto } from './dto/cambiar-estado.dto';
+import { hashPassword } from '../auth/password';
 
 @Injectable()
 export class UsuariosService {
-  private supabase: SupabaseClient;
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditoriaService: AuditoriaService,
-  ) {
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (!supabaseUrl || !serviceRoleKey) {
-      throw new Error('Variables SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY requeridas en backend/.env');
-    }
-
-    this.supabase = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
-  }
+  ) {}
 
   /**
    * Listar todos los perfiles de usuario con métricas operativas
@@ -50,7 +38,7 @@ export class UsuariosService {
   }
 
   /**
-   * Crear nuevo usuario en Supabase Auth y tabla perfiles (SCRUM-39)
+   * Crear nuevo usuario con contraseña cifrada en la tabla perfiles (SCRUM-39)
    */
   async crear(dto: CrearUsuarioDto, adminUserId?: string) {
     const emailNorm = dto.email.trim().toLowerCase();
@@ -63,27 +51,11 @@ export class UsuariosService {
       throw new BadRequestException(`Ya existe un usuario registrado con el correo ${emailNorm}.`);
     }
 
-    // 2. Crear usuario en Supabase Auth usando Admin API
-    const { data: authUser, error: authError } = await this.supabase.auth.admin.createUser({
-      email: emailNorm,
-      password: dto.password,
-      email_confirm: true,
-      user_metadata: {
-        nombre: dto.nombre.trim(),
-        rol: dto.rol,
-      },
-    });
-
-    if (authError || !authUser.user) {
-      throw new BadRequestException(
-        authError?.message || 'Error al registrar credenciales en el proveedor de autenticación.',
-      );
-    }
-
-    // 3. Crear registro en tabla perfiles de PostgreSQL
+    // 2. Crear registro en tabla perfiles con la contraseña cifrada
     const nuevoPerfil = await this.prisma.perfil.create({
       data: {
-        id: authUser.user.id,
+        id: randomUUID(),
+        passwordHash: await hashPassword(dto.password),
         nombre: dto.nombre.trim(),
         email: emailNorm,
         rol: dto.rol,
@@ -94,7 +66,7 @@ export class UsuariosService {
       },
     });
 
-    // 4. Log de Auditoría (SCRUM-41)
+    // 3. Log de Auditoría (SCRUM-41)
     await this.auditoriaService.registrar({
       usuarioId: adminUserId,
       accion: 'CREACION_USUARIO',
@@ -129,15 +101,6 @@ export class UsuariosService {
         _count: { select: { ordenesAsignadas: true } },
       },
     });
-
-    // Sincronizar metadata en Supabase Auth
-    try {
-      await this.supabase.auth.admin.updateUserById(id, {
-        user_metadata: { rol: dto.rol },
-      });
-    } catch (e) {
-      console.warn('No se pudo sincronizar user_metadata en Supabase Auth:', e);
-    }
 
     // Log de Auditoría (SCRUM-41)
     await this.auditoriaService.registrar({
@@ -182,5 +145,30 @@ export class UsuariosService {
     });
 
     return actualizado;
+  }
+
+  /**
+   * Restablecer la contraseña de un usuario (reemplaza el correo de recuperación de Supabase)
+   */
+  async restablecerPassword(id: string, password: string, adminUserId?: string) {
+    const perfil = await this.prisma.perfil.findUnique({ where: { id } });
+    if (!perfil) {
+      throw new NotFoundException(`Usuario con ID ${id} no encontrado.`);
+    }
+
+    await this.prisma.perfil.update({
+      where: { id },
+      data: { passwordHash: await hashPassword(password) },
+    });
+
+    await this.auditoriaService.registrar({
+      usuarioId: adminUserId,
+      accion: 'RESTABLECER_PASSWORD',
+      entidad: 'Perfil',
+      entidadId: id,
+      detalles: `Contraseña restablecida para el usuario ${perfil.nombre}.`,
+    });
+
+    return { ok: true };
   }
 }

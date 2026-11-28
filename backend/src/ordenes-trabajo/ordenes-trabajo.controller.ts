@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { EstadoOT, RolUsuario } from '@prisma/client';
-import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { OrdenesTrabajoService } from './ordenes-trabajo.service';
@@ -22,7 +22,7 @@ import { RegistrarHorasDto } from './dto/registrar-horas.dto';
 import { AgregarRepuestoOTDto } from './dto/agregar-repuesto-ot.dto';
 
 @Controller('ordenes-trabajo')
-@UseGuards(SupabaseAuthGuard, RolesGuard)
+@UseGuards(AuthGuard, RolesGuard)
 export class OrdenesTrabajoController {
   constructor(private readonly ordenesService: OrdenesTrabajoService) {}
 

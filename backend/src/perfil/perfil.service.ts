@@ -1,6 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActualizarPerfilDto } from './dto/actualizar-perfil.dto';
+import { CambiarPasswordDto } from './dto/cambiar-password.dto';
+import { hashPassword, passwordCorrecta } from '../auth/password';
 
 @Injectable()
 export class PerfilService {
@@ -31,5 +33,26 @@ export class PerfilService {
     });
 
     return perfil;
+  }
+
+  /**
+   * Cambia la contraseña propia verificando primero la actual
+   */
+  async cambiarPassword(userId: string, dto: CambiarPasswordDto) {
+    const perfil = await this.prisma.perfil.findUnique({
+      where: { id: userId },
+      omit: { passwordHash: false },
+    });
+
+    if (!perfil || !(await passwordCorrecta(dto.actual, perfil.passwordHash))) {
+      throw new BadRequestException('La contraseña actual ingresada es incorrecta.');
+    }
+
+    await this.prisma.perfil.update({
+      where: { id: userId },
+      data: { passwordHash: await hashPassword(dto.nueva) },
+    });
+
+    return { ok: true };
   }
 }

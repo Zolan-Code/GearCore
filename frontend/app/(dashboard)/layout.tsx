@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams, useRouter } from 'next/navigation';
 import { useQueryClient, QueryClient } from '@tanstack/react-query';
-import { supabase } from '../../lib/supabaseClient';
+import { borrarToken, obtenerToken } from '../../lib/sesion';
 import { fetchWithAuth } from '../../lib/api';
 import styles from '../page.module.css';
 import { useInactivityTimeout } from '../../hooks/useInactivityTimeout';
@@ -390,49 +390,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
     async function loadUser() {
       try {
-        const sessionPromise = supabase.auth.getSession();
-        const timeoutPromise = new Promise<{ data: { session: null } }>((resolve) =>
-          setTimeout(() => resolve({ data: { session: null } }), 3000)
-        );
-        const { data } = await Promise.race([sessionPromise, timeoutPromise]);
-
-        if (!data.session?.user) {
+        if (!obtenerToken()) {
           window.location.href = '/login';
           return;
         }
 
-        const authUser = data.session.user;
-
-        try {
-          const perfilBD = await fetchWithAuth<UserProfile>('/perfil');
-          if (perfilBD && isMounted) {
-            queryClient.setQueryData(['perfil'], perfilBD);
-            setUser({
-              id: perfilBD.id,
-              email: perfilBD.email,
-              nombre: perfilBD.nombre || authUser.user_metadata?.nombre || authUser.email?.split('@')[0],
-              rol: (perfilBD.rol || 'MECANICO') as Rol,
-            });
-            setLoading(false);
-            return;
-          }
-        } catch (err) {
-          console.warn('No se pudo cargar perfil desde API, usando fallback:', err);
-        }
-
-        if (isMounted) {
-          const rol = (authUser.user_metadata?.rol || 'MECANICO') as Rol;
+        const perfilBD = await fetchWithAuth<UserProfile>('/perfil');
+        if (perfilBD && isMounted) {
+          queryClient.setQueryData(['perfil'], perfilBD);
           setUser({
-            id: authUser.id,
-            email: authUser.email || '',
-            nombre: authUser.user_metadata?.nombre || authUser.email?.split('@')[0],
-            rol: rol,
+            id: perfilBD.id,
+            email: perfilBD.email,
+            nombre: perfilBD.nombre || perfilBD.email.split('@')[0],
+            rol: (perfilBD.rol || 'MECANICO') as Rol,
           });
           setLoading(false);
         }
       } catch (err) {
+        // Sin perfil no hay rol ni permisos: volver al login, que muestra el error del servidor
         console.error('Error al inicializar sesión:', err);
-        if (isMounted) setLoading(false);
+        window.location.href = '/login';
       }
     }
 
@@ -445,7 +422,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   async function handleLogout() {
     queryClient.clear();
-    await supabase.auth.signOut();
+    borrarToken();
     window.location.href = '/login';
   }
 

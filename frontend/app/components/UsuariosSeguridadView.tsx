@@ -8,6 +8,7 @@ import {
   useCrearUsuario,
   useCambiarRolUsuario,
   useToggleEstadoUsuario,
+  useRestablecerPassword,
   Usuario,
   Rol,
 } from '../../hooks/usuarios/useUsuarios';
@@ -54,6 +55,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
   const crearUsuarioMutation = useCrearUsuario();
   const cambiarRolMutation = useCambiarRolUsuario();
   const toggleEstadoMutation = useToggleEstadoUsuario();
+  const restablecerPasswordMutation = useRestablecerPassword();
 
   const [actualizandoId, setActualizandoId] = useState<string | null>(null);
 
@@ -178,6 +180,42 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
     });
   }
 
+  // Restablecer contraseña: genera una clave temporal que el admin entrega al usuario
+  function handleRestablecerPassword(u: Usuario) {
+    setConfirmModal({
+      title: '¿Restablecer contraseña?',
+      message: `Se generará una contraseña temporal para ${u.nombre}.`,
+      subMessage: 'Su contraseña actual dejará de funcionar. Podrá cambiar la temporal en «Mi Perfil».',
+      confirmText: 'Sí, Restablecer',
+      cancelText: 'Cancelar',
+      tipo: 'warning',
+      onConfirm: async () => {
+        const letras = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const temporal = Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => letras[b % letras.length]).join('');
+        try {
+          setConfirmLoading(true);
+          await restablecerPasswordMutation.mutateAsync({ usuarioId: u.id, password: temporal });
+          setConfirmModal(null);
+          setNotifyModal({
+            title: 'Contraseña Restablecida',
+            message: `Contraseña temporal de ${u.nombre}: ${temporal}`,
+            subMessage: 'Anótala y entrégasela al usuario. No se volverá a mostrar.',
+            tipo: 'success',
+          });
+        } catch (err: any) {
+          setConfirmModal(null);
+          setNotifyModal({
+            title: 'Error al Restablecer',
+            message: err.message || 'No se pudo restablecer la contraseña.',
+            tipo: 'error',
+          });
+        } finally {
+          setConfirmLoading(false);
+        }
+      },
+    });
+  }
+
   if (userRole !== 'ADMINISTRADOR') {
     return (
       <div className={styles.emptyState}>
@@ -248,7 +286,15 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
                   </div>
                 </div>
 
-                <div className={styles.userCardHeaderRight}>
+                <div className={`${styles.userCardHeaderRight} ${styles.actionBtnsRow}`}>
+                  <button
+                    type="button"
+                    className={styles.btnIconAction}
+                    onClick={() => handleRestablecerPassword(u)}
+                    aria-label={`Restablecer contraseña de ${u.nombre}`}
+                  >
+                    Restablecer clave
+                  </button>
                   <button
                     type="button"
                     role="switch"
@@ -387,21 +433,31 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
             sortable: false,
             filterable: false,
             cell: (u) => (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={u.activo}
-                className={`${styles.toggleSwitch} ${
-                  u.activo ? styles.toggleSwitchOn : styles.toggleSwitchOff
-                }`}
-                disabled={actualizandoId === u.id}
-                onClick={() => handleToggleEstado(u)}
-                title={u.activo ? `Desactivar usuario (${u.nombre})` : `Activar usuario (${u.nombre})`}
-                aria-label={u.activo ? `Desactivar usuario ${u.nombre}` : `Activar usuario ${u.nombre}`}
-              >
-                <span className={styles.toggleThumb} />
-                <span className={styles.toggleText}>{u.activo ? 'ON' : 'OFF'}</span>
-              </button>
+              <div className={styles.actionBtnsRow} style={{ justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className={styles.btnIconAction}
+                  onClick={() => handleRestablecerPassword(u)}
+                  aria-label={`Restablecer contraseña de ${u.nombre}`}
+                >
+                  Restablecer clave
+                </button>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={u.activo}
+                  className={`${styles.toggleSwitch} ${
+                    u.activo ? styles.toggleSwitchOn : styles.toggleSwitchOff
+                  }`}
+                  disabled={actualizandoId === u.id}
+                  onClick={() => handleToggleEstado(u)}
+                  title={u.activo ? `Desactivar usuario (${u.nombre})` : `Activar usuario (${u.nombre})`}
+                  aria-label={u.activo ? `Desactivar usuario ${u.nombre}` : `Activar usuario ${u.nombre}`}
+                >
+                  <span className={styles.toggleThumb} />
+                  <span className={styles.toggleText}>{u.activo ? 'ON' : 'OFF'}</span>
+                </button>
+              </div>
             ),
           },
         ]}
