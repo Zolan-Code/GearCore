@@ -1,0 +1,75 @@
+.figura {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Marco fijo: la foto o la silueta siempre ocupan el mismo espacio */
+.marco {
+  width: 240px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.silueta {
+  width: 100%;
+  height: auto;
+  --carroceria: #c9ced4;
+  --rueda: #2f3237;
+  transition: opacity 0.2s ease;
+}
+
+:global([data-theme="dark"]) .silueta {
+  --carroceria: #4a4f57;
+  --rueda: #111316;
+}
+
+.tenue {
+  opacity: 0.45;
+}
+
+.cuerpo {
+  fill: var(--carroceria);
+}
+
+.ventana {
+  fill: var(--bg-surface);
+  opacity: 0.85;
+}
+
+.rueda {
+  fill: var(--rueda);
+}
+
+.llanta {
+  fill: var(--carroceria);
+}
+
+.sombra {
+  fill: rgba(0, 0, 0, 0.08);
+}
+
+:global([data-theme="dark"]) .sombra {
+  fill: rgba(0, 0, 0, 0.45);
+}
+
+.leyenda {
+  font-size: 12px;
+  color: var(--text-muted);
+}

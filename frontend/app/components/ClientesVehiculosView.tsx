@@ -1378,102 +1378,108 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
         <div className={styles.modalOverlay}>
           <div className={styles.modalCard} style={{ maxWidth: '620px' }}>
             <div className={styles.modalHeader}>
-              <h3>Ficha del Cliente</h3>
+              <h3>Ficha del cliente</h3>
               <button
                 type="button"
                 className={styles.modalClose}
                 onClick={() => setShowClienteDetailModal(false)}
+                aria-label="Cerrar ficha del cliente"
               >
                 ✕
               </button>
             </div>
 
             {loadingClienteModal ? (
-              <p style={{ fontSize: '13px', color: '#64748b', padding: '16px 0' }}>
-                Cargando información del cliente...
-              </p>
+              <p className={styles.fichaCargando}>Cargando ficha del cliente…</p>
             ) : selectedClienteModal ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <div className={styles.ficha}>
+                <div className={styles.fichaCabecera}>
                   <div>
-                    <h4 style={{ fontSize: '18px', color: 'var(--text-primary)', fontWeight: '700' }}>
-                      {selectedClienteModal.nombre}
-                    </h4>
-                    <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                      Cliente registrado el {new Date(selectedClienteModal.creadoEn).toLocaleDateString('es-CL')}
+                    <h4 className={styles.fichaNombre}>{selectedClienteModal.nombre}</h4>
+                    <p className={styles.fichaDato}>
+                      Cliente desde el {new Date(selectedClienteModal.creadoEn).toLocaleDateString('es-CL')}
                     </p>
                   </div>
-                  <span className={styles.rutBadge} style={{ fontSize: '13px', padding: '4px 8px' }}>
-                    {selectedClienteModal.rut}
-                  </span>
+                  <p className={styles.fichaDato}>RUT {selectedClienteModal.rut}</p>
                 </div>
 
-                <div className={styles.specsGrid} style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}>
-                  <div className={styles.specItem}>
-                    <span>Teléfono</span>
-                    <strong>{selectedClienteModal.telefono || 'No registrado'}</strong>
+                <dl className={styles.fichaContacto}>
+                  <div>
+                    <dt>Teléfono</dt>
+                    <dd>
+                      {selectedClienteModal.telefono ? (
+                        <a href={`tel:${selectedClienteModal.telefono}`} className={styles.fichaEnlace}>
+                          {selectedClienteModal.telefono}
+                        </a>
+                      ) : (
+                        'No registrado'
+                      )}
+                    </dd>
                   </div>
-                  <div className={styles.specItem}>
-                    <span>Correo electrónico</span>
-                    <strong>{selectedClienteModal.email || 'No registrado'}</strong>
+                  <div>
+                    <dt>Correo electrónico</dt>
+                    <dd>
+                      {selectedClienteModal.email ? (
+                        <a href={`mailto:${selectedClienteModal.email}`} className={styles.fichaEnlace}>
+                          {selectedClienteModal.email}
+                        </a>
+                      ) : (
+                        'No registrado'
+                      )}
+                    </dd>
                   </div>
-                </div>
+                </dl>
 
                 <div>
-                  <div className={styles.sectionHeader} style={{ marginBottom: '8px' }}>
-                    <h4 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                      Vehículos Asociados ({selectedClienteModal.vehiculos?.length || 0})
+                  <div className={styles.fichaSeccion}>
+                    <h4 className={styles.fichaSeccionNombre}>
+                      Vehículos ({selectedClienteModal.vehiculos?.length || 0})
                     </h4>
                     <button
                       type="button"
                       className={styles.btnSecondary}
-                      style={{ padding: '5px 12px', fontSize: '12px' }}
                       onClick={() => {
                         setShowClienteDetailModal(false);
                         handleAbrirModalVehiculo(selectedClienteModal.id);
                       }}
                     >
-                      + Asociar Vehículo
+                      Agregar vehículo
                     </button>
                   </div>
 
                   {selectedClienteModal.vehiculos && selectedClienteModal.vehiculos.length > 0 ? (
-                    <div className={styles.clientVehicleList}>
+                    <ul className={styles.clientVehicleList}>
                       {selectedClienteModal.vehiculos.map((v) => (
-                        <div key={v.id} className={styles.clientVehicleCard}>
-                          <div className={styles.clientVehicleInfo}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <span className={styles.patentePlateMini}>{v.patente}</span>
-                              <span className={styles.clientVehicleTitle}>
-                                {v.marca} {v.modelo}
-                              </span>
-                            </div>
-                            <span className={styles.clientVehicleMeta}>
-                              Año: {v.anio || '—'} • {v.kilometraje ? `${v.kilometraje.toLocaleString()} km` : 'Sin km'} {v.vin ? `• VIN: ${v.vin}` : ''}
-                            </span>
-                          </div>
+                        <li key={v.id}>
                           <button
                             type="button"
-                            className={styles.btnViewVehicle}
+                            className={styles.clientVehicleCard}
                             onClick={() => {
                               setShowClienteDetailModal(false);
                               handleSelectVehiculo(v);
                             }}
+                            aria-label={`Abrir ficha del vehículo ${v.patente}`}
                           >
-                            <span>Ver historial</span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="9 18 15 12 9 6" />
-                            </svg>
+                            <span className={styles.patentePlateMini}>{v.patente}</span>
+                            <span className={styles.clientVehicleInfo}>
+                              <span className={styles.clientVehicleTitle}>
+                                {v.marca} {v.modelo}
+                              </span>
+                              <span className={styles.clientVehicleMeta}>
+                                {[v.anio, v.kilometraje ? `${v.kilometraje.toLocaleString('es-CL')} km` : null, v.vin ? `VIN ${v.vin}` : null]
+                                  .filter(Boolean)
+                                  .join(', ') || 'Sin datos técnicos'}
+                              </span>
+                            </span>
+                            <span className={styles.clientVehicleVer}>Ver ficha</span>
                           </button>
-                        </div>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   ) : (
-                    <div className={styles.emptyState} style={{ padding: '20px', marginTop: '6px' }}>
-                      <div className={styles.emptyStateText} style={{ fontSize: '12px' }}>
-                        Este cliente aún no tiene vehículos registrados.
-                      </div>
-                    </div>
+                    <p className={styles.fichaVacio}>
+                      Este cliente todavía no tiene vehículos. Agrégale uno con «Agregar vehículo».
+                    </p>
                   )}
                 </div>
 
@@ -1488,7 +1494,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                 </div>
               </div>
             ) : (
-              <p style={{ fontSize: '13px', color: '#ef4444' }}>No se pudo cargar la información del cliente.</p>
+              <p className={styles.fichaError}>No se pudo cargar la ficha. Cierra y vuelve a abrirla.</p>
             )}
           </div>
         </div>

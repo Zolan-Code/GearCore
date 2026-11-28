@@ -745,26 +745,6 @@
   color: #64748b;
 }
 
-.btnViewVehicle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #1e1b4b;
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-}
-
-.btnViewVehicle:hover {
-  background: #2e2870;
-}
-
 /* Modal */
 .modalOverlay {
   position: fixed;
@@ -1226,12 +1206,6 @@
     gap: 10px !important;
   }
 
-  .clientVehicleCard .btnViewVehicle {
-    width: 100% !important;
-    justify-content: center !important;
-    padding: 8px 12px !important;
-  }
-
   .modalFooter button {
     flex: 1;
     justify-content: center;
@@ -1496,4 +1470,225 @@ td .clientPhoneLink:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Imagen del vehículo (foto o silueta) en el espacio libre del encabezado */
+.vehicleRenderWrapper {
+  height: auto;
+  max-width: 260px;
+  min-width: 180px;
+}
+
+/* Patente: Barlow, sin monoespaciada */
+.plateText {
+  font-family: var(--fuente-marca), sans-serif;
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: 0.08em;
+}
+
+.plateCountry {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.chilePlateBadge {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.vehicleTitle h3 {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.vehicleTitle p {
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------------
+ * Ficha del cliente (modal)
+ * ------------------------------------------------------------------ */
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fichaCargando,
+.fichaVacio,
+.fichaError {
+  font-size: 14px;
+  color: var(--text-secondary);
+  padding: 8px 0;
+}
+
+.fichaError {
+  color: #b42318;
+}
+
+.fichaCabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fichaNombre {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.fichaDato {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.fichaContacto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.fichaContacto dt {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.fichaContacto dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.fichaEnlace {
+  color: #15708f;
+  text-decoration: none;
+}
+
+.fichaEnlace:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:global([data-theme="dark"]) .fichaEnlace {
+  color: #6cc8e8;
+}
+
+.fichaSeccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.fichaSeccionNombre {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Lista de vehículos: filas completas clicables */
+.clientVehicleList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+  max-height: 300px;
+}
+
+.clientVehicleList li + li .clientVehicleCard {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.clientVehicleCard {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 6px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.clientVehicleCard:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-subtle);
+}
+
+.clientVehicleCard:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: -2px;
+}
+
+.clientVehicleTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.clientVehicleMeta {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.clientVehicleVer {
+  font-size: 14px;
+  font-weight: 500;
+  color: #15708f;
+}
+
+:global([data-theme="dark"]) .clientVehicleVer {
+  color: #6cc8e8;
+}
+
+/* Patente mini: placa clara con Barlow, igual que la patente grande */
+.patentePlateMini {
+  min-width: 84px;
+  justify-content: center;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 4px;
+  font-family: var(--fuente-marca), sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+}
+
+@media (max-width: 640px) {
+  .fichaContacto {
+    grid-template-columns: 1fr;
+  }
+
+  .clientVehicleCard {
+    grid-template-columns: auto 1fr;
+  }
+
+  .clientVehicleVer {
+    display: none;
+  }
 }
