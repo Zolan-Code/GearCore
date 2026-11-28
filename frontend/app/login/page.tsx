@@ -5,17 +5,6 @@ import { fetchWithAuth } from '../../lib/api';
 import { guardarToken } from '../../lib/sesion';
 import styles from './login.module.css';
 
-// Etapas reales de una orden de trabajo (enum EstadoOT del backend)
-const ETAPAS_OT = [
-  'Recibido',
-  'Diagnóstico',
-  'Cotización',
-  'Aprobado',
-  'En reparación',
-  'Control de calidad',
-  'Entregado',
-];
-
 // Cuentas de prueba (seed del backend: npm run seed:users)
 const CUENTAS_PRUEBA = [
   { rol: 'Administrador', email: 'admin@gearcore.cl' },
@@ -69,18 +58,9 @@ export default function LoginPage() {
           <span className={styles.marcaNombre}>GearCore</span>
         </div>
 
-        <div className={styles.flujo}>
-          <p className={styles.flujoIntro}>
-            Cada orden de trabajo, desde la recepción del vehículo hasta su entrega.
-          </p>
-          <ol className={styles.etapas}>
-            {ETAPAS_OT.map((etapa) => (
-              <li key={etapa}>{etapa}</li>
-            ))}
-          </ol>
-        </div>
-
-        <p className={styles.panelPie}>Inventario, cotizaciones y clientes en el mismo sistema.</p>
+        <p className={styles.declaracion}>
+          Órdenes de trabajo, inventario, cotizaciones y clientes de tu taller, en un solo sistema.
+        </p>
       </aside>
 
       <section className={styles.acceso} aria-labelledby="encabezado-login">

@@ -17,8 +17,6 @@
   --foco: #1fa8d1;
   --panel: #23262b;
   --panel-texto: #e6e8eb;
-  --panel-texto-2: #9aa1aa;
-  --panel-linea: #3b3f46;
 
   min-height: 100vh;
   display: grid;
@@ -40,7 +38,6 @@
   --boton-texto: #16181b;
   --enlace: #6cc8e8;
   --panel: #0f1113;
-  --panel-linea: #2c3036;
 }
 
 /* Panel de marca */
@@ -67,66 +64,14 @@
   letter-spacing: 0.01em;
 }
 
-.flujo,
-.panelPie {
+.declaracion {
   display: none;
-}
-
-.flujoIntro {
-  max-width: 34ch;
-  font-size: 17px;
-  line-height: 1.45;
+  max-width: 30ch;
+  font-family: var(--fuente-marca), system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
   color: var(--panel-texto);
-  margin-bottom: 28px;
-}
-
-/* Las 7 etapas son una secuencia real: numeradas y unidas por una línea */
-.etapas {
-  list-style: none;
-  counter-reset: etapa;
-  padding: 0;
-  margin: 0;
-}
-
-.etapas li {
-  counter-increment: etapa;
-  position: relative;
-  padding: 0 0 18px 40px;
-  font-size: 15px;
-  line-height: 24px;
-  color: var(--panel-texto-2);
-}
-
-.etapas li::before {
-  content: counter(etapa);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--panel-linea);
-  border-radius: 50%;
-  font-size: 12px;
-  line-height: 22px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  color: var(--panel-texto-2);
-  background: var(--panel);
-}
-
-.etapas li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 12px;
-  top: 24px;
-  bottom: 0;
-  width: 1px;
-  background: var(--panel-linea);
-}
-
-.panelPie {
-  font-size: 14px;
-  color: var(--panel-texto-2);
 }
 
 /* Acceso */
@@ -377,8 +322,7 @@
     padding: 40px 48px;
   }
 
-  .flujo,
-  .panelPie {
+  .declaracion {
     display: block;
   }
 
