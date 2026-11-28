@@ -1,0 +1,509 @@
+/*
+ * Dashboard sobrio: paneles planos con línea fina, cifras en Barlow Condensed,
+ * un solo acento (cian) para enlaces. Coherente con el login y el marco.
+ * Nombres de clase sin "title"/"Subtitle"/"kpiValue" para no chocar con globals.css.
+ */
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+
+.pagina {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.bajada {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.actualizando {
+  color: var(--text-muted);
+}
+
+.filtros {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* (0,2,1) para ganar a la regla móvil de .dateFieldWrapper label en page.module.css */
+.encabezado .filtros label {
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-secondary);
+}
+
+.filtros input {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.filtros input:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 1px;
+}
+
+.botonPrincipal {
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 4px;
+  background: #23262b;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.botonPrincipal:hover:not(:disabled) {
+  background: #34383e;
+}
+
+.botonPrincipal:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+:global([data-theme="dark"]) .botonPrincipal {
+  background: #e9ebee;
+  color: #16181b;
+}
+
+:global([data-theme="dark"]) .botonPrincipal:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.botonTexto {
+  height: 38px;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Enlaces: único uso del acento */
+.enlace,
+.enlaceSuave {
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  color: #15708f;
+}
+
+.enlaceSuave {
+  color: var(--text-secondary);
+}
+
+.enlace:hover,
+.enlaceSuave:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:global([data-theme="dark"]) .enlace {
+  color: #6cc8e8;
+}
+
+.enlace:focus-visible,
+.enlaceSuave:focus-visible,
+.etapa:focus-visible,
+.rankingFila:focus-visible,
+.botonPrincipal:focus-visible,
+.botonTexto:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+/* Banda de resumen: 4 indicadores separados por líneas, sin tarjetas */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 22px;
+  min-width: 0;
+}
+
+.indicador + .indicador {
+  border-left: 1px solid var(--border-color);
+}
+
+.indicadorNombre {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.indicadorValor {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.valorAlerta {
+  color: #b42318;
+}
+
+:global([data-theme="dark"]) .valorAlerta {
+  color: #f3a99f;
+}
+
+.indicadorDetalle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.indicador > .enlace,
+.enlaces {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+/* Paneles */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.panelCabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.seccion {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.cargando {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.vacio {
+  padding: 16px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* Órdenes por etapa: secuencia continua, separada por líneas */
+.etapas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--border-color);
+}
+
+.etapas li + li {
+  border-left: 1px solid var(--border-color);
+}
+
+.etapa {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 14px 4px;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: background-color 0.15s ease;
+}
+
+.etapa:hover {
+  background: var(--bg-hover);
+}
+
+.etapaCuenta {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.etapaNombre {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.etapaVacia .etapaCuenta,
+.etapaVacia .etapaNombre {
+  color: var(--text-muted);
+}
+
+/* Tabla de órdenes recientes */
+.celdaFalla {
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary) !important;
+}
+
+.estado {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.estado_RECIBIDO { background: #e8f1fb; color: #1f5f99; }
+.estado_DIAGNOSTICO { background: #fbf3dc; color: #8a6100; }
+.estado_COTIZACION { background: #f1ebfa; color: #6b3fa0; }
+.estado_APROBADO { background: #e6f5ee; color: #1c6b45; }
+.estado_EN_REPARACION { background: #e5f4f9; color: #15708f; }
+.estado_CONTROL_CALIDAD { background: #fcefe3; color: #9a4a10; }
+.estado_ENTREGADO { background: #eceef1; color: #3e444c; }
+
+:global([data-theme="dark"]) .estado_RECIBIDO { background: #16273a; color: #8cbcea; }
+:global([data-theme="dark"]) .estado_DIAGNOSTICO { background: #2e2610; color: #e5c069; }
+:global([data-theme="dark"]) .estado_COTIZACION { background: #261d33; color: #c3a6ea; }
+:global([data-theme="dark"]) .estado_APROBADO { background: #13281e; color: #8fd3ae; }
+:global([data-theme="dark"]) .estado_EN_REPARACION { background: #112a33; color: #6cc8e8; }
+:global([data-theme="dark"]) .estado_CONTROL_CALIDAD { background: #2f1f12; color: #eda872; }
+:global([data-theme="dark"]) .estado_ENTREGADO { background: #24272c; color: #b9bfc7; }
+
+/* Ranking y productividad */
+.dosColumnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.ranking,
+.mecanicos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ranking li + li .rankingFila,
+.mecanicos li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.rankingFila {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: background-color 0.15s ease;
+}
+
+.rankingFila:hover {
+  background: var(--bg-hover);
+}
+
+.rankingPuesto {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.rankingNombre {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.rankingMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.rankingCifras {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rankingCifras strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mecanico {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 4px;
+}
+
+.mecanicoFila {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mecanicoNombre {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.mecanicoTasa {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mecanicoMeta {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.barra {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.barraRelleno {
+  height: 100%;
+  border-radius: 3px;
+  background: #1fa8d1;
+}
+
+@media (max-width: 1100px) {
+  .resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .indicador:nth-child(3) {
+    border-left: none;
+  }
+
+  .indicador:nth-child(n + 3) {
+    border-top: 1px solid var(--border-color);
+  }
+
+  .etapas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .etapas li:nth-child(5) {
+    border-left: none;
+  }
+
+  .etapas li:nth-child(n + 5) {
+    border-top: 1px solid var(--border-color);
+  }
+
+  .dosColumnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .pagina {
+    font-size: 28px;
+  }
+
+  .resumen {
+    grid-template-columns: 1fr;
+  }
+
+  .indicador + .indicador {
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .indicador {
+    padding: 16px;
+  }
+
+  .etapas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .etapas li {
+    border-left: none !important;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .etapas li:nth-child(even) {
+    border-left: 1px solid var(--border-color) !important;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+}
