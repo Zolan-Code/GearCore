@@ -5,6 +5,14 @@ import { fetchWithAuth } from '../../lib/api';
 import { guardarToken } from '../../lib/sesion';
 import styles from './login.module.css';
 
+// Cuentas de prueba (seed del backend: npm run seed:users)
+const CUENTAS_PRUEBA = [
+  { rol: 'Administrador', email: 'admin@gearcore.cl' },
+  { rol: 'Asesor de servicios', email: 'recepcion@gearcore.cl' },
+  { rol: 'Mecánico', email: 'mecanico@gearcore.cl' },
+];
+const CLAVE_PRUEBA = 'Password123!';
+
 export default function LoginPage() {
   const [view, setView] = useState<'login' | 'reset'>('login');
   const [email, setEmail] = useState('');
@@ -13,6 +21,8 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  // Cada error alterna el nombre de la animación para que la etiqueta vuelva a balancearse
+  const [balanceos, setBalanceos] = useState(0);
 
   async function handleLoginSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -27,196 +37,145 @@ export default function LoginPage() {
       });
       guardarToken(token);
 
-      setSuccess('Sesión iniciada correctamente. Redirigiendo...');
+      setSuccess('Sesión iniciada. Abriendo el taller…');
       window.location.href = '/';
     } catch (err: any) {
-      setError(err?.message || 'Ocurrió un error inesperado al iniciar sesión.');
+      setError(err?.message || 'No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.');
+      setBalanceos((n) => n + 1);
     } finally {
       setLoading(false);
     }
   }
 
-  return (
-    <div className={styles.container}>
-      {/* Columna Izquierda: Logo e Identidad */}
-      <div className={styles.heroSide}>
-        <div className={styles.heroContent}>
-          <div className={styles.logoWrapper}>
-            <img
-              src="/assets/logo.png"
-              alt="GearCore - Automotive Workshop ERP"
-              className={styles.heroImage}
-              width={280}
-              style={{ maxWidth: '280px', width: '100%', height: 'auto' }}
-            />
-          </div>
-          <h1 className={styles.heroTitle}>Bienvenido</h1>
-          <p className={styles.heroSubtitle}>
-            El núcleo operativo para talleres mecánicos. Gestión integral de órdenes de
-            trabajo, inventario, cotizaciones y clientes.
-          </p>
-        </div>
-      </div>
+  function cambiarVista(vista: 'login' | 'reset') {
+    setError(null);
+    setSuccess(null);
+    setView(vista);
+  }
 
-      {/* Columna Derecha: Card interactiva */}
-      <div className={styles.formSide}>
-        <div className={styles.card}>
-          {/* Logo compacto visible en móviles */}
-          <div className={styles.mobileBrandHeader}>
-            <img
-              src="/assets/logo.png"
-              alt="GearCore - Automotive Workshop ERP"
-              className={styles.mobileLogo}
-              width={140}
-              height={50}
-            />
-          </div>
+  return (
+    <main className={styles.tablero}>
+      <header className={styles.marca}>
+        <img src="/icons/icon-192.png" alt="" width={44} height={44} className={styles.marcaLogo} />
+        <div>
+          <p className={styles.marcaNombre}>GearCore</p>
+          <p className={styles.marcaLema}>Órdenes de trabajo, inventario y cotizaciones de tu taller.</p>
+        </div>
+      </header>
+
+      <div className={styles.colgador}>
+        <section
+          className={`${styles.etiqueta} ${balanceos % 2 ? styles.balanceoB : styles.balanceoA}`}
+          aria-labelledby="encabezado-login"
+        >
+          <span className={styles.ojal} aria-hidden="true" />
 
           {view === 'login' ? (
-            /* Vista 1: Iniciar Sesión */
             <>
-              <h2 className={styles.cardTitle}>Iniciar Sesión</h2>
+              <h1 id="encabezado-login" className={styles.encabezado}>
+                Iniciar sesión
+              </h1>
 
-              <form onSubmit={handleLoginSubmit} className={styles.form}>
-                <div className={styles.fieldGroup}>
-                  <label className={styles.label}>Correo electrónico</label>
+              <form onSubmit={handleLoginSubmit} className={styles.formulario}>
+                <div className={styles.campo}>
+                  <label htmlFor="login-correo" className={styles.rotulo}>Correo</label>
                   <input
+                    id="login-correo"
                     type="email"
-                    placeholder="Ingresa tu correo"
+                    autoComplete="username"
+                    placeholder="tu@taller.cl"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={styles.input}
+                    className={styles.entrada}
                     required
                   />
                 </div>
 
-                <div className={styles.fieldGroup}>
-                  <label className={styles.label}>Contraseña</label>
-                  <div className={styles.passwordWrapper}>
+                <div className={styles.campo}>
+                  <label htmlFor="login-clave" className={styles.rotulo}>Contraseña</label>
+                  <span className={styles.conOjo}>
                     <input
+                      id="login-clave"
                       type={showPassword ? 'text' : 'password'}
-                      placeholder="Ingresa tu contraseña"
+                      autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className={`${styles.input} ${styles.passwordInput}`}
+                      className={styles.entrada}
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className={styles.eyeBtn}
-                      title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
-                      aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                      className={styles.botonOjo}
+                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-pressed={showPassword}
                     >
-                      {showPassword ? (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                          <line x1="1" y1="1" x2="23" y2="23" />
-                        </svg>
-                      ) : (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
-                      )}
+                      {showPassword ? 'Ocultar' : 'Mostrar'}
                     </button>
-                  </div>
+                  </span>
                 </div>
 
-                <a
-                  href="#recuperar"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setError(null);
-                    setSuccess(null);
-                    setView('reset');
-                  }}
-                  className={styles.forgotLink}
-                >
+                {error && (
+                  <p className={styles.aviso} role="alert">
+                    {error}
+                  </p>
+                )}
+                {success && (
+                  <p className={styles.avisoOk} role="status">
+                    {success}
+                  </p>
+                )}
+
+                <button type="submit" disabled={loading} className={styles.botonEntrar}>
+                  {loading ? 'Iniciando sesión…' : 'Iniciar sesión'}
+                </button>
+
+                <button type="button" onClick={() => cambiarVista('reset')} className={styles.enlace}>
                   ¿Olvidaste tu contraseña?
-                </a>
-
-                {error && <div className={styles.errorBanner}>{error}</div>}
-                {success && <div className={styles.successBanner}>{success}</div>}
-
-                <button type="submit" disabled={loading} className={styles.submitBtn}>
-                  {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
                 </button>
               </form>
-
-              {/* Accesos rápidos provisorios para pruebas */}
-              <div className={styles.demoBox}>
-                <div className={styles.demoTitle}>
-                  <span>Accesos rápidos (Pruebas)</span>
-                  <span>Clave: Password123!</span>
-                </div>
-                <div className={styles.demoButtons}>
-                  <button
-                    type="button"
-                    className={styles.demoBtn}
-                    onClick={() => {
-                      setEmail('admin@gearcore.cl');
-                      setPassword('Password123!');
-                    }}
-                    title="Clic para autocompletar"
-                  >
-                    <span><strong>Admin:</strong> admin@gearcore.cl</span>
-                    <span className={styles.demoBadge}>ADMIN</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.demoBtn}
-                    onClick={() => {
-                      setEmail('recepcion@gearcore.cl');
-                      setPassword('Password123!');
-                    }}
-                    title="Clic para autocompletar"
-                  >
-                    <span><strong>Asesor de Servicios:</strong> recepcion@gearcore.cl</span>
-                    <span className={styles.demoBadge}>ASESOR</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.demoBtn}
-                    onClick={() => {
-                      setEmail('mecanico@gearcore.cl');
-                      setPassword('Password123!');
-                    }}
-                    title="Clic para autocompletar"
-                  >
-                    <span><strong>Mecánico:</strong> mecanico@gearcore.cl</span>
-                    <span className={styles.demoBadge}>MECÁNICO</span>
-                  </button>
-                </div>
-              </div>
             </>
           ) : (
-            /* Vista 2: Recuperar Contraseña */
             <>
-              <h2 className={styles.cardTitle}>Recuperar Contraseña</h2>
-              <p className={styles.cardSubtitle}>
-                Pide al administrador del taller que restablezca tu contraseña desde
-                «Usuarios y Seguridad». Luego podrás cambiarla en «Mi Perfil».
+              <h1 id="encabezado-login" className={styles.encabezado}>
+                Recuperar contraseña
+              </h1>
+              <p className={styles.explicacion}>
+                Pide al administrador del taller que la restablezca desde «Usuarios y Roles». Te
+                entregará una contraseña temporal que luego puedes cambiar en «Mi Perfil».
               </p>
-
-              <div className={styles.form}>
-                <a
-                  href="#login"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setError(null);
-                    setSuccess(null);
-                    setView('login');
-                  }}
-                  className={styles.backLink}
-                >
-                  ← Volver a Iniciar Sesión
-                </a>
-              </div>
+              <button type="button" onClick={() => cambiarVista('login')} className={styles.botonEntrar}>
+                Volver a iniciar sesión
+              </button>
             </>
           )}
-        </div>
+        </section>
       </div>
-    </div>
+
+      {view === 'login' && (
+        <aside className={styles.pruebas} aria-label="Cuentas de prueba">
+          <p className={styles.pruebasTexto}>
+            Cuentas de prueba. Toca una para completar el formulario (clave {CLAVE_PRUEBA}).
+          </p>
+          <div className={styles.pruebasLista}>
+            {CUENTAS_PRUEBA.map((c) => (
+              <button
+                key={c.email}
+                type="button"
+                className={styles.cuenta}
+                aria-label={`Usar cuenta de prueba: ${c.rol}, ${c.email}`}
+                onClick={() => {
+                  setEmail(c.email);
+                  setPassword(CLAVE_PRUEBA);
+                }}
+              >
+                <strong>{c.rol}</strong>
+                <span>{c.email}</span>
+              </button>
+            ))}
+          </div>
+        </aside>
+      )}
+    </main>
   );
 }
