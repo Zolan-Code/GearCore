@@ -44,6 +44,8 @@ export interface Column<T> {
   filterable?: boolean;
   sortFn?: (a: T, b: T) => number;
   filterFn?: (row: T, filterValue: string) => boolean;
+  /** Oculta la columna al inicio; el usuario puede mostrarla desde "Columnas". */
+  defaultHidden?: boolean;
 }
 
 export interface DataTableProps<T> {
@@ -119,9 +121,13 @@ export default function DataTable<T>({
   onSortChange,
 }: DataTableProps<T>) {
   const defaultColumnIds = useMemo(() => columns.map(getColumnId), [columns]);
+  const defaultVisibleIds = useMemo(
+    () => columns.filter((c) => !c.defaultHidden).map(getColumnId),
+    [columns]
+  );
 
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnIds);
-  const [visibleColumns, setVisibleColumns] = useState<string[]>(defaultColumnIds);
+  const [visibleColumns, setVisibleColumns] = useState<string[]>(defaultVisibleIds);
   const [pageSize, setPageSize] = useState<number>(defaultPageSize);
   const [page, setPage] = useState<number>(1);
   const [query, setQuery] = useState<string>(initialQuery);
@@ -213,8 +219,8 @@ export default function DataTable<T>({
 
   const isModifiedFromDefault =
     columnOrder.some((id, index) => id !== defaultColumnIds[index]) ||
-    visibleColumns.length !== defaultColumnIds.length ||
-    visibleColumns.some((id) => !defaultColumnIds.includes(id));
+    visibleColumns.length !== defaultVisibleIds.length ||
+    visibleColumns.some((id) => !defaultVisibleIds.includes(id));
 
   const isActivePresetModified = activePreset
     ? columnOrder.some((id, idx) => id !== activePreset.order[idx]) ||
@@ -301,7 +307,7 @@ export default function DataTable<T>({
 
   function applyDefaultPreset() {
     setColumnOrder(defaultColumnIds);
-    setVisibleColumns(defaultColumnIds);
+    setVisibleColumns(defaultVisibleIds);
     setActivePresetId(null);
     setPage(1);
 
@@ -311,7 +317,7 @@ export default function DataTable<T>({
           presets,
           activePresetId: null,
           order: defaultColumnIds,
-          visible: defaultColumnIds,
+          visible: defaultVisibleIds,
           pageSize,
         };
         window.localStorage.setItem(storageKey, JSON.stringify(payload));
@@ -330,7 +336,7 @@ export default function DataTable<T>({
 
     if (wasActive) {
       setColumnOrder(defaultColumnIds);
-      setVisibleColumns(defaultColumnIds);
+      setVisibleColumns(defaultVisibleIds);
       setActivePresetId(null);
     }
     setPresets(updatedPresets);
@@ -361,7 +367,7 @@ export default function DataTable<T>({
     setIsCreatingPreset(false);
     setNewPresetName('');
     setColumnOrder(defaultColumnIds);
-    setVisibleColumns(defaultColumnIds);
+    setVisibleColumns(defaultVisibleIds);
     setFilters({});
     setQuery('');
     if (onSortChange) {

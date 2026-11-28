@@ -3036,3 +3036,319 @@
   font-size: 15px;
   color: var(--text-primary);
 }
+
+/* ------------------------------------------------------------------
+ * Rediseño sobrio del listado (coherente con login, marco y dashboard).
+ * Va al final para ganar por orden a las reglas anteriores.
+ * ------------------------------------------------------------------ */
+.headerTitle {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.headerSubtitle {
+  font-size: 15px;
+}
+
+.actualizando {
+  color: var(--text-muted);
+}
+
+/* Pestañas de etapa: texto subrayado en vez de píldoras */
+.statusTabs {
+  gap: 0;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0;
+}
+
+.statusTab {
+  gap: 6px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text-secondary);
+  box-shadow: inset 0 -2px 0 transparent;
+}
+
+.statusTab:hover {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.statusTabActive,
+:global([data-theme="dark"]) .statusTabActive {
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--text-primary);
+}
+
+.tabCountBadge,
+.statusTabActive .tabCountBadge {
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusTab:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: -2px;
+}
+
+/* Celdas */
+.otNumero {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.otHoras {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.celdaPrincipal {
+  display: block;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.celdaSecundaria {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.celdaTexto {
+  color: var(--text-primary);
+}
+
+/* Patente clara en Barlow, como en el resto de la app */
+.plateBadge {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 4px;
+  font-family: var(--fuente-marca), sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  padding: 1px 8px;
+}
+
+/* Etapas: misma paleta que el dashboard */
+.statusBadge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.statusRecibido { background: #e8f1fb; color: #1f5f99; }
+.statusDiagnostico { background: #fbf3dc; color: #8a6100; }
+.statusCotizacion { background: #f1ebfa; color: #6b3fa0; }
+.statusAprobado { background: #e6f5ee; color: #1c6b45; }
+.statusReparacion { background: #e5f4f9; color: #15708f; }
+.statusCalidad { background: #fcefe3; color: #9a4a10; }
+.statusEntregado { background: #eceef1; color: #3e444c; }
+
+:global([data-theme="dark"]) .statusRecibido { background: #16273a; color: #8cbcea; }
+:global([data-theme="dark"]) .statusDiagnostico { background: #2e2610; color: #e5c069; }
+:global([data-theme="dark"]) .statusCotizacion { background: #261d33; color: #c3a6ea; }
+:global([data-theme="dark"]) .statusAprobado { background: #13281e; color: #8fd3ae; }
+:global([data-theme="dark"]) .statusReparacion { background: #112a33; color: #6cc8e8; }
+:global([data-theme="dark"]) .statusCalidad { background: #2f1f12; color: #eda872; }
+:global([data-theme="dark"]) .statusEntregado { background: #24272c; color: #b9bfc7; }
+
+/* Botones */
+.btnTablePrimary {
+  height: 38px;
+  padding: 0 16px;
+  background: #23262b;
+  color: #ffffff;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.btnTablePrimary:hover {
+  background: #34383e;
+  transform: none;
+}
+
+:global([data-theme="dark"]) .btnTablePrimary {
+  background: #e9ebee;
+  color: #16181b;
+}
+
+:global([data-theme="dark"]) .btnTablePrimary:hover {
+  background: #ffffff;
+}
+
+.btnGestionar,
+:global([data-theme="dark"]) .btnGestionar {
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.btnGestionar:hover,
+:global([data-theme="dark"]) .btnGestionar:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-muted);
+}
+
+.selectTableFilter {
+  height: 38px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------------
+ * Modal de gestión de la OT: misma línea sobria
+ * ------------------------------------------------------------------ */
+.modalContent {
+  border-radius: 6px;
+}
+
+.tabNavItem {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tabNavItemActive,
+:global([data-theme="dark"]) .tabNavItemActive {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Avance: grafito para lo hecho, cian para la etapa actual */
+.avanceNombre {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.avancePaso {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stepperDetail {
+  border-radius: 4px;
+}
+
+.stepperDetailBarDone {
+  background: #5b616a;
+}
+
+.stepperDetailBarCurrent {
+  background: #1fa8d1;
+}
+
+.stepperDetailText {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stepperDetailTextCurrent,
+:global([data-theme="dark"]) .stepperDetailTextCurrent {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+:global([data-theme="dark"]) .stepperDetailBarDone {
+  background: #8e949c;
+}
+
+.fallaBox {
+  border-left-color: var(--text-muted);
+  border-radius: 0 4px 4px 0;
+  font-size: 14px;
+}
+
+/* Botones del modal */
+.btnPrimary,
+.btnUploadFile {
+  background: #23262b;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.btnPrimary:hover:not(:disabled),
+.btnUploadFile:hover {
+  background: #34383e;
+  transform: none;
+}
+
+:global([data-theme="dark"]) .btnPrimary,
+:global([data-theme="dark"]) .btnUploadFile {
+  background: #e9ebee;
+  color: #16181b;
+}
+
+:global([data-theme="dark"]) .btnPrimary:hover:not(:disabled),
+:global([data-theme="dark"]) .btnUploadFile:hover {
+  background: #ffffff;
+}
+
+.btnNextStep {
+  border-radius: 4px;
+  font-weight: 600;
+  color: #15708f;
+  border-color: #15708f;
+}
+
+:global([data-theme="dark"]) .btnNextStep {
+  color: #6cc8e8;
+  border-color: #6cc8e8;
+}
+
+.btnWhatsApp {
+  border-radius: 4px;
+}
+
+/* Tarjetas del listado en celular */
+.otCard {
+  border-radius: 6px;
+}
+
+.otCardId {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 14px;
+  background: none;
+  color: var(--text-muted);
+}
+
+.otCardFallaText {
+  border-left-color: var(--text-muted);
+  border-radius: 0 4px 4px 0;
+}
+
+.btnCardManage {
+  border-radius: 4px;
+  background: #23262b;
+}
+
+:global([data-theme="dark"]) .btnCardManage {
+  background: #e9ebee;
+  color: #16181b;
+}

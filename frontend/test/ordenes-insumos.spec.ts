@@ -17,8 +17,8 @@ test('OTs: Insumos de Taller, Buscador por SKU/Nombre y Evidencia sin URL', asyn
       'No debe existir el botón + Agregar URL'
     );
     assert.ok(
-      otViewContent.includes('Subir desde Dispositivo'),
-      'Debe permanecer el botón Subir desde Dispositivo'
+      otViewContent.includes('Subir desde el dispositivo'),
+      'Debe permanecer el botón Subir desde el dispositivo'
     );
   });
 

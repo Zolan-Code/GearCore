@@ -57,8 +57,8 @@ const ESTADOS_OT: { id: EstadoOT; label: string; class: string }[] = [
   { id: 'DIAGNOSTICO', label: 'Diagnóstico', class: styles.statusDiagnostico },
   { id: 'COTIZACION', label: 'Cotización', class: styles.statusCotizacion },
   { id: 'APROBADO', label: 'Aprobado', class: styles.statusAprobado },
-  { id: 'EN_REPARACION', label: 'En Reparación', class: styles.statusReparacion },
-  { id: 'CONTROL_CALIDAD', label: 'Control Calidad', class: styles.statusCalidad },
+  { id: 'EN_REPARACION', label: 'En reparación', class: styles.statusReparacion },
+  { id: 'CONTROL_CALIDAD', label: 'Control de calidad', class: styles.statusCalidad },
   { id: 'ENTREGADO', label: 'Entregado', class: styles.statusEntregado },
 ];
 
@@ -314,15 +314,15 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
   function getSiguientePaso(estado: EstadoOT): { label: string; siguiente: EstadoOT } | null {
     switch (estado) {
       case 'RECIBIDO':
-        return { label: 'Comenzar Diagnóstico', siguiente: 'DIAGNOSTICO' };
+        return { label: 'Comenzar diagnóstico', siguiente: 'DIAGNOSTICO' };
       case 'DIAGNOSTICO':
-        return { label: 'Completar Diagnóstico (A Cotizar)', siguiente: 'COTIZACION' };
+        return { label: 'Terminar diagnóstico y cotizar', siguiente: 'COTIZACION' };
       case 'APROBADO':
-        return { label: 'Iniciar Reparación', siguiente: 'EN_REPARACION' };
+        return { label: 'Iniciar reparación', siguiente: 'EN_REPARACION' };
       case 'EN_REPARACION':
-        return { label: 'Enviar a Control de Calidad', siguiente: 'CONTROL_CALIDAD' };
+        return { label: 'Enviar a control de calidad', siguiente: 'CONTROL_CALIDAD' };
       case 'CONTROL_CALIDAD':
-        return { label: 'Aprobar y Entregar Vehículo', siguiente: 'ENTREGADO' };
+        return { label: 'Aprobar y entregar vehículo', siguiente: 'ENTREGADO' };
       default:
         return null;
     }
@@ -765,18 +765,12 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
       {/* Encabezado y Acciones */}
       <div className={styles.headerSection}>
         <div>
-          <h2 className={styles.headerTitle}>
-            <span>Órdenes de Trabajo (OT)</span>
-            {fetchingOTs && !loadingOTs && (
-              <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 'normal', marginLeft: '10px' }}>
-                Actualizando...
-              </span>
-            )}
-          </h2>
+          <h2 className={styles.headerTitle}>Órdenes de trabajo</h2>
           <p className={styles.headerSubtitle}>
             {userRole === 'MECANICO'
-              ? 'Bandeja de órdenes asignadas: diagnóstico técnico, fotos y registro de horas hombre'
-              : 'Recepción, diagnóstico técnico, registro de horas y trazabilidad en taller'}
+              ? 'Tus órdenes asignadas: diagnóstico, fotos y horas trabajadas.'
+              : 'Recepción, diagnóstico, horas y avance de cada vehículo en el taller.'}
+            {fetchingOTs && !loadingOTs && <span className={styles.actualizando}> Actualizando…</span>}
           </p>
         </div>
       </div>
@@ -990,13 +984,12 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
         columns={[
           {
             id: 'id',
-            header: 'OT #',
-            width: '110px',
+            header: 'OT',
+            width: '100px',
+            defaultHidden: true,
             accessor: 'id',
             cell: (ot) => (
-              <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '12px', color: 'var(--accent-primary)' }}>
-                #{ot.id.slice(0, 8)}
-              </span>
+              <span className={styles.otNumero}>#{ot.id.slice(0, 8)}</span>
             ),
             filterFn: (ot, q) => ot.id.toLowerCase().includes(q.replace('#', '').trim()),
           },
@@ -1022,12 +1015,13 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
             header: 'Vehículo',
             cell: (ot) => (
               <div>
-                <strong style={{ display: 'block', color: 'var(--text-primary)' }}>
+                <span className={styles.celdaPrincipal}>
                   {ot.vehiculo.marca} {ot.vehiculo.modelo}
-                </strong>
-                <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-                  {ot.vehiculo.anio ? `Año ${ot.vehiculo.anio}` : 'Año S/I'}
-                  {ot.kilometrajeRecepcion ? ` • ${ot.kilometrajeRecepcion.toLocaleString('es-CL')} km` : ''}
+                </span>
+                <span className={styles.celdaSecundaria}>
+                  {[ot.vehiculo.anio, ot.kilometrajeRecepcion ? `${ot.kilometrajeRecepcion.toLocaleString('es-CL')} km` : null]
+                    .filter(Boolean)
+                    .join(', ') || 'Sin datos'}
                 </span>
               </div>
             ),
@@ -1037,13 +1031,12 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
           {
             id: 'cliente',
             header: 'Cliente',
+            width: '180px',
             cell: (ot) => (
               <div>
-                <span style={{ fontWeight: 600, color: 'var(--text-primary)', display: 'block' }}>
-                  {ot.vehiculo.cliente?.nombre || 'Sin cliente'}
-                </span>
+                <span className={styles.celdaPrincipal}>{ot.vehiculo.cliente?.nombre || 'Sin cliente'}</span>
                 {userRole !== 'MECANICO' && ot.vehiculo.cliente?.telefono && (
-                  <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                  <span className={styles.celdaSecundaria}>
                     {ot.vehiculo.cliente.telefono.replace(/^\+*/, '+')}
                   </span>
                 )}
@@ -1056,7 +1049,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
             id: 'mecanico',
             header: 'Mecánico',
             cell: (ot) => (
-              <span style={{ fontSize: '12.5px', color: ot.mecanico ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+              <span className={ot.mecanico ? styles.celdaTexto : styles.celdaSecundaria}>
                 {ot.mecanico ? ot.mecanico.nombre : 'Sin asignar'}
               </span>
             ),
@@ -1065,16 +1058,15 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
           },
           {
             id: 'fallaReportada',
-            header: 'Motivo / Falla',
+            header: 'Falla',
             cell: (ot) => (
               <div
                 title={ot.fallaReportada}
                 style={{
-                  maxWidth: '260px',
+                  maxWidth: '190px',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
-                  fontSize: '12.5px',
                   color: 'var(--text-secondary)',
                 }}
               >
@@ -1088,10 +1080,9 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
             header: 'Horas',
             align: 'center',
             width: '80px',
+            defaultHidden: true,
             cell: (ot) => (
-              <span className={styles.hoursPill} style={{ margin: '0 auto' }}>
-                {ot.horasHombre || 0}h
-              </span>
+              <span className={styles.otHoras}>{ot.horasHombre || 0} h</span>
             ),
             sortFn: (a, b) => (a.horasHombre || 0) - (b.horasHombre || 0),
           },
@@ -1117,7 +1108,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
             id: 'acciones',
             header: 'Acciones',
             align: 'right',
-            width: '180px',
+            width: '140px',
             sortable: false,
             filterable: false,
             cell: (ot) => (
@@ -1394,7 +1385,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                 {/* Paso 2: Selector Visual de Fallas Preconfiguradas (SCRUM-21) */}
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>
-                    2. Falla Reportada / Motivo de Ingreso *
+                    2. Falla reportada o motivo de ingreso *
                     <span style={{ fontSize: '11px', color: '#64748b' }}>Clic en atajo para acelerar ingreso</span>
                   </label>
 
@@ -1782,7 +1773,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
                   </svg>
-                  <span className={styles.tabTextDesktop}>1. Diagnóstico & Reparación</span>
+                  <span className={styles.tabTextDesktop}>1. Diagnóstico y reparación</span>
                   <span className={styles.tabTextMobile}>1. Diagnóstico</span>
                 </button>
 
@@ -1796,7 +1787,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
                     <line x1="12" y1="22.08" x2="12" y2="12" />
                   </svg>
-                  <span className={styles.tabTextDesktop}>2. Repuestos & Insumos</span>
+                  <span className={styles.tabTextDesktop}>2. Repuestos e insumos</span>
                   <span className={styles.tabTextMobile}>2. Repuestos</span>
                   {repuestosAsignados.length > 0 && (
                     <span className={styles.tabBadge}>{repuestosAsignados.length}</span>
@@ -1814,7 +1805,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     <line x1="16" y1="13" x2="8" y2="13" />
                     <line x1="16" y1="17" x2="8" y2="17" />
                   </svg>
-                  <span className={styles.tabTextDesktop}>3. Ficha & Recepción</span>
+                  <span className={styles.tabTextDesktop}>3. Ficha de recepción</span>
                   <span className={styles.tabTextMobile}>3. Ficha</span>
                 </button>
               </div>
@@ -1826,10 +1817,8 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                 {modalTab === 'tecnico' && (
                 <div style={{ marginBottom: '8px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
-                      Progreso de OT
-                    </span>
-                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    <span className={styles.avanceNombre}>Avance de la orden</span>
+                    <span className={styles.avancePaso}>
                       Paso {estadoIdx + 1} de 7: {estadoObj.label}
                     </span>
                   </div>
@@ -1876,7 +1865,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     {/* Falla Reportada por el Cliente */}
                     <div className={styles.fallaBox}>
-                      <strong>Motivo de Ingreso declarado:</strong> {otActual.fallaReportada}
+                      <strong>Motivo de ingreso:</strong> {otActual.fallaReportada}
                     </div>
 
                     {/* Registro de Horas-Hombre Invertidas */}
@@ -1887,7 +1876,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                             <circle cx="12" cy="12" r="10" />
                             <polyline points="12 6 12 12 16 14" />
                           </svg>
-                          <span>Horas-Hombre</span>
+                          <span>Horas hombre</span>
                           {Number(otActual.horasHombre) > 0 && (
                             <span className={styles.horasAccumulatedBadge} title="Horas acumuladas en esta orden">
                               {otActual.horasHombre} h acumuladas
@@ -1935,13 +1924,13 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                         />
                       </div>
                       <p className={styles.horasAyuda}>
-                        Las horas se suman al total al presionar «Guardar Cambios» o al avanzar de estado.
+                        Las horas se suman al total al presionar «Guardar cambios» o al avanzar de estado.
                       </p>
                     </div>
 
                     {/* Diagnóstico Técnico */}
                     <div className={styles.formGroup}>
-                      <label className={styles.formLabel} title="Informe técnico de las fallas detectadas">Diagnóstico Técnico</label>
+                      <label className={styles.formLabel} title="Informe técnico de las fallas detectadas">Diagnóstico técnico</label>
                       <textarea
                         className={styles.formTextarea}
                         placeholder="Detalle del diagnóstico..."
@@ -1954,7 +1943,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     {otActual.estado === 'RECIBIDO' || otActual.estado === 'DIAGNOSTICO' || otActual.estado === 'COTIZACION' ? (
                       <div className={styles.formGroup}>
                         <label className={styles.formLabel}>
-                          <span>Trabajo Realizado</span>
+                          <span>Trabajo realizado</span>
                           <span style={{ fontSize: '11px', color: '#b45309', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Se habilita cuando el cliente aprueba la cotización">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
@@ -1992,7 +1981,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                       </div>
                     ) : (
                       <div className={styles.formGroup}>
-                        <label className={styles.formLabel}>Trabajo Realizado</label>
+                        <label className={styles.formLabel}>Trabajo realizado</label>
                         <textarea
                           className={styles.formTextarea}
                           placeholder="Detalle del trabajo..."
@@ -2024,7 +2013,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                           <line x1="12" y1="5" x2="12" y2="19" />
                           <line x1="5" y1="12" x2="19" y2="12" />
                         </svg>
-                        <span>Ver Repuestos</span>
+                        <span>Ver repuestos</span>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <line x1="5" y1="12" x2="19" y2="12" />
                           <polyline points="12 5 19 12 12 19" />
@@ -2035,7 +2024,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     {/* Evidencia Fotográfica */}
                     <div className={styles.formGroup}>
                       <label className={styles.formLabel} title="Fotografías de respaldo del vehículo o piezas">
-                        <span>Fotos de Evidencia ({editFotos.length})</span>
+                        <span>Fotos de evidencia ({editFotos.length})</span>
                       </label>
 
                       <input
@@ -2060,7 +2049,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                             <polyline points="17 8 12 3 7 8" />
                             <line x1="12" y1="3" x2="12" y2="15" />
                           </svg>
-                          <span>{procesandoFotos ? 'Procesando imágenes...' : 'Subir desde Dispositivo'}</span>
+                          <span>{procesandoFotos ? 'Procesando imágenes...' : 'Subir desde el dispositivo'}</span>
                         </button>
                       </div>
 
@@ -2762,7 +2751,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                         <span>Guardando...</span>
                       </>
                     ) : (
-                      'Guardar Cambios'
+                      'Guardar cambios'
                     )}
                   </button>
                 </div>
