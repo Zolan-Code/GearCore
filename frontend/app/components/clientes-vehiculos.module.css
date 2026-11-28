@@ -1258,3 +1258,242 @@
     min-height: 44px;
   }
 }
+
+/* ------------------------------------------------------------------
+ * Rediseño sobrio (coherente con login, marco y dashboard).
+ * Va al final para ganar por orden a las reglas anteriores.
+ * ------------------------------------------------------------------ */
+.headerTitle {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0 0 4px;
+}
+
+.headerSubtitle {
+  font-size: 15px;
+}
+
+.actualizando {
+  color: var(--text-muted);
+}
+
+.clientsSectionTitle {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.clientsSectionSubtitle {
+  font-size: 14px;
+}
+
+.vehiclesHeaderSection {
+  margin-top: 12px;
+}
+
+/* Botones: principal grafito, secundarios con borde */
+.btnPrimary,
+.btnTablePrimary {
+  height: 38px;
+  padding: 0 16px;
+  background: #23262b;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.btnPrimary:hover,
+.btnTablePrimary:hover {
+  background: #34383e;
+  transform: none;
+}
+
+:global([data-theme="dark"]) .btnPrimary,
+:global([data-theme="dark"]) .btnTablePrimary {
+  background: #e9ebee;
+  color: #16181b;
+}
+
+:global([data-theme="dark"]) .btnPrimary:hover,
+:global([data-theme="dark"]) .btnTablePrimary:hover {
+  background: #ffffff;
+}
+
+.btnSecondary {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid var(--border-color);
+}
+
+.btnSecondary:hover {
+  border-color: var(--text-muted);
+}
+
+.btnPrimary:focus-visible,
+.btnTablePrimary:focus-visible,
+.btnSecondary:focus-visible,
+.clientActionBtn:focus-visible,
+.clientLinkBtn:focus-visible,
+.clientPhoneLink:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+/* Celdas de la tabla: texto plano en vez de píldoras */
+.rutBadge {
+  font-family: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  padding: 0;
+  color: var(--text-secondary);
+}
+
+.vehicleCountPill {
+  background: none;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.clientsTable .clientPhoneLink,
+td .clientPhoneLink {
+  background: none;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #15708f;
+}
+
+td .clientPhoneLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:global([data-theme="dark"]) td .clientPhoneLink {
+  background: none;
+  color: #6cc8e8;
+}
+
+.clientLinkBtn {
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.clientLinkBtn:hover,
+:global([data-theme="dark"]) .clientLinkBtn:hover {
+  color: #15708f;
+  text-decoration: underline;
+}
+
+:global([data-theme="dark"]) .clientLinkBtn:hover {
+  color: #6cc8e8;
+}
+
+.clientActionBtn {
+  padding: 5px 10px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.clientActionBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+/* Buscador de patente y estado vacío */
+.searchInput {
+  height: 44px;
+  padding: 0 16px 0 42px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.searchInput:focus {
+  border-color: #1fa8d1;
+  box-shadow: 0 0 0 2px rgba(31, 168, 209, 0.25);
+}
+
+.emptyState {
+  border-radius: 6px;
+  border-style: solid;
+  padding: 24px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.emptyStateText {
+  font-size: 14px;
+  max-width: 60ch;
+}
+
+.historyCountBadge {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 4px;
+}
+
+/* Ficha técnica y estados en el historial: sin mayúsculas forzadas */
+.specItem span {
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+}
+
+.statusBadge {
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 4px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Ficha del vehículo: superficies planas */
+.vehicleHeroCard {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.specsGrid {
+  border-radius: 4px;
+}
+
+.otCard {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.otCard:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--text-muted);
+}
+
+.modalCard {
+  border-radius: 6px;
+}
+
+.clientCardFooter .vehicleCountPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

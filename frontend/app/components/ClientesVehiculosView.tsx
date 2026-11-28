@@ -78,6 +78,17 @@ interface ClientesVehiculosProps {
   userRole?: string;
 }
 
+// Nombre legible de cada etapa de la OT
+const NOMBRE_ESTADO_OT: Record<string, string> = {
+  RECIBIDO: 'Recibido',
+  DIAGNOSTICO: 'Diagnóstico',
+  COTIZACION: 'Cotización',
+  APROBADO: 'Aprobado',
+  EN_REPARACION: 'En reparación',
+  CONTROL_CALIDAD: 'Control de calidad',
+  ENTREGADO: 'Entregado',
+};
+
 export default function ClientesVehiculosView({ userRole }: ClientesVehiculosProps) {
   // Estado para autocompletado y búsqueda
   const [searchTerm, setSearchTerm] = useState('');
@@ -125,7 +136,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
         </svg>
-        <div className={styles.emptyStateTitle} style={{ color: '#0f172a' }}>Acceso Restringido</div>
+        <div className={styles.emptyStateTitle} style={{ color: '#0f172a' }}>Acceso restringido</div>
         <div className={styles.emptyStateText}>
           El rol <strong>Mecánico</strong> no tiene permisos para acceder a la Gestión de Clientes y Vehículos.
           Este módulo está reservado para <strong>Asesor de Servicios</strong> y <strong>Administrador</strong>.
@@ -456,21 +467,12 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
       {/* Encabezado del Módulo: título, contador y acciones rápidas */}
       <div className={styles.headerSection}>
         <div>
-          <h2 className={styles.headerTitle} style={{ gap: '10px' }}>
-            <span>Gestión de Clientes y Vehículos</span>
-            {!loadingClientes && (
-              <span className={styles.historyCountBadge}>
-                {clientes.length} {clientes.length === 1 ? 'Cliente' : 'Clientes'}
-              </span>
-            )}
-            {fetchingClientes && !loadingClientes && (
-              <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 'normal' }}>
-                Actualizando...
-              </span>
-            )}
-          </h2>
+          <h2 className={styles.headerTitle}>Clientes y vehículos</h2>
           <p className={styles.headerSubtitle}>
-            Directorio de clientes, ficha de vehículos e historial de órdenes de trabajo
+            {loadingClientes
+              ? 'Cargando clientes…'
+              : `${clientes.length} ${clientes.length === 1 ? 'cliente registrado' : 'clientes registrados'}. Abre una ficha para ver sus vehículos y órdenes.`}
+            {fetchingClientes && !loadingClientes && <span className={styles.actualizando}> Actualizando…</span>}
           </p>
         </div>
 
@@ -500,7 +502,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>Nuevo Vehículo</span>
+            <span>Nuevo vehículo</span>
           </button>
         </div>
       </div>
@@ -597,7 +599,6 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
             <button
               type="button"
               className={styles.btnTablePrimary}
-              style={{ height: '36px', padding: '0 14px', fontSize: '12.5px' }}
               onClick={() => {
                 setClienteError(null);
                 setClienteSuccess(null);
@@ -609,7 +610,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-              <span>Nuevo Cliente</span>
+              <span>Nuevo cliente</span>
             </button>
           ) : null
         }
@@ -658,7 +659,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
           {
             id: 'email',
             accessor: 'email',
-            header: 'Correo Electrónico',
+            header: 'Correo',
             cell: (c) => c.email || '—',
             filterFn: (c, q) => (c.email || '').toLowerCase().includes(q),
           },
@@ -695,7 +696,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                   onClick={() => handleOpenClienteModal(c.id)}
                   title="Ver ficha completa y vehículos"
                 >
-                  Ver Ficha
+                  Ver ficha
                 </button>
               </div>
             ),
@@ -707,13 +708,13 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
       <div className={styles.vehiclesHeaderSection} ref={vehicleSectionRef}>
         <div>
           <h4 className={styles.clientsSectionTitle}>
-            <span>Consulta de Vehículos</span>
+            <span>Buscar vehículo</span>
             {selectedVehiculo && (
               <span className={styles.historyCountBadge}>{selectedVehiculo.patente}</span>
             )}
           </h4>
           <p className={styles.clientsSectionSubtitle}>
-            Busca por patente para ver la ficha técnica y el historial de órdenes de trabajo
+            Escribe la patente para ver la ficha técnica y el historial de órdenes del vehículo.
           </p>
         </div>
       </div>
@@ -827,13 +828,13 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                 setSearchTerm('');
               }}
             >
-              Cerrar Ficha
+              Cerrar ficha
             </button>
           </div>
 
           <div className={styles.specsGrid}>
             <div className={styles.specItem}>
-              <span>Año Fabricación</span>
+              <span>Año</span>
               <strong>{selectedVehiculo.anio || 'No registrado'}</strong>
             </div>
             <div className={styles.specItem}>
@@ -845,11 +846,11 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
               </strong>
             </div>
             <div className={styles.specItem}>
-              <span>N° Chasis / VIN</span>
+              <span>Chasis (VIN)</span>
               <strong>{selectedVehiculo.vin || 'No registrado'}</strong>
             </div>
             <div className={styles.specItem}>
-              <span>Teléfono Cliente</span>
+              <span>Teléfono del cliente</span>
               <strong>{selectedVehiculo.cliente?.telefono || 'No registrado'}</strong>
             </div>
           </div>
@@ -858,7 +859,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
           <div className={styles.historySection}>
             <div className={styles.sectionHeader}>
               <h4>
-                <span>Historial de Órdenes de Trabajo</span>
+                <span>Historial de órdenes</span>
                 <span className={styles.historyCountBadge}>
                   {otHistory.length} {otHistory.length === 1 ? "orden registrada" : "órdenes registradas"}
                 </span>
@@ -884,7 +885,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span className={styles.otNumber}>OT #{otIdCorto}</span>
                           <span className={`${styles.statusBadge} ${statusClass}`}>
-                            {ot.estado.replace('_', ' ')}
+                            {NOMBRE_ESTADO_OT[ot.estado] || ot.estado}
                           </span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -901,7 +902,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                       </div>
 
                       <div className={styles.otFailure}>
-                        <strong>Diagnóstico / Falla:</strong> {ot.fallaReportada}
+                        <strong>Falla:</strong> {ot.fallaReportada}
                       </div>
 
                       <div className={styles.otMeta}>
@@ -910,7 +911,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                           <strong>{ot.mecanico?.nombre || 'Sin asignar'}</strong>
                         </div>
                         <div>
-                          Horas Hombre: <strong>{ot.horasHombre} hrs</strong>
+                          Horas hombre: <strong>{ot.horasHombre} hrs</strong>
                         </div>
                         {ot.fechaEntrega && (
                           <div>
@@ -954,14 +955,9 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
       ) : (
         /* Vista de Bienvenida o Estado Vacío antes de buscar */
         <div className={styles.emptyState}>
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <div className={styles.emptyStateTitle}>Consulta rápida de Vehículos</div>
+          <div className={styles.emptyStateTitle}>Ningún vehículo seleccionado</div>
           <div className={styles.emptyStateText}>
-            Escribe la patente en el buscador superior para autocompletar y ver el historial técnico,
-            o registra un nuevo cliente y vehículo.
+            Escribe una patente en el buscador. Si el vehículo no existe, regístralo con «Nuevo vehículo».
           </div>
         </div>
       )}
@@ -971,7 +967,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
         <div className={styles.modalOverlay}>
           <div className={styles.modalCard}>
             <div className={styles.modalHeader}>
-              <h3>Registrar Nuevo Cliente</h3>
+              <h3>Nuevo cliente</h3>
               <button
                 type="button"
                 className={styles.modalClose}
@@ -991,7 +987,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
             <form onSubmit={handleSubmitCliente} className={styles.formGrid}>
               <div className={styles.formField}>
                 <label>
-                  <span>Nombre Completo *</span>
+                  <span>Nombre completo *</span>
                 </label>
                 <input
                   type="text"
@@ -1045,7 +1041,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                   />
                 </div>
                 <div className={styles.formField}>
-                  <label>Correo Electrónico</label>
+                  <label>Correo electrónico</label>
                   <input
                     type="email"
                     className={styles.inputControl}
@@ -1072,7 +1068,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                   className={styles.btnPrimary}
                   disabled={savingCliente}
                 >
-                  {savingCliente ? 'Guardando...' : 'Guardar Cliente'}
+                  {savingCliente ? 'Guardando…' : 'Guardar cliente'}
                 </button>
               </div>
             </form>
@@ -1085,7 +1081,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
         <div className={styles.modalOverlay}>
           <div className={styles.modalCard}>
             <div className={styles.modalHeader}>
-              <h3>Registrar Nuevo Vehículo</h3>
+              <h3>Nuevo vehículo</h3>
               <button
                 type="button"
                 className={styles.modalClose}
@@ -1105,7 +1101,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
             <form onSubmit={handleSubmitVehiculo} className={styles.formGrid}>
               <div className={styles.formField}>
                 <label>
-                  <span>Cliente Dueño *</span>
+                  <span>Dueño *</span>
                 </label>
 
                 {clienteSeleccionadoVehiculo ? (
@@ -1324,7 +1320,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
 
               <div className={styles.formRow2}>
                 <div className={styles.formField}>
-                  <label>Año Fabricación</label>
+                  <label>Año de fabricación</label>
                   <input
                     type="number"
                     min="1950"
@@ -1369,7 +1365,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                   className={styles.btnPrimary}
                   disabled={savingVehiculo}
                 >
-                  {savingVehiculo ? 'Guardando...' : 'Guardar Vehículo'}
+                  {savingVehiculo ? 'Guardando…' : 'Guardar vehículo'}
                 </button>
               </div>
             </form>
@@ -1418,7 +1414,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                     <strong>{selectedClienteModal.telefono || 'No registrado'}</strong>
                   </div>
                   <div className={styles.specItem}>
-                    <span>Correo Electrónico</span>
+                    <span>Correo electrónico</span>
                     <strong>{selectedClienteModal.email || 'No registrado'}</strong>
                   </div>
                 </div>
@@ -1464,7 +1460,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                               handleSelectVehiculo(v);
                             }}
                           >
-                            <span>Ver Historial OT</span>
+                            <span>Ver historial</span>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                               <polyline points="9 18 15 12 9 6" />
                             </svg>
