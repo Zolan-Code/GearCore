@@ -20,7 +20,7 @@ Diseñado bajo un enfoque **Mobile-First**, ergonómico para uso rudo en taller 
 | **Usuarios y Roles** | `/usuarios` | RF-26 a RF-29 | Control de acceso basado en roles (RBAC: Administrador, Asesor de Servicios, Mecánico), auditoría de accesos y switch interactivo ON/OFF para activación/bloqueo instantáneo de cuentas. |
 | **Auditoría del Taller** | `/auditoria` | RNF / Seguridad | Registro inmutable de eventos críticos, creación/modificación de usuarios, transiciones de estado de OTs y ajustes de configuración. |
 | **Ajustes del Taller** | `/ajustes` | Configuración | Parámetros corporativos singleton: razón social, RUT, dirección, teléfono, IVA dinámico, días de vigencia de cotizaciones y plantilla personalizable de mensajes WhatsApp. |
-| **Mi Perfil** | `/perfil` | Autenticación | Consulta de credenciales activas, rol del operador, actualización de datos de perfil y cambio de contraseña con validación de clave actual en Supabase Auth. |
+| **Mi Perfil** | `/perfil` | Autenticación | Consulta de credenciales activas, rol del operador, actualización de datos de perfil y cambio de contraseña con validación de la clave actual. |
 
 ---
 
@@ -71,9 +71,9 @@ Diseñado bajo un enfoque **Mobile-First**, ergonómico para uso rudo en taller 
 
 ### Backend
 - **Framework**: [NestJS 10](https://nestjs.com/) (Node.js) con TypeScript y arquitectura modular basada en principios SOLID.
-- **Persistencia**: [Prisma ORM 5](https://www.prisma.io/) conectado a PostgreSQL en Supabase.
-- **Autenticación**: [Supabase Auth](https://supabase.com/auth) mediante validación criptográfica de tokens JWT vía SDK oficial.
-- **Autorización (RBAC)**: Control de acceso con `SupabaseAuthGuard` y `RolesGuard` en cada endpoint de negocio.
+- **Persistencia**: [Prisma ORM 5](https://www.prisma.io/) conectado a PostgreSQL (local o en el PC del taller).
+- **Autenticación**: Login propio con contraseñas cifradas (bcrypt) y sesiones JWT firmadas con HMAC-SHA256 (12 horas).
+- **Autorización (RBAC)**: Control de acceso con `AuthGuard` (bloquea usuarios desactivados al instante) y `RolesGuard` en cada endpoint de negocio.
 - **Generación de Documentos**: [PDFKit](https://pdfkit.org/) para cotizaciones formales descargables y reportes ejecutivos de Business Intelligence.
 - **Integraciones Externas**: API NHTSA vPIC (decodificación de VIN) y enlace directo a WhatsApp Web/App para notificaciones al cliente.
 
@@ -95,7 +95,7 @@ gearcore/
 │   ├── src/
 │   │   ├── ajustes/            # Configuración corporativa del taller (Singleton)
 │   │   ├── auditoria/          # Servicio de log inmutable de auditoría
-│   │   ├── auth/               # Guards de Supabase JWT y RolesGuard (RBAC)
+│   │   ├── auth/               # Login, AuthGuard (JWT) y RolesGuard (RBAC)
 │   │   ├── clientes/           # Gestión de clientes y validación de RUT
 │   │   ├── cotizaciones/       # Cotizaciones, cálculo de márgenes (SOLID) y PDF
 │   │   ├── dashboard/          # Métricas BI adaptativas por rol y reporte ejecutivo PDF
@@ -124,10 +124,10 @@ gearcore/
     │   │   └── perfil/         # Ficha del operador conectado y cambio de clave
     │   ├── components/         # Componentes UI (DataTable, InspeccionCarroceriaModal, modales)
     │   ├── context/            # Contextos de React (ThemeContext con anti-FOUT)
-    │   ├── login/              # Pantalla de autenticación Supabase con diseño pulido
+    │   ├── login/              # Pantalla de inicio de sesión
     │   └── providers.tsx       # QueryClientProvider de TanStack Query y ThemeProvider
     ├── hooks/                  # Custom hooks desacoplados por dominio (React Query)
-    ├── lib/                    # Cliente de Supabase, API helpers y validadores
+    ├── lib/                    # Sesión (token), API helpers y validadores
     ├── public/                 # Assets estáticos, siluetas vehiculares y blueprints
     ├── test/                   # Suite de 89 pruebas automatizadas (Node.js test runner)
     ├── .env.local.example
@@ -138,7 +138,7 @@ gearcore/
 
 ## Matriz de Roles y Autorización (RBAC)
 
-Los roles del sistema están definidos en el enum `RolUsuario` de Prisma y vinculados a la tabla `perfiles` (asociada 1 a 1 con `auth.users` de Supabase):
+Los roles del sistema están definidos en el enum `RolUsuario` de Prisma y vinculados a la tabla `perfiles`, que también guarda el hash de la contraseña:
 
 > **Nota:** En la interfaz de usuario, el rol técnico `RECEPCIONISTA` se presenta como **Asesor de Servicios**, denominación estándar y moderna en la industria de talleres mecánicos.
 
@@ -149,7 +149,7 @@ Los roles del sistema están definidos en el enum `RolUsuario` de Prisma y vincu
 | **Órdenes de Trabajo** | Total (Aprobación, Gestión, WhatsApp) | Total (Recepción, Asignación, WhatsApp) | Diagnóstico, Horas y OTs asignadas |
 | **Inventario (Repuestos e Insumos)**| Total (Costos, Precios, Ajustes) | Gestión de stock y consulta de PVP | Consulta técnica (Costos ocultos) |
 | **Cotizaciones y Facturación** | Total (Márgenes de ganancia visibles) | Creación y emisión (Sin ver costos) | Denegado |
-| **Usuarios y Roles** | Total (Crear, Roles, Switch ON/OFF) | Denegado | Denegado |
+| **Usuarios y Roles** | Total (Crear, Roles, Switch ON/OFF, Restablecer clave) | Denegado | Denegado |
 | **Auditoría del Taller** | Total (Consulta inmutable) | Denegado | Denegado |
 | **Ajustes del Taller** | Total (Edición de parámetros e IVA) | Denegado | Denegado |
 | **Mi Perfil** | Propio (Datos y Contraseña) | Propio (Datos y Contraseña) | Propio (Datos y Contraseña) |
@@ -161,7 +161,7 @@ Los roles del sistema están definidos en el enum `RolUsuario` de Prisma y vincu
 ### Prerrequisitos
 - **Node.js**: versión 20.x o superior
 - **npm**: versión 10.x o superior
-- Proyecto activo en **Supabase** (PostgreSQL + Supabase Auth)
+- **PostgreSQL** 15 o superior instalado localmente
 
 ---
 
@@ -177,16 +177,14 @@ cd GearCore
 ### 2. Configuración de Variables de Entorno
 
 #### Backend (`backend/.env`):
-Copia la plantilla y completa las credenciales de tu proyecto Supabase:
+Copia la plantilla y completa la conexión a tu PostgreSQL:
 ```bash
 cp backend/.env.example backend/.env
 ```
 Variables clave:
 ```env
-DATABASE_URL="postgresql://postgres.[REF]:PASSWORD@aws-0-[REGION].pooler.supabase.com:6543/postgres?pgbouncer=true"
-DIRECT_URL="postgresql://postgres.[REF]:PASSWORD@aws-0-[REGION].pooler.supabase.com:5432/postgres"
-SUPABASE_URL="https://[REF].supabase.co"
-SUPABASE_SERVICE_ROLE_KEY="tu-service-role-key"
+DATABASE_URL="postgresql://postgres:TU_CONTRASEÑA@localhost:5432/gearcore"
+JWT_SECRET="clave-aleatoria-de-al-menos-32-caracteres"
 PORT=3001
 ```
 
@@ -197,8 +195,6 @@ cp frontend/.env.local.example frontend/.env.local
 ```
 Variables clave:
 ```env
-NEXT_PUBLIC_SUPABASE_URL="https://[REF].supabase.co"
-NEXT_PUBLIC_SUPABASE_ANON_KEY="tu-anon-key"
 NEXT_PUBLIC_API_URL="http://localhost:3001/api"
 ```
 
@@ -222,11 +218,11 @@ npm install
 
 Desde la carpeta `backend/`:
 ```bash
-# Aplicar migraciones a la base de datos
-npx prisma migrate deploy
+# Crear la base y sus tablas desde schema.prisma
+npx prisma db push
 
-# Generar cliente tipado de Prisma
-npx prisma generate
+# Crear usuarios de prueba (admin, asesor y mecánico; clave Password123!)
+npm run seed:users
 ```
 
 ---
@@ -262,6 +258,14 @@ npm test
 ```
 > Resultado esperado: `89 pass, 0 fail`
 
+### Pruebas del Backend
+Verifican que los tokens de sesión alterados, vencidos o firmados con otra clave se rechacen:
+
+```bash
+cd backend
+npm test
+```
+
 ### Verificación Estricta de Tipos y Compilación (TypeScript)
 Para asegurar que no existan errores de tipado o regresiones:
 
@@ -279,9 +283,9 @@ npm run build
 
 ## Reglas de Arquitectura
 
-1. **Protección de Endpoints**: Todo endpoint de negocio en NestJS debe llevar `@UseGuards(SupabaseAuthGuard, RolesGuard)` y el decorador `@Roles(...)`.
+1. **Protección de Endpoints**: Todo endpoint de negocio en NestJS debe llevar `@UseGuards(AuthGuard, RolesGuard)` y el decorador `@Roles(...)`.
 2. **Acceso a Datos**: Exclusivamente mediante Prisma ORM para garantizar consultas tipadas y transacciones atómicas seguras.
-3. **Cero Secretos en Cliente**: Los márgenes de costo, utilidades y llaves de servicio de Supabase nunca se exponen al frontend.
+3. **Cero Secretos en Cliente**: Los márgenes de costo, utilidades y hashes de contraseña nunca se exponen al frontend.
 4. **Manejo de Estado con TanStack Query**: Prohibido el uso de `fetch` directo en componentes; toda interacción con la API debe realizarse mediante hooks ubicados en `frontend/hooks/<dominio>/`.
 5. **Ergonomía Mobile-First**: Los componentes interactivos deben adaptarse a dispositivos táctiles con targets amplios (mínimo 44px) y vistas tipo tarjeta en pantallas reducidas.
 6. **Modo Oscuro de Alto Contraste**: Paleta ergonómica para entornos de taller (`[data-theme="dark"]`), soporte de `color-scheme: dark`, persistencia en `localStorage` y prevención de destello (anti-FOUT) sin librerías externas.
