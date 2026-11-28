@@ -5,6 +5,17 @@ import { fetchWithAuth } from '../../lib/api';
 import { guardarToken } from '../../lib/sesion';
 import styles from './login.module.css';
 
+// Etapas reales de una orden de trabajo (enum EstadoOT del backend)
+const ETAPAS_OT = [
+  'Recibido',
+  'Diagnóstico',
+  'Cotización',
+  'Aprobado',
+  'En reparación',
+  'Control de calidad',
+  'Entregado',
+];
+
 // Cuentas de prueba (seed del backend: npm run seed:users)
 const CUENTAS_PRUEBA = [
   { rol: 'Administrador', email: 'admin@gearcore.cl' },
@@ -21,8 +32,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  // Cada error alterna el nombre de la animación para que la etiqueta vuelva a balancearse
-  const [balanceos, setBalanceos] = useState(0);
 
   async function handleLoginSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,11 +46,10 @@ export default function LoginPage() {
       });
       guardarToken(token);
 
-      setSuccess('Sesión iniciada. Abriendo el taller…');
+      setSuccess('Sesión iniciada. Cargando el panel…');
       window.location.href = '/';
     } catch (err: any) {
       setError(err?.message || 'No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.');
-      setBalanceos((n) => n + 1);
     } finally {
       setLoading(false);
     }
@@ -54,36 +62,45 @@ export default function LoginPage() {
   }
 
   return (
-    <main className={styles.tablero}>
-      <header className={styles.marca}>
-        <img src="/icons/icon-192.png" alt="" width={44} height={44} className={styles.marcaLogo} />
-        <div>
-          <p className={styles.marcaNombre}>GearCore</p>
-          <p className={styles.marcaLema}>Órdenes de trabajo, inventario y cotizaciones de tu taller.</p>
+    <main className={styles.pantalla}>
+      <aside className={styles.panel}>
+        <div className={styles.marca}>
+          <img src="/icons/icon-192.png" alt="" width={40} height={40} />
+          <span className={styles.marcaNombre}>GearCore</span>
         </div>
-      </header>
 
-      <div className={styles.colgador}>
-        <section
-          className={`${styles.etiqueta} ${balanceos % 2 ? styles.balanceoB : styles.balanceoA}`}
-          aria-labelledby="encabezado-login"
-        >
-          <span className={styles.ojal} aria-hidden="true" />
+        <div className={styles.flujo}>
+          <p className={styles.flujoIntro}>
+            Cada orden de trabajo, desde la recepción del vehículo hasta su entrega.
+          </p>
+          <ol className={styles.etapas}>
+            {ETAPAS_OT.map((etapa) => (
+              <li key={etapa}>{etapa}</li>
+            ))}
+          </ol>
+        </div>
 
+        <p className={styles.panelPie}>Inventario, cotizaciones y clientes en el mismo sistema.</p>
+      </aside>
+
+      <section className={styles.acceso} aria-labelledby="encabezado-login">
+        <div className={styles.contenido}>
           {view === 'login' ? (
             <>
               <h1 id="encabezado-login" className={styles.encabezado}>
                 Iniciar sesión
               </h1>
+              <p className={styles.bajada}>Usa el correo y la contraseña que te asignó el taller.</p>
 
               <form onSubmit={handleLoginSubmit} className={styles.formulario}>
                 <div className={styles.campo}>
-                  <label htmlFor="login-correo" className={styles.rotulo}>Correo</label>
+                  <label htmlFor="login-correo" className={styles.rotulo}>
+                    Correo
+                  </label>
                   <input
                     id="login-correo"
                     type="email"
                     autoComplete="username"
-                    placeholder="tu@taller.cl"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className={styles.entrada}
@@ -92,8 +109,15 @@ export default function LoginPage() {
                 </div>
 
                 <div className={styles.campo}>
-                  <label htmlFor="login-clave" className={styles.rotulo}>Contraseña</label>
-                  <span className={styles.conOjo}>
+                  <div className={styles.rotuloFila}>
+                    <label htmlFor="login-clave" className={styles.rotulo}>
+                      Contraseña
+                    </label>
+                    <button type="button" onClick={() => cambiarVista('reset')} className={styles.enlace}>
+                      ¿La olvidaste?
+                    </button>
+                  </div>
+                  <div className={styles.conBoton}>
                     <input
                       id="login-clave"
                       type={showPassword ? 'text' : 'password'}
@@ -106,13 +130,13 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className={styles.botonOjo}
+                      className={styles.botonMostrar}
                       aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                       aria-pressed={showPassword}
                     >
                       {showPassword ? 'Ocultar' : 'Mostrar'}
                     </button>
-                  </span>
+                  </div>
                 </div>
 
                 {error && (
@@ -126,56 +150,50 @@ export default function LoginPage() {
                   </p>
                 )}
 
-                <button type="submit" disabled={loading} className={styles.botonEntrar}>
+                <button type="submit" disabled={loading} className={styles.botonPrincipal}>
                   {loading ? 'Iniciando sesión…' : 'Iniciar sesión'}
                 </button>
-
-                <button type="button" onClick={() => cambiarVista('reset')} className={styles.enlace}>
-                  ¿Olvidaste tu contraseña?
-                </button>
               </form>
+
+              <div className={styles.pruebas}>
+                <p className={styles.pruebasTexto}>
+                  Cuentas de prueba (clave {CLAVE_PRUEBA}). Selecciona una para completar el formulario.
+                </p>
+                <div className={styles.pruebasLista}>
+                  {CUENTAS_PRUEBA.map((c) => (
+                    <button
+                      key={c.email}
+                      type="button"
+                      className={styles.cuenta}
+                      aria-label={`Usar cuenta de prueba: ${c.rol}, ${c.email}`}
+                      onClick={() => {
+                        setEmail(c.email);
+                        setPassword(CLAVE_PRUEBA);
+                      }}
+                    >
+                      <span className={styles.cuentaRol}>{c.rol}</span>
+                      <span className={styles.cuentaCorreo}>{c.email}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </>
           ) : (
             <>
               <h1 id="encabezado-login" className={styles.encabezado}>
                 Recuperar contraseña
               </h1>
-              <p className={styles.explicacion}>
+              <p className={styles.bajada}>
                 Pide al administrador del taller que la restablezca desde «Usuarios y Roles». Te
                 entregará una contraseña temporal que luego puedes cambiar en «Mi Perfil».
               </p>
-              <button type="button" onClick={() => cambiarVista('login')} className={styles.botonEntrar}>
+              <button type="button" onClick={() => cambiarVista('login')} className={styles.botonPrincipal}>
                 Volver a iniciar sesión
               </button>
             </>
           )}
-        </section>
-      </div>
-
-      {view === 'login' && (
-        <aside className={styles.pruebas} aria-label="Cuentas de prueba">
-          <p className={styles.pruebasTexto}>
-            Cuentas de prueba. Toca una para completar el formulario (clave {CLAVE_PRUEBA}).
-          </p>
-          <div className={styles.pruebasLista}>
-            {CUENTAS_PRUEBA.map((c) => (
-              <button
-                key={c.email}
-                type="button"
-                className={styles.cuenta}
-                aria-label={`Usar cuenta de prueba: ${c.rol}, ${c.email}`}
-                onClick={() => {
-                  setEmail(c.email);
-                  setPassword(CLAVE_PRUEBA);
-                }}
-              >
-                <strong>{c.rol}</strong>
-                <span>{c.email}</span>
-              </button>
-            ))}
-          </div>
-        </aside>
-      )}
+        </div>
+      </section>
     </main>
   );
 }

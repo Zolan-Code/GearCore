@@ -1,188 +1,166 @@
 /*
- * Login: una etiqueta de llaves colgada en el tablero perforado del taller.
- * La etiqueta es un objeto físico: mantiene sus colores en modo claro y oscuro.
+ * Login sobrio: panel grafito con el ciclo de una OT y formulario sobre superficie neutra.
+ * Un solo acento (cian del logo) para foco y enlaces.
  * Nombres de clase sin "title"/"Subtitle" para no chocar con las reglas !important de globals.css.
  */
 
-.tablero {
-  --grafito: #2f3237;
-  --grafito-hondo: #1f2124;
-  --naranja: #f26b21;
-  --naranja-canto: #d4561a;
-  --papel: #ffffff;
-  --metal: #b8bdc4;
-  --peg-base: #dcdfe3;
-  --peg-hoyo: #c2c7cd;
-  --tinta-marca: var(--grafito);
-  --cuerda: var(--grafito);
-  --tinta-suave: #4b5058;
-  --panel: rgba(255, 255, 255, 0.72);
-  --panel-borde: #c9cdd3;
+.pantalla {
+  --superficie: #ffffff;
+  --texto: #1d2025;
+  --texto-2: #5b616a;
+  --borde: #c3c8cf;
+  --borde-suave: #e4e7eb;
+  --boton: #23262b;
+  --boton-hover: #34383e;
+  --boton-texto: #ffffff;
+  --enlace: #15708f;
+  --foco: #1fa8d1;
+  --panel: #23262b;
+  --panel-texto: #e6e8eb;
+  --panel-texto-2: #9aa1aa;
+  --panel-linea: #3b3f46;
 
   min-height: 100vh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  justify-items: center;
-  gap: 24px;
-  padding: 24px 16px 32px;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
   font-family: var(--fuente-texto), system-ui, sans-serif;
-  color: var(--grafito-hondo);
-  background-color: var(--peg-base);
-  background-image: radial-gradient(circle, var(--peg-hoyo) 2.4px, transparent 2.9px);
-  background-size: 28px 28px;
-  background-position: 14px 14px;
+  color: var(--texto);
+  background: var(--superficie);
 }
 
-:global([data-theme='dark']) .tablero {
-  --peg-base: #2a2d32;
-  --peg-hoyo: #1c1e22;
-  --metal: #8e949c;
-  --tinta-marca: #e7e9ec;
-  --cuerda: #9aa0a8;
-  --tinta-suave: #a9aeb6;
-  --panel: rgba(31, 33, 36, 0.82);
-  --panel-borde: #3d4148;
+:global([data-theme='dark']) .pantalla {
+  --superficie: #16181b;
+  --texto: #e9ebee;
+  --texto-2: #a3a9b1;
+  --borde: #3d4249;
+  --borde-suave: #2a2e33;
+  --boton: #e9ebee;
+  --boton-hover: #ffffff;
+  --boton-texto: #16181b;
+  --enlace: #6cc8e8;
+  --panel: #0f1113;
+  --panel-linea: #2c3036;
 }
 
-/* Marca: arriba a la izquierda, discreta */
+/* Panel de marca */
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 20px 16px;
+  background: var(--panel);
+  color: var(--panel-texto);
+}
+
 .marca {
-  justify-self: stretch;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.marcaLogo {
-  flex-shrink: 0;
-}
-
 .marcaNombre {
   font-family: var(--fuente-marca), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 26px;
-  line-height: 1;
+  font-size: 24px;
+  font-weight: 600;
   letter-spacing: 0.01em;
-  color: var(--tinta-marca);
 }
 
-.marcaLema {
-  margin-top: 4px;
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--tinta-suave);
+.flujo,
+.panelPie {
+  display: none;
 }
 
-/* Cuerda + etiqueta */
-.colgador {
+.flujoIntro {
+  max-width: 34ch;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--panel-texto);
+  margin-bottom: 28px;
+}
+
+/* Las 7 etapas son una secuencia real: numeradas y unidas por una línea */
+.etapas {
+  list-style: none;
+  counter-reset: etapa;
+  padding: 0;
+  margin: 0;
+}
+
+.etapas li {
+  counter-increment: etapa;
   position: relative;
-  width: 100%;
-  max-width: 400px;
-  padding-top: 56px;
-  align-self: center;
-  filter: drop-shadow(0 14px 18px rgba(20, 22, 26, 0.22)) drop-shadow(0 2px 3px rgba(20, 22, 26, 0.18));
+  padding: 0 0 18px 40px;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--panel-texto-2);
 }
 
-/* La cuerda baja desde el gancho del tablero hasta el ojal */
-.colgador::before {
-  content: '';
+.etapas li::before {
+  content: counter(etapa);
   position: absolute;
-  left: 50%;
+  left: 0;
   top: 0;
-  width: 2px;
-  height: calc(56px + 34px);
-  margin-left: -1px;
-  background: var(--cuerda);
-  border-radius: 1px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--panel-linea);
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--panel-texto-2);
+  background: var(--panel);
 }
 
-.colgador::after {
+.etapas li:not(:last-child)::after {
   content: '';
   position: absolute;
-  left: 50%;
-  top: -6px;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  border-radius: 50%;
-  background: var(--metal);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+  left: 12px;
+  top: 24px;
+  bottom: 0;
+  width: 1px;
+  background: var(--panel-linea);
 }
 
-.etiqueta {
-  position: relative;
-  background: var(--naranja);
-  color: var(--grafito-hondo);
-  padding: 76px 32px 32px;
-  /* Esquinas superiores achaflanadas, como una etiqueta de llaves */
-  clip-path: polygon(30px 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 0 100%, 0 30px);
-  /* Perforación del ojal: deja ver la cuerda y el tablero */
-  -webkit-mask: radial-gradient(circle 10px at 50% 34px, transparent 97%, #000 100%);
-  mask: radial-gradient(circle 10px at 50% 34px, transparent 97%, #000 100%);
-  transform-origin: 50% 34px;
-  box-shadow: inset 0 -4px 0 var(--naranja-canto);
+.panelPie {
+  font-size: 14px;
+  color: var(--panel-texto-2);
 }
 
-/* Anillo metálico alrededor de la perforación */
-.ojal {
-  position: absolute;
-  left: 50%;
-  top: 34px;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border-radius: 50%;
-  border: 7px solid var(--metal);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+/* Acceso */
+.acceso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px 40px;
 }
 
-/* Un solo balanceo al cargar, y otro cada vez que hay un error */
-.balanceoA {
-  animation: balanceoA 1.1s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+.contenido {
+  width: 100%;
+  max-width: 380px;
 }
 
-.balanceoB {
-  animation: balanceoB 1.1s cubic-bezier(0.25, 0.6, 0.3, 1) both;
-}
-
-@keyframes balanceoA {
-  0% { transform: rotate(-5deg); }
-  35% { transform: rotate(3deg); }
-  60% { transform: rotate(-1.4deg); }
-  80% { transform: rotate(0.5deg); }
-  100% { transform: rotate(0); }
-}
-
-@keyframes balanceoB {
-  0% { transform: rotate(-5deg); }
-  35% { transform: rotate(3deg); }
-  60% { transform: rotate(-1.4deg); }
-  80% { transform: rotate(0.5deg); }
-  100% { transform: rotate(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .balanceoA,
-  .balanceoB {
-    animation: none;
-  }
-}
-
-/* h1 dentro de la etiqueta: gana a la regla oscura global de h1 */
-.etiqueta .encabezado,
-:global([data-theme='dark']) .etiqueta .encabezado {
+.encabezado {
   font-family: var(--fuente-marca), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 38px;
-  line-height: 1;
-  letter-spacing: 0.005em;
-  color: var(--grafito-hondo) !important;
-  margin-bottom: 24px;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--texto);
+}
+
+.bajada {
+  margin: 8px 0 28px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto-2);
 }
 
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .campo {
@@ -191,221 +169,220 @@
   gap: 6px;
 }
 
+.rotuloFila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
 .rotulo {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.conOjo {
-  position: relative;
-  display: block;
-}
-
-/* Campos blancos también en modo oscuro: la etiqueta no cambia de color */
-.etiqueta input.entrada,
-:global([data-theme='dark']) .tablero .etiqueta input.entrada {
-  width: 100%;
-  height: 50px;
-  padding: 0 14px;
-  font-size: 16px;
-  font-family: inherit;
-  color: var(--grafito-hondo) !important;
-  background-color: var(--papel) !important;
-  border: 2px solid var(--grafito) !important;
-  border-radius: 6px;
-  color-scheme: light;
-}
-
-.conOjo .entrada {
-  padding-right: 88px;
-}
-
-.etiqueta input.entrada::placeholder,
-:global([data-theme='dark']) .tablero .etiqueta input.entrada::placeholder {
-  color: #80858c !important;
-}
-
-.entrada:focus-visible,
-.botonEntrar:focus-visible,
-.botonOjo:focus-visible,
-.enlace:focus-visible {
-  outline: 3px solid var(--grafito-hondo);
-  outline-offset: 2px;
-}
-
-.botonOjo {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  height: 38px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 4px;
-  background: #eceef0;
-  color: var(--grafito-hondo);
   font-size: 14px;
   font-weight: 600;
+  color: var(--texto);
+}
+
+.conBoton {
+  position: relative;
+}
+
+/* Especificidad (0,4,1) para ganar a la regla oscura global de input */
+.pantalla .campo input.entrada,
+:global([data-theme='dark']) .pantalla .campo input.entrada {
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--texto) !important;
+  background-color: var(--superficie) !important;
+  border: 1px solid var(--borde) !important;
+  border-radius: 4px;
+  transition: border-color 0.15s ease;
+}
+
+.pantalla .conBoton input.entrada {
+  padding-right: 84px;
+}
+
+.pantalla .campo input.entrada:hover {
+  border-color: var(--texto-2) !important;
+}
+
+.pantalla .campo input.entrada:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 1px;
+  border-color: var(--foco) !important;
+}
+
+.botonMostrar {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--texto-2);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
 }
 
-.botonOjo:hover {
-  background: #dfe2e5;
+.botonMostrar:hover {
+  color: var(--texto);
 }
 
-.botonEntrar {
-  margin-top: 4px;
-  height: 52px;
-  width: 100%;
+.enlace {
+  min-height: 32px;
+  padding: 0;
   border: none;
-  border-radius: 6px;
-  background: var(--grafito);
-  color: #ffffff;
+  background: none;
+  color: var(--enlace);
   font-family: inherit;
-  font-size: 17px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.enlace:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.botonPrincipal {
+  height: 48px;
+  width: 100%;
+  margin-top: 6px;
+  border: none;
+  border-radius: 4px;
+  background: var(--boton);
+  color: var(--boton-texto);
+  font-family: inherit;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
-.botonEntrar:hover:not(:disabled) {
-  background: var(--grafito-hondo);
+.botonPrincipal:hover:not(:disabled) {
+  background: var(--boton-hover);
 }
 
-.botonEntrar:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.botonEntrar:disabled {
-  opacity: 0.7;
+.botonPrincipal:disabled {
+  opacity: 0.65;
   cursor: progress;
 }
 
-.enlace {
-  align-self: center;
-  min-height: 44px;
-  padding: 0 8px;
-  border: none;
-  background: none;
-  color: var(--grafito-hondo);
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.explicacion {
-  font-size: 16px;
-  line-height: 1.5;
-  margin-bottom: 24px;
+.botonMostrar:focus-visible,
+.enlace:focus-visible,
+.botonPrincipal:focus-visible,
+.cuenta:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
 }
 
 .aviso,
 .avisoOk {
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: var(--papel);
-  font-size: 15px;
-  line-height: 1.4;
-  font-weight: 500;
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .aviso {
-  color: #a3200f;
-  border-left: 5px solid #a3200f;
+  color: #9f1d10;
+  background: #fdf0ee;
+  border: 1px solid #f1c4bd;
 }
 
 .avisoOk {
-  color: #1d6b37;
-  border-left: 5px solid #1d6b37;
+  color: #1c6532;
+  background: #eef8f1;
+  border: 1px solid #bfe2ca;
 }
 
-/* Cuentas de prueba: al pie, sobre el tablero */
+:global([data-theme='dark']) .aviso {
+  color: #f3a99f;
+  background: #2a1714;
+  border-color: #5a2a23;
+}
+
+:global([data-theme='dark']) .avisoOk {
+  color: #9ad7ad;
+  background: #13241a;
+  border-color: #2b5238;
+}
+
+/* Cuentas de prueba: discretas, al pie del formulario */
 .pruebas {
-  width: 100%;
-  max-width: 400px;
-  padding: 14px 16px;
-  border-radius: 8px;
-  background: var(--panel);
-  border: 1px solid var(--panel-borde);
-  color: var(--tinta-marca);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--borde-suave);
 }
 
 .pruebasTexto {
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--tinta-suave);
-  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--texto-2);
+  margin-bottom: 8px;
 }
 
 .pruebasLista {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
 .cuenta {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--panel-borde);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--tinta-marca);
+  min-height: 40px;
+  padding: 0 2px;
+  border: none;
+  border-bottom: 1px solid var(--borde-suave);
+  background: none;
   font-family: inherit;
   font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
-.cuenta strong {
-  font-weight: 600;
+.cuentaRol {
+  font-weight: 500;
+  color: var(--texto);
 }
 
-.cuenta span {
-  color: var(--tinta-suave);
+.cuentaCorreo {
+  color: var(--texto-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cuenta:hover {
-  border-color: var(--tinta-marca);
-}
-
-.cuenta:focus-visible {
-  outline: 3px solid var(--naranja);
-  outline-offset: 2px;
+.cuenta:hover .cuentaRol,
+.cuenta:hover .cuentaCorreo {
+  color: var(--enlace);
 }
 
 @media (min-width: 900px) {
-  .tablero {
-    padding: 32px 40px 40px;
+  .pantalla {
+    grid-template-columns: minmax(340px, 5fr) 7fr;
+    grid-template-rows: 1fr;
   }
 
-  .marca {
-    max-width: 420px;
-  }
-}
-
-@media (max-width: 420px) {
-  .etiqueta {
-    padding: 72px 20px 24px;
+  .panel {
+    padding: 40px 48px;
   }
 
-  .etiqueta .encabezado,
-  :global([data-theme='dark']) .etiqueta .encabezado {
-    font-size: 34px;
+  .flujo,
+  .panelPie {
+    display: block;
   }
 
-  .cuenta {
-    flex-direction: column;
-    gap: 2px;
+  .acceso {
+    padding: 48px;
   }
 }
