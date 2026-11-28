@@ -28,11 +28,11 @@ test('OTs: Insumos de Taller, Buscador por SKU/Nombre y Evidencia sin URL', asyn
       'Debe separar repuestosSolo e insumosSolo'
     );
     assert.ok(
-      otViewContent.includes('styles.tablaMaterialesInsumos') && otViewContent.includes('Insumos · {insumosSolo.length}'),
+      otViewContent.includes('styles.tablaMaterialesInsumos') && otViewContent.includes('Insumos ({insumosSolo.length})'),
       'Debe contener la sección de Insumos de Taller Utilizados (tabla y título propios)'
     );
     assert.ok(
-      otViewContent.includes('styles.tablaMaterialesRepuestos') && otViewContent.includes('Repuestos · {repuestosSolo.length}'),
+      otViewContent.includes('styles.tablaMaterialesRepuestos') && otViewContent.includes('Repuestos ({repuestosSolo.length})'),
       'Debe contener la sección de Repuestos Vehiculares (tabla y título propios)'
     );
   });

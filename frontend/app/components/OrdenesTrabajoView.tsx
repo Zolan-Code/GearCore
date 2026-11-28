@@ -1419,7 +1419,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
 
                 {/* Paso 3: Checklist de Recepción (SCRUM-11) */}
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>3. Checklist de Recepción</label>
+                  <label className={styles.formLabel}>3. Checklist de recepción</label>
 
                   {/* Nivel de Combustible (Barra Segmentada) */}
                   <div style={{ marginTop: '8px' }}>
@@ -1633,7 +1633,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                   <div style={{ marginTop: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                       <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                        Elementos de Valor / Accesorios dejados:
+                        Objetos de valor o accesorios dejados
                       </span>
                     </div>
                     <div style={{ display: 'flex', gap: '6px', marginBottom: '8px', flexWrap: 'wrap' }}>
@@ -1944,25 +1944,15 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                       <div className={styles.formGroup}>
                         <label className={styles.formLabel}>
                           <span>Trabajo realizado</span>
-                          <span style={{ fontSize: '11px', color: '#b45309', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Se habilita cuando el cliente aprueba la cotización">
+                          <span className={styles.avisoBloqueo} title="Se habilita cuando el cliente aprueba la cotización">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                               <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                             </svg>
-                            Bloqueado hasta aprobación comercial
+                            Se habilita al aprobar la cotización
                           </span>
                         </label>
-                        <div
-                          style={{
-                            padding: '12px 14px',
-                            background: 'var(--bg-subtle)',
-                            border: '1px dashed var(--border-color)',
-                            borderRadius: '10px',
-                            fontSize: '12.5px',
-                            color: 'var(--text-secondary)',
-                            lineHeight: '1.4',
-                          }}
-                        >
+                        <div className={styles.cajaBloqueada}>
                           {editTrabajo ? (
                             <div>
                               <strong style={{ display: 'block', marginBottom: '4px', color: 'var(--text-primary)' }}>Registro previo:</strong>
@@ -1970,11 +1960,11 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                             </div>
                           ) : (
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }} title="La bitácora se habilita cuando el cliente aprueba la cotización">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#b45309', flexShrink: 0 }}>
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                               </svg>
-                              <span>Se habilitará al aprobar la cotización.</span>
+                              <span>Aquí se anota el trabajo realizado cuando el cliente apruebe la cotización.</span>
                             </span>
                           )}
                         </div>
@@ -1994,30 +1984,21 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     {/* Resumen rápido de Insumos y Repuestos */}
                     <div className={styles.insumosOTQuickBanner}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--accent-primary)' }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
                           <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
                           <line x1="12" y1="22.08" x2="12" y2="12" />
                         </svg>
                         <span>
-                          <strong>Materiales:</strong> {repuestosSolo.length} repuesto(s), {insumosSolo.length} insumo(s)
+                          <strong>Materiales</strong> {repuestosSolo.length} {repuestosSolo.length === 1 ? 'repuesto' : 'repuestos'} y {insumosSolo.length} {insumosSolo.length === 1 ? 'insumo' : 'insumos'}
                         </span>
                       </div>
                       <button
                         type="button"
                         className={styles.btnActionSubtle}
                         onClick={() => setModalTab('repuestos')}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                       >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <line x1="12" y1="5" x2="12" y2="19" />
-                          <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        <span>Ver repuestos</span>
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <line x1="5" y1="12" x2="19" y2="12" />
-                          <polyline points="12 5 19 12 12 19" />
-                        </svg>
+                        Ver materiales
                       </button>
                     </div>
 
@@ -2105,15 +2086,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px', borderRadius: '6px', background: 'rgba(37, 99, 235, 0.12)', color: 'var(--accent-primary)' }}>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                              <line x1="12" y1="5" x2="12" y2="19" />
-                              <line x1="5" y1="12" x2="19" y2="12" />
-                            </svg>
-                          </span>
-                          <label style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                            Asignar Repuesto o Insumo del Almacén:
-                          </label>
+                          <label className={styles.agregarMaterialTitulo}>Agregar repuesto o insumo</label>
                         </div>
                         {/* Selector de tipo (Tabs rápidos) */}
                         <div className={styles.itemTypeTabs} style={{ margin: 0 }}>
@@ -2128,10 +2101,6 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                               setDropdownItemAbierto(true);
                             }}
                           >
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle', marginRight: '5px' }}>
-                              <rect width="18" height="18" x="3" y="3" rx="2" />
-                              <path d="m9 12 2 2 4-4" />
-                            </svg>
                             <span>Todos</span>
                           </button>
                           <button
@@ -2146,9 +2115,6 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                               setDropdownItemAbierto(true);
                             }}
                           >
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle', marginRight: '5px' }}>
-                              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-                            </svg>
                             <span>Repuestos</span>
                           </button>
                           <button
@@ -2163,9 +2129,6 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                               setDropdownItemAbierto(true);
                             }}
                           >
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle', marginRight: '5px' }}>
-                              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                            </svg>
                             <span>Insumos</span>
                           </button>
                         </div>
@@ -2347,28 +2310,23 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     {/* ZONA 1: Repuestos Vehiculares */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span className={styles.itemTypeRepuestoBadge} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-                          </svg>
-                          Repuestos · {repuestosSolo.length}
-                        </span>
+                        <span className={styles.itemTypeRepuestoBadge}>Repuestos ({repuestosSolo.length})</span>
                       </div>
                       {repuestosSolo.length > 0 ? (
                         <div className={`${styles.tablaMateriales} ${styles.tablaMaterialesRepuestos}`}>
                           <table className={styles.repuestosTable}>
                             <thead>
                               <tr>
-                                <th>Código / SKU</th>
+                                <th>Código</th>
                                 <th>Descripción</th>
                                 <th style={{ textAlign: 'center' }}>Cant.</th>
                                 {userRole !== 'MECANICO' && (
                                   <>
-                                    <th style={{ textAlign: 'right' }}>P. Unitario</th>
+                                    <th style={{ textAlign: 'right' }}>Precio unit.</th>
                                     <th style={{ textAlign: 'right' }}>Subtotal</th>
                                   </>
                                 )}
-                                <th style={{ textAlign: 'center', width: '60px' }}>Acción</th>
+                                <th style={{ textAlign: 'center', width: '60px' }}>Quitar</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -2422,28 +2380,23 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     {/* ZONA 2: Insumos de Taller Utilizados */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span className={styles.itemTypeInsumoBadge} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                          </svg>
-                          Insumos · {insumosSolo.length}
-                        </span>
+                        <span className={styles.itemTypeInsumoBadge}>Insumos ({insumosSolo.length})</span>
                       </div>
                       {insumosSolo.length > 0 ? (
                         <div className={`${styles.tablaMateriales} ${styles.tablaMaterialesInsumos}`}>
                           <table className={styles.repuestosTable}>
                             <thead>
                               <tr>
-                                <th>Código / SKU</th>
+                                <th>Código</th>
                                 <th>Descripción</th>
                                 <th style={{ textAlign: 'center' }}>Cant.</th>
                                 {userRole !== 'MECANICO' && (
                                   <>
-                                    <th style={{ textAlign: 'right' }}>P. Unitario</th>
+                                    <th style={{ textAlign: 'right' }}>Precio unit.</th>
                                     <th style={{ textAlign: 'right' }}>Subtotal</th>
                                   </>
                                 )}
-                                <th style={{ textAlign: 'center', width: '60px' }}>Acción</th>
+                                <th style={{ textAlign: 'center', width: '60px' }}>Quitar</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -2513,46 +2466,46 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                           <circle cx="7" cy="17" r="2" />
                           <circle cx="17" cy="17" r="2" />
                         </svg>
-                        <span>Vehículo y Propietario</span>
+                        <span>Vehículo y propietario</span>
                       </h4>
 
                       <div className={styles.detalleInfoRow}>
-                        <span className={styles.detalleInfoLabel}>Vehículo:</span>
+                        <span className={styles.detalleInfoLabel}>Vehículo</span>
                         <span className={styles.detalleInfoValue}>
                           {otActual.vehiculo.marca} {otActual.vehiculo.modelo} {otActual.vehiculo.anio ? `(${otActual.vehiculo.anio})` : ''}
                         </span>
                       </div>
 
                       <div className={styles.detalleInfoRow}>
-                        <span className={styles.detalleInfoLabel}>Patente:</span>
-                        <span className={styles.detalleInfoValue} style={{ fontFamily: 'monospace' }}>
+                        <span className={styles.detalleInfoLabel}>Patente</span>
+                        <span className={`${styles.detalleInfoValue} ${styles.detallePatente}`}>
                           {otActual.vehiculo.patente}
                         </span>
                       </div>
 
                       <div className={styles.detalleInfoRow}>
-                        <span className={styles.detalleInfoLabel}>Cliente:</span>
+                        <span className={styles.detalleInfoLabel}>Cliente</span>
                         <span className={styles.detalleInfoValue}>
                           {otActual.vehiculo.cliente?.nombre || 'Sin cliente asignado'}
                         </span>
                       </div>
 
                       <div className={styles.detalleInfoRow}>
-                        <span className={styles.detalleInfoLabel}>RUT:</span>
+                        <span className={styles.detalleInfoLabel}>RUT</span>
                         <span className={styles.detalleInfoValue}>
                           {otActual.vehiculo.cliente?.rut || 'Sin RUT'}
                         </span>
                       </div>
 
                       <div className={styles.detalleInfoRow}>
-                        <span className={styles.detalleInfoLabel}>Teléfono:</span>
+                        <span className={styles.detalleInfoLabel}>Teléfono</span>
                         <span className={styles.detalleInfoValue}>
                           {otActual.vehiculo.cliente?.telefono || 'No registrado'}
                         </span>
                       </div>
 
                       <div className={styles.detalleInfoRow}>
-                        <span className={styles.detalleInfoLabel}>Correo:</span>
+                        <span className={styles.detalleInfoLabel}>Correo</span>
                         <span className={styles.detalleInfoValue}>
                           {otActual.vehiculo.cliente?.email || 'No registrado'}
                         </span>
@@ -2565,11 +2518,11 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                           <path d="M9 11l3 3L22 4" />
                           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                         </svg>
-                        <span>Checklist de Recepción</span>
+                        <span>Checklist de recepción</span>
                       </h4>
 
                       <div className={styles.detalleInfoRow}>
-                        <span className={styles.detalleInfoLabel}>Kilometraje al Ingreso:</span>
+                        <span className={styles.detalleInfoLabel}>Kilometraje al ingreso</span>
                         <span className={styles.detalleInfoValue}>
                           {(otActual.kilometrajeRecepcion ?? otActual.vehiculo?.kilometraje) != null
                             ? `${(otActual.kilometrajeRecepcion ?? otActual.vehiculo?.kilometraje)!.toLocaleString('es-CL')} km`
@@ -2578,7 +2531,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                       </div>
 
                       <div className={styles.detalleInfoRow}>
-                        <span className={styles.detalleInfoLabel}>Nivel de Combustible:</span>
+                        <span className={styles.detalleInfoLabel}>Combustible</span>
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                           <span className={styles.fuelBadge}>
                             <span>{otActual.nivelCombustible || 'No indicado'}</span>
@@ -2601,7 +2554,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                       </div>
 
                       <div className={styles.detalleInfoRow}>
-                        <span className={styles.detalleInfoLabel}>Fecha de Recepción:</span>
+                        <span className={styles.detalleInfoLabel}>Recepción</span>
                         <span className={styles.detalleInfoValue}>
                           {new Date(otActual.fechaRecepcion).toLocaleString('es-CL', {
                             day: '2-digit',
@@ -2615,7 +2568,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-                          <span className={styles.detalleInfoLabel}>Rayones / Daños Carrocería:</span>
+                          <span className={styles.detalleInfoLabel}>Daños en la carrocería</span>
                           {(() => {
                             const parsed = parsearRegistroCarroceria(otActual.rayonesCarroceria);
                             if (parsed.danios.length > 0) {
@@ -2662,7 +2615,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                       </div>
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
-                        <span className={styles.detalleInfoLabel}>Elementos de Valor Declarados:</span>
+                        <span className={styles.detalleInfoLabel}>Objetos de valor declarados</span>
                         <span style={{ fontSize: '12px', color: 'var(--text-primary)', background: 'var(--bg-subtle)', padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
                           {otActual.elementosValor || 'Sin elementos de valor declarados'}
                         </span>

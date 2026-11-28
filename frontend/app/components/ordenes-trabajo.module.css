@@ -3352,3 +3352,219 @@
   background: #e9ebee;
   color: #16181b;
 }
+
+/* ------------------------------------------------------------------
+ * Pestañas del modal: detalles neutros
+ * ------------------------------------------------------------------ */
+
+/* 1. Diagnóstico y reparación */
+.hourQuickBtnCompact,
+:global([data-theme="dark"]) .hourQuickBtnCompact {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hourQuickBtnCompact:hover,
+:global([data-theme="dark"]) .hourQuickBtnCompact:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
+.horasAccumulatedBadge {
+  background: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.avisoBloqueo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.cajaBloqueada {
+  padding: 12px 14px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-color);
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.insumosOTQuickBanner {
+  background: transparent;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.btnActionSubtle {
+  border: none;
+  padding: 4px 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #15708f;
+  background: none;
+}
+
+.btnActionSubtle:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:global([data-theme="dark"]) .btnActionSubtle {
+  color: #6cc8e8;
+}
+
+/* 2. Repuestos e insumos */
+.repuestoAddForm {
+  border-radius: 4px;
+}
+
+.agregarMaterialTitulo {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Filtro de tipo: control segmentado */
+.itemTypeTabs {
+  display: inline-flex;
+  gap: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.itemTypeTabBtn {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+}
+
+.itemTypeTabBtn + .itemTypeTabBtn {
+  border-left: 1px solid var(--border-color);
+}
+
+.itemTypeTabBtnActive,
+:global([data-theme="dark"]) .itemTypeTabBtnActive {
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  border-color: var(--text-primary);
+}
+
+/* Subtítulos de sección con el color de su tabla */
+.itemTypeRepuestoBadge,
+.itemTypeInsumoBadge {
+  background: none;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-primary);
+}
+
+.repuestoCodeBadge,
+.itemSkuBadge {
+  font-family: inherit;
+  font-size: 13px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-secondary);
+}
+
+/* Tablas de materiales: encabezado neutro; el borde lateral distingue repuestos de insumos */
+.tablaMateriales {
+  border-radius: 4px;
+}
+
+.tablaMaterialesRepuestos {
+  border-left-color: #1f5f99;
+}
+
+.tablaMaterialesInsumos {
+  border-left-color: #1c6b45;
+}
+
+.tablaMaterialesRepuestos th,
+.tablaMaterialesInsumos th,
+:global([data-theme="dark"]) .tablaMaterialesRepuestos th,
+:global([data-theme="dark"]) .tablaMaterialesInsumos th {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-secondary) !important;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+:global([data-theme="dark"]) .tablaMaterialesRepuestos {
+  border-left-color: #8cbcea;
+}
+
+:global([data-theme="dark"]) .tablaMaterialesInsumos {
+  border-left-color: #8fd3ae;
+}
+
+/* 3. Ficha de recepción */
+.detalleCard {
+  border-radius: 4px;
+}
+
+.detalleCardTitle {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.detalleInfoLabel {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.detalleInfoValue {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.detallePatente {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+
+.fuelBadge {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.miniFuelSegmentFilled {
+  background: #1fa8d1;
+}
+
+/* Contador en la pestaña: neutro también cuando está activa */
+.tabNavItemActive .tabBadge,
+:global([data-theme="dark"]) .tabNavItemActive .tabBadge {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}

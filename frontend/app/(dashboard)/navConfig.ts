@@ -24,13 +24,13 @@ export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: 'clientes-vehiculos',
     href: '/clientes',
-    label: 'Gestión de Clientes y Vehículos',
+    label: 'Clientes y vehículos',
     roles: ['ADMINISTRADOR', 'RECEPCIONISTA'],
   },
   {
     id: 'ordenes-trabajo',
     href: '/ordenes',
-    label: 'Órdenes de Trabajo (OT)',
+    label: 'Órdenes de trabajo',
     roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'MECANICO'],
   },
   {
@@ -42,13 +42,13 @@ export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: 'cotizaciones',
     href: '/cotizaciones',
-    label: 'Cotizaciones y Facturación',
+    label: 'Cotizaciones',
     roles: ['ADMINISTRADOR', 'RECEPCIONISTA'],
   },
   {
     id: 'usuarios-seguridad',
     href: '/usuarios',
-    label: 'Usuarios y Roles',
+    label: 'Usuarios y roles',
     roles: ['ADMINISTRADOR'],
   },
   {
