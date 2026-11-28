@@ -1,5 +1,10 @@
+import { Barlow, Barlow_Condensed } from 'next/font/google';
 import './globals.css';
 import Providers from './providers';
+
+// Barlow: inspirada en señalética vial y patentes. Condensada solo para marca y títulos del login.
+const texto = Barlow({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--fuente-texto', display: 'swap' });
+const marca = Barlow_Condensed({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--fuente-marca', display: 'swap' });
 
 export const metadata = {
   title: 'GearCore',
@@ -25,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body>
+      <body className={`${texto.variable} ${marca.variable}`}>
         <Providers>{children}</Providers>
       </body>
     </html>
