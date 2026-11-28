@@ -49,6 +49,26 @@
   padding: 20px 16px;
   background: var(--panel);
   color: var(--panel-texto);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Silueta del engranaje del logo como marca de agua, solo en pantallas anchas */
+.panel::after {
+  content: '';
+  display: none;
+  position: absolute;
+  z-index: -1;
+  width: 620px;
+  height: 620px;
+  right: -230px;
+  top: 50%;
+  margin-top: -360px;
+  background: var(--panel-texto);
+  opacity: 0.05;
+  -webkit-mask: url('/icons/icon-512.png') center / contain no-repeat;
+  mask: url('/icons/icon-512.png') center / contain no-repeat;
 }
 
 .marca {
@@ -314,12 +334,16 @@
 
 @media (min-width: 900px) {
   .pantalla {
-    grid-template-columns: minmax(340px, 5fr) 7fr;
+    grid-template-columns: minmax(340px, 520px) 1fr;
     grid-template-rows: 1fr;
   }
 
   .panel {
     padding: 40px 48px;
+  }
+
+  .panel::after {
+    display: block;
   }
 
   .declaracion {
