@@ -209,8 +209,8 @@ export default function InventarioView({ userRole }: Props) {
     e.preventDefault();
     if (!formCodigo.trim() || !formNombre.trim()) {
       setNotifyModal({
-        title: 'Datos Incompletos',
-        message: `Por favor completa el código y nombre del ${formTipo === 'INSUMO' ? 'insumo' : 'repuesto'}.`,
+        title: 'Faltan datos',
+        message: `Completa el código y el nombre del ${formTipo === 'INSUMO' ? 'insumo' : 'repuesto'}.`,
         tipo: 'warning',
       });
       return;
@@ -245,8 +245,8 @@ export default function InventarioView({ userRole }: Props) {
         setShowFormModal(false);
         resetForm();
         setNotifyModal({
-          title: `${formTipo === 'INSUMO' ? 'Insumo' : 'Repuesto'} Actualizado`,
-          message: `El artículo [${actualizado.codigo}] ha sido modificado exitosamente.`,
+          title: `${formTipo === 'INSUMO' ? 'Insumo' : 'Repuesto'} actualizado`,
+          message: `${actualizado.codigo} quedó actualizado.`,
           tipo: 'success',
         });
       } else {
@@ -264,14 +264,14 @@ export default function InventarioView({ userRole }: Props) {
         setShowFormModal(false);
         resetForm();
         setNotifyModal({
-          title: `¡${formTipo === 'INSUMO' ? 'Insumo' : 'Repuesto'} Registrado!`,
-          message: `${formTipo === 'INSUMO' ? 'Insumo' : 'Repuesto'} [${nuevo.codigo}] "${nuevo.nombre}" añadido al inventario.`,
+          title: `${formTipo === 'INSUMO' ? 'Insumo' : 'Repuesto'} creado`,
+          message: `${nuevo.codigo} ${nuevo.nombre} ya está en el inventario.`,
           tipo: 'success',
         });
       }
     } catch (err: any) {
       setNotifyModal({
-        title: 'Error al Guardar',
+        title: 'No se pudo guardar',
         message: err.message || `No se pudo guardar el ${formTipo === 'INSUMO' ? 'insumo' : 'repuesto'}.`,
         tipo: 'error',
       });
@@ -293,8 +293,8 @@ export default function InventarioView({ userRole }: Props) {
     if (!repuestoAjustar) return;
     if (!motivoAjuste.trim()) {
       setNotifyModal({
-        title: 'Motivo Requerido',
-        message: 'Debes indicar el motivo o justificación del ajuste físico para fines de auditoría.',
+        title: 'Falta el motivo',
+        message: 'Escribe por qué cambia el stock. Queda en la auditoría.',
         tipo: 'warning',
       });
       return;
@@ -314,15 +314,15 @@ export default function InventarioView({ userRole }: Props) {
       const signo = dif > 0 ? `+${dif}` : `${dif}`;
 
       setNotifyModal({
-        title: 'Ajuste de Inventario Aplicado',
-        message: `El stock de [${repuestoAjustar.codigo}] se actualizó a ${stockFisicoNum} unidades (${signo} uds).`,
-        subMessage: `Motivo registrado: "${motivoAjuste.trim()}".`,
+        title: 'Stock ajustado',
+        message: `${repuestoAjustar.codigo} quedó con ${stockFisicoNum} unidades (${signo}).`,
+        subMessage: `Motivo: ${motivoAjuste.trim()}`,
         tipo: 'info',
       });
     } catch (err: any) {
       setNotifyModal({
-        title: 'Error en Ajuste de Stock',
-        message: err.message || 'No fue posible guardar el ajuste físico.',
+        title: 'No se pudo ajustar el stock',
+        message: err.message || 'Intenta de nuevo en unos segundos.',
         tipo: 'error',
       });
     } finally {
@@ -339,8 +339,8 @@ export default function InventarioView({ userRole }: Props) {
       setRepuestoHistorial(data);
     } catch (err: any) {
       setNotifyModal({
-        title: 'Error al Cargar Historial',
-        message: err.message || 'No se pudo obtener la bitácora de movimientos.',
+        title: 'No se pudieron cargar los movimientos',
+        message: err.message || 'Intenta de nuevo en unos segundos.',
         tipo: 'error',
       });
     } finally {
@@ -351,10 +351,10 @@ export default function InventarioView({ userRole }: Props) {
   // Eliminar Repuesto (solo Administrador)
   function handleEliminarRepuesto(r: Repuesto) {
     setConfirmModal({
-      title: '¿Eliminar repuesto del catálogo?',
-      message: `¿Estás seguro de que deseas eliminar permanentemente el repuesto [${r.codigo}] "${r.nombre}"?`,
-      subMessage: 'Esta acción no se puede deshacer y quedará registrada en el log de auditoría.',
-      confirmText: 'Sí, Eliminar',
+      title: `¿Eliminar ${r.codigo}?`,
+      message: `${r.nombre} se quitará del catálogo.`,
+      subMessage: 'No se puede deshacer. Queda registrado en la auditoría.',
+      confirmText: 'Eliminar',
       cancelText: 'Cancelar',
       tipo: 'danger',
       onConfirm: async () => {
@@ -363,15 +363,15 @@ export default function InventarioView({ userRole }: Props) {
           await eliminarRepuestoMutation.mutateAsync(r.id);
           setConfirmModal(null);
           setNotifyModal({
-            title: 'Repuesto Eliminado',
-            message: `El repuesto [${r.codigo}] fue removido exitosamente del catálogo.`,
+            title: 'Artículo eliminado',
+            message: `${r.codigo} ya no está en el catálogo.`,
             tipo: 'info',
           });
         } catch (err: any) {
           setConfirmModal(null);
           setNotifyModal({
-            title: 'No se Pudo Eliminar',
-            message: err.message || 'Error al intentar eliminar el repuesto.',
+            title: 'No se pudo eliminar',
+            message: err.message || 'Intenta de nuevo en unos segundos.',
             tipo: 'error',
           });
         } finally {
@@ -407,8 +407,8 @@ export default function InventarioView({ userRole }: Props) {
   function exportarInventarioCSV() {
     if (repuestos.length === 0) {
       setNotifyModal({
-        title: 'Inventario Vacío',
-        message: 'No hay repuestos registrados en el sistema para exportar.',
+        title: 'No hay nada que exportar',
+        message: 'El inventario está vacío.',
         tipo: 'warning',
       });
       return;
@@ -459,8 +459,8 @@ export default function InventarioView({ userRole }: Props) {
 
         if (lineas.length <= 1) {
           setNotifyModal({
-            title: 'Archivo Vacío',
-            message: 'El archivo CSV no contiene filas de datos para importar.',
+            title: 'El archivo está vacío',
+            message: 'El CSV no tiene filas para importar.',
             tipo: 'warning',
           });
           return;
@@ -497,8 +497,8 @@ export default function InventarioView({ userRole }: Props) {
 
         if (items.length === 0) {
           setNotifyModal({
-            title: 'Formato Inválido',
-            message: 'No se encontraron columnas válidas. Recuerda usar el formato: codigo,nombre,stock,stockMinimo,precioCompra,precioVenta.',
+            title: 'Formato no reconocido',
+            message: 'El archivo debe tener las columnas: codigo, nombre, stock, stockMinimo, precioCompra, precioVenta.',
             tipo: 'error',
           });
           return;
@@ -507,8 +507,8 @@ export default function InventarioView({ userRole }: Props) {
         setCsvPreview(items);
       } catch (err: any) {
         setNotifyModal({
-          title: 'Error al Leer CSV',
-          message: err.message || 'No fue posible parsear el archivo CSV.',
+          title: 'No se pudo leer el archivo',
+          message: err.message || 'Revisa que sea un CSV válido.',
           tipo: 'error',
         });
       }
@@ -528,14 +528,14 @@ export default function InventarioView({ userRole }: Props) {
       setCsvPreview([]);
 
       setNotifyModal({
-        title: '¡Importación Completada!',
-        message: `Se procesaron ${res.totalProcesados} repuestos: ${res.creados} nuevos registrados y ${res.actualizados} actualizados.`,
+        title: 'Importación terminada',
+        message: `${res.totalProcesados} artículos: ${res.creados} nuevos y ${res.actualizados} actualizados.`,
         tipo: 'success',
       });
     } catch (err: any) {
       setNotifyModal({
-        title: 'Fallo en Importación',
-        message: err.message || 'Ocurrió un error al procesar la lista masiva.',
+        title: 'No se pudo importar',
+        message: err.message || 'Intenta de nuevo en unos segundos.',
         tipo: 'error',
       });
     } finally {
@@ -1611,14 +1611,6 @@ export default function InventarioView({ userRole }: Props) {
       {confirmModal && (
         <div className={styles.promptModalOverlay} onClick={() => !confirmLoading && setConfirmModal(null)}>
           <div className={styles.promptModalContent} onClick={(e) => e.stopPropagation()}>
-            <div className={`${styles.promptIconCircle} ${styles.promptIconDanger}`}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="15" y1="9" x2="9" y2="15" />
-                <line x1="9" y1="9" x2="15" y2="15" />
-              </svg>
-            </div>
-
             <h3 className={styles.promptTitle}>{confirmModal.title}</h3>
             <p className={styles.promptMessage}>{confirmModal.message}</p>
             {confirmModal.subMessage && (
@@ -1658,43 +1650,6 @@ export default function InventarioView({ userRole }: Props) {
       {notifyModal && (
         <div className={styles.promptModalOverlay} onClick={() => setNotifyModal(null)}>
           <div className={styles.promptModalContent} onClick={(e) => e.stopPropagation()}>
-            <div
-              className={`${styles.promptIconCircle} ${
-                notifyModal.tipo === 'success'
-                  ? styles.promptIconSuccess
-                  : notifyModal.tipo === 'error'
-                  ? styles.promptIconDanger
-                  : notifyModal.tipo === 'warning'
-                  ? styles.promptIconWarning
-                  : styles.promptIconInfo
-              }`}
-            >
-              {notifyModal.tipo === 'success' ? (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                  <polyline points="22 4 12 14.01 9 11.01" />
-                </svg>
-              ) : notifyModal.tipo === 'error' ? (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="15" y1="9" x2="9" y2="15" />
-                  <line x1="9" y1="9" x2="15" y2="15" />
-                </svg>
-              ) : notifyModal.tipo === 'warning' ? (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                  <line x1="12" y1="9" x2="12" y2="13" />
-                  <line x1="12" y1="17" x2="12.01" y2="17" />
-                </svg>
-              ) : (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="16" x2="12" y2="12" />
-                  <line x1="12" y1="8" x2="12.01" y2="8" />
-                </svg>
-              )}
-            </div>
-
             <h3 className={styles.promptTitle}>{notifyModal.title}</h3>
             <p className={styles.promptMessage}>{notifyModal.message}</p>
             {notifyModal.subMessage && (

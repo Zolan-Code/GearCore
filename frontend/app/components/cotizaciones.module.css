@@ -709,40 +709,6 @@
   animation: modalIn 0.2s ease-out;
 }
 
-.confirmIconBox {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1rem;
-}
-
-.confirmIconBoxSuccess {
-  background: #ecfdf5;
-  border: 2px solid #a7f3d0;
-  color: #059669;
-}
-
-:global([data-theme="dark"]) .confirmIconBoxSuccess {
-  background: rgba(5, 150, 105, 0.2);
-  border-color: rgba(5, 150, 105, 0.35);
-  color: #34d399;
-}
-
-.confirmIconBoxDanger {
-  background: #fef2f2;
-  border: 2px solid #fecaca;
-  color: #dc2626;
-}
-
-:global([data-theme="dark"]) .confirmIconBoxDanger {
-  background: rgba(220, 38, 38, 0.2);
-  border-color: rgba(220, 38, 38, 0.35);
-  color: #f87171;
-}
-
 .confirmTitle {
   font-size: 1.15rem;
   font-weight: 700;
@@ -1585,4 +1551,40 @@
 
 :global([data-theme="dark"]) .cotCardVerMas {
   color: #6cc8e8;
+}
+
+/* Confirmación sin ícono: texto a la izquierda y botones a la derecha */
+.confirmModalContent {
+  max-width: 420px;
+  padding: 24px;
+  align-items: stretch;
+  text-align: left;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.confirmTitle {
+  margin: 0 0 8px;
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.confirmDesc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.confirmActions {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btnCancelConfirm,
+.btnConfirmSuccess,
+.btnConfirmDanger {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 16px;
 }
