@@ -688,6 +688,7 @@ export default function InventarioView({ userRole }: Props) {
         data={repuestosFiltrados}
         keyExtractor={(r) => r.id}
         storageKey="inventario-table-layout"
+        enableExport={false}
         searchPlaceholder={
           esInsumo
             ? 'Buscar por código, insumo, stock...'

@@ -15,7 +15,6 @@ import {
   GridIcon,
   TrashIcon,
   PlusIcon,
-  DragGripIcon,
   FilterFunnelIcon,
   SortArrowsIcon,
   AlertCircleIcon,
@@ -26,6 +25,7 @@ import {
   getColumnId,
   filterTableData,
   sortTableData,
+  filasACsv,
 } from './dataTableHelpers';
 
 export interface Column<T> {
@@ -59,6 +59,8 @@ export interface DataTableProps<T> {
   initialQuery?: string;
   enableSearch?: boolean;
   enableColumnVisibility?: boolean;
+  /** Botón "Exportar" que baja a CSV las filas filtradas con las columnas visibles. */
+  enableExport?: boolean;
   enablePagination?: boolean;
   defaultPageSize?: number;
   pageSizeOptions?: number[];
@@ -101,6 +103,7 @@ export default function DataTable<T>({
   initialQuery = '',
   enableSearch = true,
   enableColumnVisibility = true,
+  enableExport = true,
   enablePagination = true,
   defaultPageSize = 10,
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
@@ -152,8 +155,6 @@ export default function DataTable<T>({
   const [showSavedLayoutPopover, setShowSavedLayoutPopover] = useState<boolean>(false);
   const [activeFilterPopover, setActiveFilterPopover] = useState<string | null>(null);
 
-  const [draggedColId, setDraggedColId] = useState<string | null>(null);
-  const [dragOverColId, setDragOverColId] = useState<string | null>(null);
 
   const columnPopoverRef = useRef<HTMLDivElement>(null);
   const savedLayoutPopoverRef = useRef<HTMLDivElement>(null);
@@ -402,33 +403,6 @@ export default function DataTable<T>({
     setColumnOrder(next);
   }
 
-  function handleDragStart(colId: string) {
-    setDraggedColId(colId);
-  }
-
-  function handleDragOver(e: React.DragEvent, colId: string) {
-    e.preventDefault();
-    if (colId !== dragOverColId) setDragOverColId(colId);
-  }
-
-  function handleDrop(targetColId: string) {
-    if (!draggedColId || draggedColId === targetColId) {
-      setDraggedColId(null);
-      setDragOverColId(null);
-      return;
-    }
-    setColumnOrder((prev) => {
-      const oldIdx = prev.indexOf(draggedColId);
-      const newIdx = prev.indexOf(targetColId);
-      if (oldIdx === -1 || newIdx === -1) return prev;
-      const next = [...prev];
-      const [item] = next.splice(oldIdx, 1);
-      next.splice(newIdx, 0, item);
-      return next;
-    });
-    setDraggedColId(null);
-    setDragOverColId(null);
-  }
 
   function handleSort(id: string) {
     const nextDirection: 'asc' | 'desc' =
@@ -475,6 +449,16 @@ export default function DataTable<T>({
   const hasActiveFilters = !!query.trim() || activeFiltersCount > 0;
   const colSpan = Math.max(1, orderedVisibleColumns.length);
 
+  function exportarCsv() {
+    const csv = filasACsv(sortedData, orderedVisibleColumns);
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `${storageKey?.replace(/-table-layout$/, '') || 'tabla'}-${new Date().toISOString().slice(0, 10)}.csv`;
+    enlace.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className={`${styles.wrapper} ${renderCard ? styles.wrapperWithCards : ''} ${className}`}>
       {/* TOOLBAR */}
@@ -512,6 +496,17 @@ export default function DataTable<T>({
           )}
 
           <div className={styles.toolbarActions}>
+            {enableExport && (
+              <button
+                type="button"
+                onClick={exportarCsv}
+                disabled={loading || sortedData.length === 0}
+                className={`${styles.btnAction} ${styles.desktopOnlyToolbarItem}`}
+                title={`Descargar ${sortedData.length} fila${sortedData.length === 1 ? '' : 's'} en CSV (con los filtros actuales)`}
+              >
+                Exportar
+              </button>
+            )}
             {enableColumnVisibility && (
               <div className={`${styles.popoverWrapper} ${styles.desktopOnlyToolbarItem}`} ref={columnPopoverRef}>
                 <button
@@ -528,9 +523,9 @@ export default function DataTable<T>({
                 {showColumnPopover && (
                   <div className={styles.popoverContent}>
                     <div className={styles.popoverHeader}>
-                      <span className={styles.popoverTitle}>Columnas Visibles</span>
+                      <span className={styles.popoverTitle}>Columnas</span>
                       <span className={styles.popoverSubtitle}>
-                        Activa columnas y usa las flechas o arrastra para reordenar
+                        Marca las que quieres ver y ordénalas con las flechas
                       </span>
                     </div>
 
@@ -556,7 +551,7 @@ export default function DataTable<T>({
                                 disabled={idx === 0}
                                 onClick={() => moveColumn(colId, 'up')}
                                 className={styles.columnOrderBtn}
-                                title="Mover columna arriba"
+                                aria-label={`Subir ${typeof col.header === 'string' ? col.header : colId}`}
                               >
                                 ▲
                               </button>
@@ -565,7 +560,7 @@ export default function DataTable<T>({
                                 disabled={idx === columnOrder.length - 1}
                                 onClick={() => moveColumn(colId, 'down')}
                                 className={styles.columnOrderBtn}
-                                title="Mover columna abajo"
+                                aria-label={`Bajar ${typeof col.header === 'string' ? col.header : colId}`}
                               >
                                 ▼
                               </button>
@@ -845,13 +840,8 @@ export default function DataTable<T>({
                 return (
                   <th
                     key={colId}
-                    draggable
-                    onDragStart={() => handleDragStart(colId)}
-                    onDragOver={(e) => handleDragOver(e, colId)}
-                    onDrop={() => handleDrop(colId)}
-                    className={`${styles.th} ${col.headerClassName || ''} ${
-                      draggedColId === colId ? styles.thDragging : ''
-                    } ${dragOverColId === colId ? styles.thDragOver : ''}`}
+                    aria-sort={sort?.id === colId ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
+                    className={`${styles.th} ${isFilterable ? styles.thFiltrable : ''} ${col.headerClassName || ''}`}
                     style={{
                       ...(col.align ? { textAlign: col.align } : {}),
                       ...(col.width ? { width: col.width } : {}),
@@ -859,9 +849,19 @@ export default function DataTable<T>({
                     }}
                   >
                     <div className={styles.thContent}>
-                      <span className={styles.dragHandle} title="Arrastra para reordenar columna" aria-label="Arrastrar columna">
-                        <DragGripIcon />
-                      </span>
+                      {isSortable ? (
+                        <button
+                          type="button"
+                          onClick={() => handleSort(colId)}
+                          className={`${styles.btnSort} ${sort?.id === colId ? styles.btnSortActive : ''}`}
+                          title={`Ordenar por ${typeof col.header === 'string' ? col.header : colId}`}
+                        >
+                          <span>{col.header}</span>
+                          <SortArrowsIcon direction={sort?.id === colId ? sort.direction : null} />
+                        </button>
+                      ) : (
+                        <span>{col.header}</span>
+                      )}
 
                       {isFilterable && (
                         <div
@@ -876,7 +876,8 @@ export default function DataTable<T>({
                             }}
                             className={`${styles.btnHeaderFilter} ${isFilterActive ? styles.btnHeaderFilterActive : ''}`}
                             title={`Filtrar por ${typeof col.header === 'string' ? col.header : colId}`}
-                            aria-label={`Filtrar ${colId}`}
+                            aria-label={`Filtrar ${typeof col.header === 'string' ? col.header : colId}`}
+                            aria-expanded={activeFilterPopover === colId}
                           >
                             <FilterFunnelIcon active={isFilterActive} />
                           </button>
@@ -911,27 +912,12 @@ export default function DataTable<T>({
                                   setFilters((prev) => ({ ...prev, [colId]: val }));
                                   setPage(1);
                                 }}
-                                placeholder="Escribe para filtrar..."
+                                placeholder="Escribe para filtrar"
                                 className={styles.headerFilterInput}
                               />
                             </div>
                           )}
                         </div>
-                      )}
-
-                      {isSortable ? (
-                        <button
-                          type="button"
-                          onClick={() => handleSort(colId)}
-                          className={`${styles.btnSort} ${sort?.id === colId ? styles.btnSortActive : ''}`}
-                          title={`Ordenar por ${typeof col.header === 'string' ? col.header : colId}`}
-                          aria-label={`Ordenar por ${typeof col.header === 'string' ? col.header : colId}`}
-                        >
-                          <span>{col.header}</span>
-                          <SortArrowsIcon direction={sort?.id === colId ? sort.direction : null} />
-                        </button>
-                      ) : (
-                        <span>{col.header}</span>
                       )}
                     </div>
                   </th>

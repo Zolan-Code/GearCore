@@ -65,8 +65,8 @@
 
 .searchInput:focus {
   background: var(--input-bg);
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  border-color: #1fa8d1;
+  box-shadow: 0 0 0 3px rgba(31, 168, 209, 0.25);
 }
 
 .searchClearBtn {
@@ -277,7 +277,7 @@
 
 .columnCheckbox {
   cursor: pointer;
-  accent-color: #2563eb;
+  accent-color: #15708f;
   width: 15px;
   height: 15px;
 }
@@ -366,37 +366,10 @@
   position: relative;
 }
 
-.thDragging {
-  background: var(--border-color) !important;
-  opacity: 0.6;
-}
-
-.thDragOver {
-  border-left: 2px solid var(--accent-primary);
-}
-
 .thContent {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.dragHandle {
-  cursor: grab;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  padding: 2px;
-  border-radius: 4px;
-}
-
-.dragHandle:active {
-  cursor: grabbing;
-}
-
-.dragHandle:hover {
-  color: var(--text-primary);
-  background: var(--bg-hover);
 }
 
 .btnSort {
@@ -447,7 +420,7 @@
 }
 
 .btnHeaderFilterActive {
-  background: rgba(37, 99, 235, 0.15);
+  background: rgba(31, 168, 209, 0.15);
   color: var(--accent-primary);
 }
 
@@ -494,7 +467,7 @@
 
 .headerFilterInput:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 2px rgba(31, 168, 209, 0.2);
 }
 
 .headerFilterClearBtn {
@@ -527,7 +500,7 @@
 
 .trClickable {
   cursor: pointer;
-  -webkit-tap-highlight-color: rgba(37, 99, 235, 0.12);
+  -webkit-tap-highlight-color: rgba(31, 168, 209, 0.12);
   transition: background-color 0.15s ease;
 }
 
@@ -536,7 +509,7 @@
 }
 
 .trClickable:active {
-  background: var(--bg-surface-selected, rgba(37, 99, 235, 0.08));
+  background: var(--bg-surface-selected, rgba(31, 168, 209, 0.08));
 }
 
 .trClickable:focus-visible {
@@ -769,7 +742,7 @@
 }
 
 .presetItemActive {
-  background: var(--bg-surface-selected, rgba(37, 99, 235, 0.08));
+  background: var(--bg-surface-selected, rgba(31, 168, 209, 0.08));
   border-color: var(--accent-primary);
 }
 
@@ -866,7 +839,7 @@
 
 .presetInput:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+  box-shadow: 0 0 0 2px rgba(31, 168, 209, 0.2);
 }
 
 .presetCreateActions {
@@ -1042,3 +1015,102 @@
   }
 }
 
+
+/* ------------------------------------------------------------------
+ * Mejoras: acento cian, encabezados livianos y encabezado fijo
+ * ------------------------------------------------------------------ */
+/* El acento azul global se reemplaza por el cian de la marca dentro de la tabla */
+.wrapper {
+  --accent-primary: #15708f;
+}
+
+:global([data-theme="dark"]) .wrapper {
+  --accent-primary: #6cc8e8;
+}
+
+/* Columna ordenada: texto fuerte en vez de color */
+.btnSortActive {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.btnSort:focus-visible,
+.btnHeaderFilter:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+/* El filtro no ocupa ancho: va sobre el borde derecho y aparece al pasar
+   el cursor, con foco o si tiene un filtro activo */
+.thFiltrable {
+  padding-right: 30px;
+}
+
+.th .headerFilterWrapper {
+  position: static;
+}
+
+.th .btnHeaderFilter {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.th:hover .btnHeaderFilter,
+.th:focus-within .btnHeaderFilter,
+.th .btnHeaderFilterActive {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .th .btnHeaderFilter {
+    opacity: 1;
+  }
+}
+
+/* El popover del filtro se alinea con el borde izquierdo de la columna */
+.th .headerFilterPopover {
+  top: calc(100% - 4px);
+  left: 8px;
+}
+
+/* Encabezado fijo: la tabla desplaza dentro de su marco en listas largas */
+.tableContainer {
+  max-height: calc(100vh - 240px);
+  min-height: 160px;
+  overflow: auto;
+}
+
+.thead .th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg-subtle);
+}
+
+.btnAction {
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.btnAction:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btnAction:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+/* El buscador cede ancho antes de que la barra se parta en dos líneas */
+.searchBox {
+  flex: 1 1 240px;
+  min-width: 220px;
+  max-width: 340px;
+}
