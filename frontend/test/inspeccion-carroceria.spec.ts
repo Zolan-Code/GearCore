@@ -72,8 +72,8 @@ describe('Inspección de Carrocería — Registro Visual e Interactivo de Daños
 
     assert.strictEqual(content.includes('InspeccionCarroceriaModal'), true);
     assert.strictEqual(content.includes('daniosCarroceria'), true);
-    assert.strictEqual(content.includes('Mapear en Silueta'), true);
-    assert.strictEqual(content.includes('Ver Mapa de Daños'), true);
+    assert.strictEqual(content.includes('Marcar daños'), true);
+    assert.strictEqual(content.includes('Ver daños marcados'), true);
     assert.strictEqual(content.includes('serializarRegistroCarroceria'), true);
   });
 

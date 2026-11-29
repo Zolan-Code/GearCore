@@ -1559,8 +1559,8 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                         </svg>
                         <span>
                           {daniosCarroceria.length > 0
-                            ? `Mapear en Silueta (${daniosCarroceria.length} detalle${daniosCarroceria.length > 1 ? 's' : ''})`
-                            : 'Mapear en Silueta'}
+                            ? `Marcar daños (${daniosCarroceria.length} detalle${daniosCarroceria.length > 1 ? 's' : ''})`
+                            : 'Marcar daños'}
                         </span>
                       </button>
                     </div>
@@ -2599,7 +2599,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                                     <path d="M9 17h6" />
                                     <circle cx="17" cy="17" r="2" />
                                   </svg>
-                                  <span>Ver Mapa de Daños ({parsed.danios.length})</span>
+                                  <span>Ver daños marcados ({parsed.danios.length})</span>
                                 </button>
                               );
                             }

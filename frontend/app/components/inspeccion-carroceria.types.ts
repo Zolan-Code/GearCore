@@ -23,13 +23,13 @@ export interface RegistroCarroceriaJSON {
 }
 
 export const TIPOS_DANIO = [
-  { id: 'Rayón', label: 'Rayón / Raspón', color: '#f59e0b' },
+  { id: 'Rayón', label: 'Rayón o raspón', color: '#f59e0b' },
   { id: 'Abolladura', label: 'Abolladura', color: '#ef4444' },
-  { id: 'Golpe', label: 'Golpe / Choque', color: '#dc2626' },
-  { id: 'Trizado', label: 'Vidrio / Foco Trizado', color: '#3b82f6' },
-  { id: 'Pintura', label: 'Pintura Levantada / Salpicada', color: '#8b5cf6' },
-  { id: 'Faltante', label: 'Pieza Faltante', color: '#ec4899' },
-  { id: 'Otro', label: 'Otro Detalle', color: '#64748b' },
+  { id: 'Golpe', label: 'Golpe o choque', color: '#dc2626' },
+  { id: 'Trizado', label: 'Vidrio o foco trizado', color: '#3b82f6' },
+  { id: 'Pintura', label: 'Pintura levantada', color: '#8b5cf6' },
+  { id: 'Faltante', label: 'Pieza faltante', color: '#ec4899' },
+  { id: 'Otro', label: 'Otro detalle', color: '#64748b' },
 ];
 
 export const VISTAS_CONFIG: Record<
@@ -44,7 +44,7 @@ export const VISTAS_CONFIG: Record<
   }
 > = {
   LADO_DERECHO: {
-    label: 'Lado Derecho (Copiloto)',
+    label: 'Lado derecho (copiloto)',
     shortLabel: 'Lado Der.',
     viewBox: '0 0 615 230',
     imageSrc: '/assets/inspeccion/auto-perfil.png',
@@ -52,7 +52,7 @@ export const VISTAS_CONFIG: Record<
     isMirrored: true,
   },
   LADO_IZQUIERDO: {
-    label: 'Lado Izquierdo (Conductor)',
+    label: 'Lado izquierdo (conductor)',
     shortLabel: 'Lado Izq.',
     viewBox: '0 0 615 230',
     imageSrc: '/assets/inspeccion/auto-perfil.png',
@@ -60,7 +60,7 @@ export const VISTAS_CONFIG: Record<
     isMirrored: false,
   },
   FRONTAL: {
-    label: 'Parte Frontal (Delantera)',
+    label: 'Frente',
     shortLabel: 'Frontal',
     viewBox: '0 0 296 225',
     imageSrc: '/assets/inspeccion/auto-frontal.png',
@@ -68,7 +68,7 @@ export const VISTAS_CONFIG: Record<
     isMirrored: false,
   },
   TRASERA: {
-    label: 'Parte Trasera (Posterior)',
+    label: 'Parte trasera',
     shortLabel: 'Trasera',
     viewBox: '0 0 296 230',
     imageSrc: '/assets/inspeccion/auto-trasera.png',
@@ -76,7 +76,7 @@ export const VISTAS_CONFIG: Record<
     isMirrored: false,
   },
   SUPERIOR: {
-    label: 'Vista Superior (Techo/Capó)',
+    label: 'Vista superior (techo y capó)',
     shortLabel: 'Superior',
     viewBox: '0 0 615 296',
     imageSrc: '/assets/inspeccion/auto-superior.png',

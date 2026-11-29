@@ -111,22 +111,14 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
         {/* Header */}
         <div className={styles.modalHeader}>
           <div className={styles.headerTitleBox}>
-            <div className={styles.headerIcon}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
-                <circle cx="7" cy="17" r="2" />
-                <path d="M9 17h6" />
-                <circle cx="17" cy="17" r="2" />
-              </svg>
-            </div>
             <div>
               <h3 className={styles.headerTitle}>
-                {readOnly ? 'Mapa de Daños de Carrocería' : 'Inspección de Carrocería — Registro de Daños'}
+                {readOnly ? 'Daños de carrocería' : 'Inspección de carrocería'}
               </h3>
               <p className={styles.headerSubtitle}>
                 {readOnly
-                  ? 'Visualización de daños y detalles registrados en la recepción del vehículo.'
-                  : 'Toca o haz clic en cualquier parte de la chapa para fijar un detalle.'}
+                  ? 'Daños marcados al recibir el vehículo.'
+                  : 'Haz clic sobre el vehículo para marcar un daño.'}
               </p>
             </div>
           </div>
@@ -134,14 +126,14 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
             type="button"
             className={styles.closeBtn}
             onClick={onClose}
-            title="Cerrar ventana"
+            aria-label="Cerrar"
           >
             ✕
           </button>
         </div>
 
         {/* Selector de Perspectiva / Vistas */}
-        <div className={styles.tabsContainer}>
+        <div className={styles.tabsContainer} role="tablist" aria-label="Vista del vehículo">
           {(Object.keys(VISTAS_CONFIG) as VistaCarroceria[]).map((v) => {
             const count = danios.filter((d) => d.vista === v).length;
             const isActive = vistaActual === v;
@@ -149,6 +141,8 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
               <button
                 key={v}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 className={`${styles.tabBtn} ${isActive ? styles.tabBtnActive : ''}`}
                 onClick={() => {
                   setVistaActual(v);
@@ -166,17 +160,10 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
         <div className={styles.modalBody}>
           {/* Columna Izquierda: Lienzo Interactivo */}
           <div className={styles.canvasColumn}>
-            <div className={styles.canvasInstruction}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--accent-primary)' }}>
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="16" x2="12" y2="12" />
-                <line x1="12" y1="8" x2="12.01" y2="8" />
-              </svg>
-              <span>
-                Vista activa: <strong>{VISTAS_CONFIG[vistaActual].label}</strong>
-                {!readOnly && ' — Haz clic en el vehículo para colocar un pin.'}
-              </span>
-            </div>
+            <p className={styles.canvasInstruction}>
+              <strong>{VISTAS_CONFIG[vistaActual].label}</strong>
+              {!readOnly && daniosVistaActual.length === 0 && <span> Sin daños en esta vista.</span>}
+            </p>
 
             <div className={styles.vehicleCanvasContainer}>
               <div
@@ -217,28 +204,26 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
                 <div className={styles.activePinHeader}>
                   <span className={styles.activePinTitle}>
                     <span className={styles.pinMiniBadge}>{pinActivo.numero}</span>
-                    <span>Punto #{pinActivo.numero} ({VISTAS_CONFIG[pinActivo.vista].shortLabel})</span>
+                    <span>Daño {pinActivo.numero}</span>
                   </span>
                   <button
                     type="button"
                     className={styles.btnDeletePin}
                     onClick={() => handleDeletePin(pinActivo.id)}
-                    title="Eliminar este punto"
                   >
-                    ✕ Quitar
+                    Quitar
                   </button>
                 </div>
 
                 {/* Chips de tipo de daño */}
                 <div>
-                  <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-secondary)', marginBottom: '5px', fontWeight: 600 }}>
-                    Tipo de daño:
-                  </span>
+                  <span className={styles.rotulo}>Tipo de daño</span>
                   <div className={styles.damageChipsGroup}>
                     {TIPOS_DANIO.map((t) => (
                       <button
                         key={t.id}
                         type="button"
+                        aria-pressed={pinActivo.tipo === t.id}
                         className={`${styles.damageChip} ${pinActivo.tipo === t.id ? styles.damageChipActive : ''}`}
                         onClick={() => handleUpdatePin(pinActivo.id, { tipo: t.id })}
                       >
@@ -250,13 +235,12 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
 
                 {/* Detalle o nota específica del punto */}
                 <div>
-                  <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-secondary)', marginBottom: '4px', fontWeight: 600 }}>
-                    Observación específica (opcional):
-                  </span>
+                  <label className={styles.rotulo} htmlFor="insp-observacion">Observación (opcional)</label>
                   <input
+                    id="insp-observacion"
                     type="text"
                     className={styles.pinDescInput}
-                    placeholder="Ej: Foco trizado, raya profunda..."
+                    placeholder="Ej: raya profunda en la puerta"
                     value={pinActivo.descripcion}
                     onChange={(e) => handleUpdatePin(pinActivo.id, { descripcion: e.target.value })}
                   />
@@ -266,17 +250,17 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
 
             {/* Listado de todos los daños marcados en el auto */}
             <div className={styles.damageListTitle}>
-              <span>Daños Registrados ({danios.length})</span>
+              <span>Daños marcados ({danios.length})</span>
               {danios.length > 0 && !readOnly && (
                 <button
                   type="button"
-                  style={{ background: 'none', border: 'none', color: '#ef4444', fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                  className={styles.botonQuitarTodos}
                   onClick={() => {
                     setDanios([]);
                     setSelectedPinId(null);
                   }}
                 >
-                  Limpiar todos
+                  Quitar todos
                 </button>
               )}
             </div>
@@ -284,7 +268,7 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
             <div className={styles.damageItemsList}>
               {danios.length === 0 ? (
                 <div className={styles.emptyStateList}>
-                  {readOnly ? 'No se registraron daños en carrocería.' : 'Sin daños marcados. Haz clic en la silueta para agregar el primero.'}
+                  {readOnly ? 'No se registraron daños en carrocería.' : 'Aún no hay daños. Haz clic sobre el vehículo para marcar el primero.'}
                 </div>
               ) : (
                 danios.map((d) => {
@@ -302,25 +286,22 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
                       <div className={styles.damageItemLeft}>
                         <span className={styles.pinMiniBadge}>{d.numero}</span>
                         <div style={{ minWidth: 0 }}>
-                          <span className={styles.damageItemText}>{d.tipo}</span>
+                          <span className={styles.damageItemText}>{TIPOS_DANIO.find((t) => t.id === d.tipo)?.label || d.tipo}</span>
                           {d.descripcion && (
-                            <span style={{ fontSize: '11px', color: 'var(--text-secondary)', marginLeft: '4px' }}>
-                              — {d.descripcion}
-                            </span>
+                            <span className={styles.damageItemNota}>{d.descripcion}</span>
                           )}
-                          <span className={styles.damageItemVista}>({VISTAS_CONFIG[d.vista].shortLabel})</span>
+                          <span className={styles.damageItemVista}>{VISTAS_CONFIG[d.vista].label}</span>
                         </div>
                       </div>
                       {!readOnly && (
                         <button
                           type="button"
-                          className={styles.btnDeletePin}
-                          style={{ padding: '2px 5px', fontSize: '10px' }}
+                          className={styles.btnQuitarFila}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDeletePin(d.id);
                           }}
-                          title="Eliminar este punto"
+                          aria-label={`Quitar daño ${d.numero}`}
                         >
                           ✕
                         </button>
@@ -336,7 +317,7 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
         {/* Footer del Modal */}
         <div className={styles.modalFooter}>
           <div className={styles.footerLeft}>
-            Total: <strong>{danios.length}</strong> punto(s) de daño registrado(s)
+            {danios.length === 0 ? 'Sin daños marcados' : danios.length === 1 ? '1 daño marcado' : `${danios.length} daños marcados`}
           </div>
           <div className={styles.footerActions}>
             <button
@@ -352,10 +333,7 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
                 className={styles.btnPrimary}
                 onClick={handleGuardar}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span>Guardar Inspección ({danios.length})</span>
+                Guardar inspección
               </button>
             )}
           </div>
