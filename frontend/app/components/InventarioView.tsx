@@ -7,6 +7,7 @@ import { fetchWithAuth } from '../../lib/api';
 import styles from './inventario.module.css';
 import DataTable from './DataTable';
 import Skeleton from './Skeleton';
+import { getNombreRol } from '../../hooks/usuarios/useUsuarios';
 import {
   useRepuestos,
   useCrearRepuesto,
@@ -1518,13 +1519,22 @@ export default function InventarioView({ userRole }: Props) {
       {/* MODAL: HISTORIAL DE MOVIMIENTOS */}
       {showHistorialModal && (
         <div className={styles.modalOverlay}>
-          <div className={styles.modalContent} style={{ maxWidth: '580px' }}>
+          <div className={`${styles.modalContent} ${styles.modalMovimientos}`}>
             <div className={styles.modalHeader}>
-              <h3>Movimientos de stock</h3>
+              <div>
+                <h3>Movimientos de stock</h3>
+                {repuestoHistorial && (
+                  <p className={styles.historialArticulo}>
+                    <span className={styles.codeBadge}>{repuestoHistorial.codigo}</span>{' '}
+                    {repuestoHistorial.nombre}
+                  </p>
+                )}
+              </div>
               <button
                 type="button"
                 className={styles.closeBtn}
                 onClick={() => setShowHistorialModal(false)}
+                aria-label="Cerrar"
               >
                 ✕
               </button>
@@ -1532,65 +1542,49 @@ export default function InventarioView({ userRole }: Props) {
 
             <div className={styles.modalBody}>
               {cargandoHistorial ? (
-                <div style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
-                  Cargando movimientos...
-                </div>
+                <p className={styles.historialVacio}>Cargando movimientos…</p>
               ) : !repuestoHistorial || !repuestoHistorial.movimientos || repuestoHistorial.movimientos.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '30px', color: '#64748b' }}>
-                  No hay movimientos registrados para este repuesto.
-                </div>
+                <p className={styles.historialVacio}>Este artículo aún no tiene movimientos.</p>
               ) : (
-                <div className={styles.timeline}>
-                  <div style={{ marginBottom: '8px' }}>
-                    <span className={styles.codeBadge}>{repuestoHistorial.codigo}</span>{' '}
-                    <strong>{repuestoHistorial.nombre}</strong> (stock actual: {repuestoHistorial.stock} uds)
-                  </div>
-                  {repuestoHistorial.movimientos.map((m) => {
-                    const isEntrada = m.cantidad > 0;
-                    const badgeClass = isEntrada
-                      ? styles.timelineBadgeIn
-                      : m.tipo === 'AJUSTE_FISICO'
-                      ? styles.timelineBadgeAudit
-                      : styles.timelineBadgeOut;
-
-                    return (
-                      <div key={m.id} className={styles.timelineItem}>
-                        <span className={`${styles.timelineBadge} ${badgeClass}`}>
-                          {NOMBRE_MOVIMIENTO[m.tipo] || m.tipo}
-                        </span>
-                        <div style={{ flex: 1, fontSize: '12.5px' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <strong style={{ color: isEntrada ? '#059669' : '#dc2626' }}>
-                              {isEntrada ? `+${m.cantidad}` : m.cantidad} uds
-                            </strong>
-                            <span style={{ color: '#94a3b8', fontSize: '11px' }}>
-                              {new Date(m.creadoEn).toLocaleString('es-CL', {
-                                day: '2-digit',
-                                month: '2-digit',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
+                <>
+                  <p className={styles.historialStock}>
+                    Stock actual <strong>{repuestoHistorial.stock} uds</strong>
+                  </p>
+                  <ol className={styles.registro}>
+                    {repuestoHistorial.movimientos.map((m) => {
+                      const fecha = new Date(m.creadoEn);
+                      return (
+                        <li key={m.id} className={styles.movimiento}>
+                          <div className={styles.movFecha}>
+                            <span>{fecha.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                            <span className={styles.movHora}>
+                              {fecha.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
-                          <div style={{ color: 'var(--text-secondary)', marginTop: '2px' }}>
-                            Stock: {m.stockAnterior} → <strong>{m.stockNuevo}</strong>
+
+                          <div className={styles.movDetalle}>
+                            <span className={styles.movTipo}>{NOMBRE_MOVIMIENTO[m.tipo] || m.tipo}</span>
+                            {m.motivo && <span className={styles.movMotivo}>{m.motivo}</span>}
+                            {m.usuario && (
+                              <span className={styles.movPor}>
+                                {m.usuario.nombre}, {getNombreRol(m.usuario.rol).toLowerCase()}
+                              </span>
+                            )}
                           </div>
-                          {m.motivo && (
-                            <div style={{ color: 'var(--text-muted)', fontSize: '11.5px', marginTop: '2px', fontStyle: 'italic' }}>
-                              &quot;{m.motivo}&quot;
-                            </div>
-                          )}
-                          {m.usuario && (
-                            <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginTop: '2px' }}>
-                              Por: {m.usuario.nombre} [{m.usuario.rol}]
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+
+                          <div className={styles.movCantidad}>
+                            <span className={m.cantidad > 0 ? styles.movEntrada : styles.movSalida}>
+                              {m.cantidad > 0 ? `+${m.cantidad}` : `−${Math.abs(m.cantidad)}`}
+                            </span>
+                            <span className={styles.movStock}>
+                              {m.stockAnterior} → {m.stockNuevo}
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </>
               )}
             </div>
 

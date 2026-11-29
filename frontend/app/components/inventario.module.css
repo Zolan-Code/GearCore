@@ -580,59 +580,6 @@
 }
 
 /* Historial de Movimientos */
-.timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.timelineItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px;
-  background: var(--bg-subtle);
-  border-radius: 10px;
-  border: 1px solid var(--border-color);
-}
-
-.timelineBadge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-
-.timelineBadgeIn {
-  background: #ecfdf5;
-  color: #059669;
-}
-
-:global([data-theme="dark"]) .timelineBadgeIn {
-  background: rgba(5, 150, 105, 0.2);
-  color: #34d399;
-}
-
-.timelineBadgeOut {
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-:global([data-theme="dark"]) .timelineBadgeOut {
-  background: rgba(220, 38, 38, 0.2);
-  color: #f87171;
-}
-
-.timelineBadgeAudit {
-  background: #eff6ff;
-  color: #2563eb;
-}
-
-:global([data-theme="dark"]) .timelineBadgeAudit {
-  background: rgba(37, 99, 235, 0.2);
-  color: #60a5fa;
-}
 
 /* Modales personalizados de confirmación / alerta */
 .promptModalOverlay {
@@ -1497,12 +1444,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.timelineBadge {
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: 4px;
-}
-
 /* ------------------------------------------------------------------
  * Confirmaciones y avisos: sin ícono, texto a la izquierda, botones a la
  * derecha. Grafito para la acción principal; rojo plano solo para borrar.
@@ -1614,5 +1555,129 @@
 @media (prefers-reduced-motion: reduce) {
   .promptModalContent {
     animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Movimientos de stock: registro tipo libro de bodega
+ * ------------------------------------------------------------------ */
+.modalMovimientos {
+  max-width: 640px;
+}
+
+.historialArticulo {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.historialStock {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.historialStock strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.historialVacio {
+  margin: 0;
+  padding: 24px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.registro {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.movimiento {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.movFecha {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.movHora,
+.movPor {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.movDetalle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.movTipo {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.movMotivo {
+  font-size: 14px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.movCantidad {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.movEntrada,
+.movSalida {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.movEntrada {
+  color: #1c6b45;
+}
+
+.movSalida {
+  color: var(--text-primary);
+}
+
+:global([data-theme="dark"]) .movEntrada {
+  color: #8fd3ae;
+}
+
+.movStock {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .movimiento {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .movFecha {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 8px;
   }
 }
