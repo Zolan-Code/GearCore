@@ -4,6 +4,7 @@ import { useState } from 'react';
 import styles from './auditoria.module.css';
 import DataTable from './DataTable';
 import { useAuditoria, RegistroAuditoria } from '../../hooks/usuarios/useUsuarios';
+import { NOMBRE_ACCION, NOMBRE_MODULO, NOMBRE_CODIGO, detalleLegible } from '../../lib/auditoria';
 
 interface Props {
   userRole: 'ADMINISTRADOR' | 'RECEPCIONISTA' | 'MECANICO';
@@ -27,119 +28,120 @@ export default function AuditoriaView({ userRole }: Props) {
     sortOrder: sortAuditoria.direction,
   });
 
-  function renderAuditBadge(accion: string) {
-    switch (accion) {
-      case 'CREACION_USUARIO':
-        return <span className={`${styles.auditActionBadge} ${styles.auditActionCreate}`}>+ Usuario Creado</span>;
-      case 'CAMBIO_ROL':
-        return <span className={`${styles.auditActionBadge} ${styles.auditActionRole}`}>Rol Modificado</span>;
-      case 'CAMBIO_ESTADO_USUARIO':
-        return <span className={`${styles.auditActionBadge} ${styles.auditActionStatus}`}>Estado Actualizado</span>;
-      case 'CAMBIO_PRECIO':
-        return <span className={`${styles.auditActionBadge} ${styles.auditActionPrice}`}>Edición de Precio</span>;
-      case 'ELIMINACION_OT':
-        return <span className={`${styles.auditActionBadge} ${styles.auditActionDelete}`}>Eliminación OT</span>;
-      default:
-        return <span className={`${styles.auditActionBadge} ${styles.auditActionRole}`}>{accion}</span>;
-    }
-  }
-
   if (userRole !== 'ADMINISTRADOR') {
     return (
       <div className={styles.emptyState}>
-        <h3>Acceso Restringido</h3>
-        <p>Solo los usuarios con rol de Administrador pueden acceder al módulo de auditoría de eventos del sistema.</p>
+        <h3>Acceso restringido</h3>
+        <p>Solo un administrador puede revisar la auditoría.</p>
       </div>
     );
   }
 
   return (
     <div className={styles.container}>
-      {/* Encabezado del Módulo */}
       <div className={styles.headerSection}>
         <div>
-          <h2 className={styles.headerTitle}>
-            Auditoría
-            {isFetching && !isLoading && (
-              <span style={{ fontSize: '0.75rem', fontWeight: 'normal', color: 'var(--text-secondary)', marginLeft: '12px' }}>
-                Actualizando...
-              </span>
-            )}
-          </h2>
+          <h2 className={styles.headerTitle}>Auditoría</h2>
           <p className={styles.headerSubtitle}>
-            Trazabilidad inmutable de eventos críticos, creación de usuarios, cambios de roles, eliminaciones y operaciones clave
+            Registro de cambios sensibles: usuarios, precios, stock, cotizaciones y eliminaciones.
+            {isFetching && !isLoading && <span className={styles.actualizando}> Actualizando…</span>}
           </p>
         </div>
       </div>
 
-      {/* Tabla Global DataTable para Auditoría */}
       <DataTable<RegistroAuditoria>
         data={auditorias}
         keyExtractor={(a) => a.id}
         storageKey="auditoria-table-layout"
-        searchPlaceholder="Buscar por acción, autor, entidad o detalles..."
+        searchPlaceholder="Buscar por acción, persona o detalle..."
         sort={sortAuditoria}
         onSortChange={setSortAuditoria}
         loading={isLoading}
-        loadingMessage="Cargando registros de auditoría..."
+        loadingMessage="Cargando registros…"
         error={isError ? error : null}
-        errorMessage={`Error al cargar los registros de auditoría: ${(error as any)?.message || 'Error de conexión'}`}
+        errorMessage={`No se pudo cargar la auditoría: ${(error as any)?.message || 'error de conexión'}`}
         onRetry={() => refetch()}
-        emptyMessage="No hay registros de auditoría registrados en el sistema."
-        columns={[
-          {
-            id: 'creadoEn',
-            accessor: 'creadoEn',
-            header: 'Fecha / Hora',
-            cell: (a) => (
-              <span className={styles.auditDateText}>
+        emptyMessage="Aún no hay registros."
+        renderCard={(a) => (
+          <div key={a.id} className={styles.tarjeta}>
+            <div className={styles.tarjetaFila}>
+              <span className={`${styles.accion} ${a.accion.startsWith('ELIMINACION') ? styles.accionEliminacion : ''}`}>
+                {NOMBRE_ACCION[a.accion] || a.accion}
+              </span>
+              <span className={styles.fechaHora}>
                 {new Date(a.creadoEn).toLocaleString('es-CL', {
                   day: '2-digit',
-                  month: '2-digit',
-                  year: 'numeric',
+                  month: 'short',
                   hour: '2-digit',
                   minute: '2-digit',
                 })}
               </span>
-            ),
+            </div>
+            <p className={styles.auditDetailsText}>{a.detalles ? detalleLegible(a.detalles) : 'Sin detalle'}</p>
+            <span className={styles.celdaSecundaria}>
+              {a.usuario ? a.usuario.nombre : 'Sistema'} en {NOMBRE_MODULO[a.entidad] || a.entidad}
+            </span>
+          </div>
+        )}
+        columns={[
+          {
+            id: 'creadoEn',
+            accessor: 'creadoEn',
+            header: 'Fecha',
+            cell: (a) => {
+              const f = new Date(a.creadoEn);
+              return (
+                <div className={styles.fecha}>
+                  <span className={styles.fechaDia}>
+                    {f.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  </span>
+                  <span className={styles.fechaHora}>
+                    {f.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+              );
+            },
           },
           {
             id: 'accion',
             accessor: 'accion',
-            header: 'Acción Crítica',
-            cell: (a) => renderAuditBadge(a.accion),
+            header: 'Acción',
+            cell: (a) => (
+              <span
+                className={`${styles.accion} ${a.accion.startsWith('ELIMINACION') ? styles.accionEliminacion : ''}`}
+              >
+                {NOMBRE_ACCION[a.accion] || a.accion}
+              </span>
+            ),
+            filterFn: (a, q) => `${a.accion} ${NOMBRE_ACCION[a.accion] || ''}`.toLowerCase().includes(q),
           },
           {
-            header: 'Autor',
+            header: 'Persona',
             sortable: false,
             cell: (a) => (
-              <>
-                <strong>{a.usuario ? a.usuario.nombre : 'Sistema'}</strong>
+              <div>
+                <span className={styles.celdaPrincipal}>{a.usuario ? a.usuario.nombre : 'Sistema'}</span>
                 {a.usuario && (
-                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-                    [{a.usuario.rol}]
-                  </div>
+                  <span className={styles.celdaSecundaria}>{NOMBRE_CODIGO[a.usuario.rol] || a.usuario.rol}</span>
                 )}
-              </>
+              </div>
             ),
+            filterFn: (a, q) => `${a.usuario?.nombre || 'sistema'}`.toLowerCase().includes(q),
           },
           {
             id: 'entidad',
             accessor: 'entidad',
-            header: 'Entidad',
-            cell: (a) => (
-              <span style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                {a.entidad}
-              </span>
-            ),
+            header: 'Módulo',
+            cell: (a) => <span className={styles.modulo}>{NOMBRE_MODULO[a.entidad] || a.entidad}</span>,
           },
           {
-            header: 'Detalles del Registro',
+            header: 'Detalle',
             cell: (a) => (
               <span className={styles.auditDetailsText}>
-                {a.detalles || 'Sin detalles especificados'}
+                {a.detalles ? detalleLegible(a.detalles) : 'Sin detalle'}
               </span>
             ),
+            filterFn: (a, q) => (a.detalles || '').toLowerCase().includes(q),
           },
         ]}
       />
