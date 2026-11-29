@@ -427,16 +427,9 @@
   gap: 0;
 }
 
-.sidebarCollapsed .logoutBtn {
-  position: relative;
-  justify-content: center;
-  padding: 12px 0;
-}
-
 /* NUBE / FLYOUT TOOLTIP AL PASAR EL MOUSE (solo en colapsado) */
 .sidebarCollapsed .sidebarToggleBtn:hover::after,
-.sidebarCollapsed .navItem:hover::after,
-.sidebarCollapsed .logoutBtn:hover::after {
+.sidebarCollapsed .navItem:hover::after {
   content: attr(data-tooltip);
   position: absolute;
   left: calc(100% + 14px);
@@ -459,8 +452,7 @@
 
 /* Flechita / triángulo de la nube apuntando al ícono */
 .sidebarCollapsed .sidebarToggleBtn:hover::before,
-.sidebarCollapsed .navItem:hover::before,
-.sidebarCollapsed .logoutBtn:hover::before {
+.sidebarCollapsed .navItem:hover::before {
   content: '';
   position: absolute;
   left: calc(100% + 8px);
@@ -751,35 +743,6 @@
 }
 
 /* Pie de la barra lateral */
-.sidebarFooter {
-  padding-top: 16px;
-  border-top: 1px solid var(--sb-linea);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex-shrink: 0;
-  background: transparent;
-}
-
-.logoutBtn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: 6px;
-  border: none;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 500;
-  color: #f0948a;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.logoutBtn:hover {
-  background: rgba(240, 148, 138, 0.12);
-}
 
 /* Contenido Principal */
 .mainContent {
@@ -1152,18 +1115,11 @@
     gap: 10px !important;
   }
 
-  .sidebarCollapsed .logoutBtn {
-    justify-content: flex-start !important;
-    padding: 9px 12px !important;
-  }
-
   /* En móvil no queremos tooltips flotantes al pasar el dedo */
   .sidebarCollapsed .sidebarToggleBtn:hover::after,
   .sidebarCollapsed .navItem:hover::after,
-  .sidebarCollapsed .logoutBtn:hover::after,
   .sidebarCollapsed .sidebarToggleBtn:hover::before,
-  .sidebarCollapsed .navItem:hover::before,
-  .sidebarCollapsed .logoutBtn:hover::before {
+  .sidebarCollapsed .navItem:hover::before {
     display: none !important;
   }
 
@@ -1408,4 +1364,122 @@
     width: 100%;
     opacity: 0.6;
   }
+}
+
+/* ------------------------------------------------------------------
+ * Menú lateral: grupo de administración y contadores de pendientes
+ * ------------------------------------------------------------------ */
+.navGrupoInicio {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sb-linea);
+}
+
+.navGrupoNombre {
+  display: block;
+  padding: 0 12px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sb-texto);
+  opacity: 0.7;
+}
+
+.sidebarCollapsed .navGrupoNombre {
+  display: none;
+}
+
+.navContador {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--sb-activo);
+  color: #e6e8eb;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Con el menú colapsado, el contador pasa a ser un punto sobre el ícono */
+.sidebarCollapsed .navContador {
+  position: absolute;
+  top: 7px;
+  right: 14px;
+  min-width: 0;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  font-size: 0;
+  background: var(--sb-acento);
+}
+
+/* ------------------------------------------------------------------
+ * Menú de usuario (arriba a la derecha): Mi perfil y Cerrar sesión
+ * ------------------------------------------------------------------ */
+.usuarioMenuWrapper {
+  position: relative;
+}
+
+button.usuarioBloque {
+  height: 44px;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 6px;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0 6px 6px 0;
+}
+
+button.usuarioBloque:hover {
+  background: var(--bg-hover);
+}
+
+button.usuarioBloque:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+.usuarioMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  padding: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+.usuarioMenuItem {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.usuarioMenuItem:hover {
+  background: var(--bg-hover);
+}
+
+.usuarioMenuItem:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: -2px;
 }

@@ -12,6 +12,7 @@ import { useMiPerfil } from '../../hooks/usuarios/useUsuarios';
 import { useRepuestos } from '../../hooks/repuestos/useRepuestos';
 import { useOrdenesTrabajo } from '../../hooks/ordenes-trabajo/useOrdenesTrabajo';
 import { useCotizaciones } from '../../hooks/cotizaciones/useCotizaciones';
+import { useConfiguracionTaller } from '../../hooks/ajustes/useAjustes';
 import { NAV_ITEMS, Rol, isRouteAllowed, getActiveNavHref, getNombreRol, NavItemConfig } from './navConfig';
 import { DashboardContext, UserProfile } from './DashboardContext';
 import { useTheme } from '../context/ThemeContext';
@@ -143,11 +144,13 @@ function SidebarNavList({
   activeNavHref,
   pathname,
   sidebarOpen,
+  contadores,
 }: {
   visibleNavItems: NavItemConfig[];
   activeNavHref: string;
   pathname: string;
   sidebarOpen: boolean;
+  contadores: Record<string, number>;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -171,7 +174,8 @@ function SidebarNavList({
       if (activeEl) {
         const li = activeEl.closest('li') || activeEl;
         setIndicatorStyle({
-          top: li.offsetTop,
+          // El enlace va bajo el rótulo del grupo cuando lo hay
+          top: li.offsetTop + (li === activeEl ? 0 : activeEl.offsetTop),
           height: activeEl.offsetHeight || 40,
           opacity: 1,
         });
@@ -201,13 +205,18 @@ function SidebarNavList({
         }}
         aria-hidden="true"
       />
-      {visibleNavItems.map((item) => {
+      {visibleNavItems.map((item, idx) => {
         const isActive = activeNavHref === item.href;
         const hasChildren = !!item.children && item.children.length > 0;
         const isExpanded = !!expandedMenus[item.id];
+        const inicioGrupoAdmin = item.grupo === 'admin' && visibleNavItems[idx - 1]?.grupo !== 'admin';
+        const contador = contadores[item.id] || 0;
 
         return (
-          <li key={item.id} className={styles.navListItem}>
+          <li key={item.id} className={`${styles.navListItem} ${inicioGrupoAdmin ? styles.navGrupoInicio : ''}`}>
+            {inicioGrupoAdmin && (
+              <span className={styles.navGrupoNombre}>{sidebarOpen ? 'Administración' : ''}</span>
+            )}
             {hasChildren ? (
               <button
                 type="button"
@@ -261,7 +270,7 @@ function SidebarNavList({
                   const li = e.currentTarget.closest('li');
                   if (li) {
                     setIndicatorStyle({
-                      top: li.offsetTop,
+                      top: li.offsetTop + e.currentTarget.offsetTop,
                       height: e.currentTarget.offsetHeight || 40,
                       opacity: 1,
                     });
@@ -269,12 +278,17 @@ function SidebarNavList({
                 }}
                 className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
                 style={{ textDecoration: 'none' }}
-                data-tooltip={item.label}
+                data-tooltip={contador > 0 ? `${item.label} (${contador})` : item.label}
               >
                 <span className={styles.navItemContent}>
                   {NAV_ICONS[item.id]}
                   <span className={styles.navLabel}>{item.label}</span>
                 </span>
+                {contador > 0 && (
+                  <span className={styles.navContador} aria-label={`${contador} pendientes`}>
+                    {contador}
+                  </span>
+                )}
               </Link>
             )}
 
@@ -427,6 +441,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const [showNotifications, setShowNotifications] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
+  const [menuUsuarioAbierto, setMenuUsuarioAbierto] = useState(false);
+  const menuUsuarioRef = useRef<HTMLDivElement>(null);
+  const { data: configTaller } = useConfiguracionTaller();
 
   // Consultas de datos para alertas del taller (habilitadas si el usuario ya está autenticado)
   const isAuth = !loading && !!user?.id;
@@ -452,9 +469,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     };
   }, [showNotifications]);
 
-  // Cerrar notificaciones y menú móvil al cambiar de ruta
+  // Cerrar el menú de usuario al hacer clic fuera o con Escape
+  useEffect(() => {
+    if (!menuUsuarioAbierto) return;
+    function alClicFuera(e: MouseEvent) {
+      if (menuUsuarioRef.current && !menuUsuarioRef.current.contains(e.target as Node)) {
+        setMenuUsuarioAbierto(false);
+      }
+    }
+    function alEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMenuUsuarioAbierto(false);
+    }
+    document.addEventListener('mousedown', alClicFuera);
+    document.addEventListener('keydown', alEscape);
+    return () => {
+      document.removeEventListener('mousedown', alClicFuera);
+      document.removeEventListener('keydown', alEscape);
+    };
+  }, [menuUsuarioAbierto]);
+
+  // Cerrar notificaciones, menú de usuario y menú móvil al cambiar de ruta
   useEffect(() => {
     setShowNotifications(false);
+    setMenuUsuarioAbierto(false);
     setMobileMenuOpen(false);
   }, [pathname]);
 
@@ -599,12 +636,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   const initialLetter = (user?.nombre || user?.email || 'U').charAt(0).toUpperCase();
-  const visibleNavItems = NAV_ITEMS.filter(
-    (item) => item.roles.includes(userRole) && item.id !== 'auditoria'
-  );
-  const auditoriaItem = NAV_ITEMS.find(
-    (item) => item.id === 'auditoria' && item.roles.includes(userRole)
-  );
+  const visibleNavItems = NAV_ITEMS.filter((item) => item.roles.includes(userRole));
+
+  // Pendientes junto a cada ítem del menú, con los datos que ya se cargan para las notificaciones
+  const contadores: Record<string, number> = {
+    'ordenes-trabajo': ordenesData.filter(
+      (o) => o.estado !== 'ENTREGADO' && (userRole !== 'MECANICO' || o.mecanicoId === user?.id)
+    ).length,
+    inventario:
+      userRole !== 'MECANICO' && repuestosData?.kpis
+        ? repuestosData.kpis.totalStockBajo + repuestosData.kpis.totalAgotados
+        : 0,
+    cotizaciones: cotizacionesData.filter((c) => c.estado === 'BORRADOR' || c.estado === 'ENVIADA').length,
+  };
 
   const rolLabel = getNombreRol(userRole);
 
@@ -646,7 +690,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <img src="/icons/icon-192.png" alt="" className={styles.brandLogo} />
                   <div className={styles.brandText}>
                     <h3>GearCore</h3>
-                    <p>ERP Taller Mecánico</p>
+                    <p>{configTaller?.nombreComercial || 'Taller mecánico'}</p>
                   </div>
                 </div>
 
@@ -677,60 +721,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   activeNavHref={activeNavHref}
                   pathname={pathname}
                   sidebarOpen={sidebarOpen}
+                  contadores={contadores}
                 />
               </Suspense>
           </div>
 
-          {/* Pie de Barra Lateral (Auditoría, Mi Perfil y Logout) */}
-          <div className={styles.sidebarFooter}>
-            {auditoriaItem && (
-              <Link
-                href={auditoriaItem.href}
-                prefetch={true}
-                className={`${styles.navItem} ${activeNavHref === auditoriaItem.href ? styles.navItemActive : ''}`}
-                style={{ textDecoration: 'none' }}
-                data-tooltip={auditoriaItem.label}
-                onMouseEnter={() => prefetchNavRoute(queryClient, auditoriaItem.href)}
-              >
-                <span className={styles.navItemContent}>
-                  {NAV_ICONS[auditoriaItem.id]}
-                  <span className={styles.navLabel}>{auditoriaItem.label}</span>
-                </span>
-              </Link>
-            )}
-
-            <Link
-              href="/perfil"
-              prefetch={true}
-              className={`${styles.navItem} ${pathname === '/perfil' ? styles.navItemActive : ''}`}
-              style={{ textDecoration: 'none' }}
-              data-tooltip="Mi perfil"
-              onMouseEnter={() => prefetchNavRoute(queryClient, '/perfil')}
-            >
-              <span className={styles.navItemContent}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-                <span className={styles.navLabel}>Mi perfil</span>
-              </span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setShowLogoutConfirm(true)}
-              className={styles.logoutBtn}
-              title="Cerrar sesión"
-              data-tooltip="Cerrar sesión"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-              <span className={styles.navLabel}>Cerrar sesión</span>
-            </button>
-          </div>
         </aside>
       </div>
 
@@ -878,12 +873,44 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 )}
               </div>
 
-              <div className={styles.usuarioBloque}>
-                <span className={styles.usuarioIniciales} aria-hidden="true">{iniciales}</span>
-                <span className={styles.usuarioTexto}>
-                  <span className={styles.usuarioNombre}>{user?.nombre || 'Usuario'}</span>
-                  <span className={styles.usuarioRol}>{rolLabel}</span>
-                </span>
+              <div className={styles.usuarioMenuWrapper} ref={menuUsuarioRef}>
+                <button
+                  type="button"
+                  className={styles.usuarioBloque}
+                  onClick={() => setMenuUsuarioAbierto((v) => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={menuUsuarioAbierto}
+                >
+                  <span className={styles.usuarioIniciales} aria-hidden="true">{iniciales}</span>
+                  <span className={styles.usuarioTexto}>
+                    <span className={styles.usuarioNombre}>{user?.nombre || 'Usuario'}</span>
+                    <span className={styles.usuarioRol}>{rolLabel}</span>
+                  </span>
+                </button>
+
+                {menuUsuarioAbierto && (
+                  <div className={styles.usuarioMenu} role="menu">
+                    <Link
+                      href="/perfil"
+                      role="menuitem"
+                      className={styles.usuarioMenuItem}
+                      onClick={() => setMenuUsuarioAbierto(false)}
+                    >
+                      Mi perfil
+                    </Link>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={styles.usuarioMenuItem}
+                      onClick={() => {
+                        setMenuUsuarioAbierto(false);
+                        setShowLogoutConfirm(true);
+                      }}
+                    >
+                      Cerrar sesión
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </header>

@@ -11,57 +11,68 @@ export interface NavItemConfig {
   href: string;
   label: string;
   roles: Rol[];
+  // Grupo del menú lateral: el trabajo diario del taller o la administración
+  grupo: 'taller' | 'admin';
   children?: NavSubItemConfig[];
 }
 
+// Ordenado por uso diario: lo que más se abre va primero
 export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: 'dashboard',
     href: '/',
-    label: 'Dashboard',
+    label: 'Inicio',
     roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'MECANICO'],
-  },
-  {
-    id: 'clientes-vehiculos',
-    href: '/clientes',
-    label: 'Clientes y vehículos',
-    roles: ['ADMINISTRADOR', 'RECEPCIONISTA'],
+    grupo: 'taller',
   },
   {
     id: 'ordenes-trabajo',
     href: '/ordenes',
     label: 'Órdenes de trabajo',
     roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'MECANICO'],
+    grupo: 'taller',
   },
   {
-    id: 'inventario',
-    href: '/inventario',
-    label: 'Inventario',
-    roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'MECANICO'],
+    id: 'clientes-vehiculos',
+    href: '/clientes',
+    label: 'Clientes y vehículos',
+    roles: ['ADMINISTRADOR', 'RECEPCIONISTA'],
+    grupo: 'taller',
   },
   {
     id: 'cotizaciones',
     href: '/cotizaciones',
     label: 'Cotizaciones',
     roles: ['ADMINISTRADOR', 'RECEPCIONISTA'],
+    grupo: 'taller',
+  },
+  {
+    id: 'inventario',
+    href: '/inventario',
+    label: 'Inventario',
+    roles: ['ADMINISTRADOR', 'RECEPCIONISTA', 'MECANICO'],
+    grupo: 'taller',
   },
   {
     id: 'usuarios-seguridad',
     href: '/usuarios',
     label: 'Usuarios y roles',
     roles: ['ADMINISTRADOR'],
-  },
-  {
-    id: 'auditoria',
-    href: '/auditoria',
-    label: 'Auditoría',
-    roles: ['ADMINISTRADOR'],
+    grupo: 'admin',
   },
   {
     id: 'ajustes',
     href: '/ajustes',
     label: 'Ajustes',
     roles: ['ADMINISTRADOR'],
+    grupo: 'admin',
+  },
+  {
+    id: 'auditoria',
+    href: '/auditoria',
+    label: 'Auditoría',
+    roles: ['ADMINISTRADOR'],
+    grupo: 'admin',
   },
 ];
 
@@ -86,6 +97,6 @@ export function getNombreRol(rol: Rol | string | null | undefined): string {
   if (rol === 'ADMINISTRADOR') return 'Administrador';
   if (rol === 'RECEPCIONISTA') return 'Asesor de servicios';
   if (rol === 'MECANICO') return 'Mecánico';
-  return rol || 'Sin Rol';
+  return rol || 'Sin rol';
 }
 

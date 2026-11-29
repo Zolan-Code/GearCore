@@ -86,3 +86,20 @@ test('Fase 0: Nombre representativo de roles (getNombreRol)', () => {
   assert.equal(getNombreRol('MECANICO'), 'Mecánico');
 });
 
+
+test('Menú lateral: orden por uso diario y grupo de administración', () => {
+  const ids = getVisibleNavItems('ADMINISTRADOR').map((i) => i.id);
+  assert.deepEqual(ids, [
+    'dashboard',
+    'ordenes-trabajo',
+    'clientes-vehiculos',
+    'cotizaciones',
+    'inventario',
+    'usuarios-seguridad',
+    'ajustes',
+    'auditoria',
+  ]);
+  const admin = NAV_ITEMS.filter((i) => i.grupo === 'admin').map((i) => i.id);
+  assert.deepEqual(admin, ['usuarios-seguridad', 'ajustes', 'auditoria']);
+  assert.equal(NAV_ITEMS[0].label, 'Inicio');
+});

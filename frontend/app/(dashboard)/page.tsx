@@ -86,7 +86,7 @@ export default function DashboardPage() {
       {/* Encabezado y filtro de fechas (SCRUM-38) */}
       <header className={d.encabezado}>
         <div>
-          <h1 className={d.pagina}>Dashboard</h1>
+          <h1 className={d.pagina}>Inicio</h1>
           <p className={d.bajada}>
             Resumen del taller{fechaInicio || fechaFin ? ' en el período seleccionado' : ''}.
             {isFetching && !isLoading && <span className={d.actualizando}> Actualizando…</span>}
