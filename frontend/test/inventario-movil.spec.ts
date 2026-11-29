@@ -67,8 +67,8 @@ test('Inventario: Navegación por tipo, KPIs 2x2 y tarjetas móviles en DataTabl
     'inventario.module.css debe incluir breakpoint móvil 640px'
   );
   assert.ok(
-    inventarioCss.includes('grid-template-columns: repeat(2, 1fr)'),
-    'kpiGrid debe ser 2x2 en pantallas móviles'
+    inventarioCss.includes('grid-template-columns: repeat(2, minmax(0, 1fr))'),
+    'la banda de resumen debe ser 2x2 en pantallas móviles'
   );
   assert.ok(
     inventarioCss.includes('height: 100dvh'),

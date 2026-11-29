@@ -86,174 +86,8 @@
 }
 
 /* KPI Cards Grid */
-.kpiGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-.kpiCard {
-  background: var(--bg-surface);
-  border-radius: 14px;
-  border: 1px solid var(--border-color);
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  box-shadow: var(--card-shadow);
-  transition: all 0.2s ease;
-}
-
-.kpiCardClickable {
-  cursor: pointer;
-}
-
-.kpiCardClickable:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
-  border-color: var(--border-color);
-}
-
-.kpiIconBox {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.kpiIconTotal {
-  background: #eef2ff;
-  color: #4338ca;
-}
-
-:global([data-theme="dark"]) .kpiIconTotal {
-  background: rgba(67, 56, 202, 0.2);
-  color: #818cf8;
-}
-
-.kpiIconValue {
-  background: #ecfdf5;
-  color: #059669;
-}
-
-:global([data-theme="dark"]) .kpiIconValue {
-  background: rgba(5, 150, 105, 0.2);
-  color: #34d399;
-}
-
-.kpiIconWarning {
-  background: #fffbeb;
-  color: #d97706;
-}
-
-:global([data-theme="dark"]) .kpiIconWarning {
-  background: rgba(217, 119, 6, 0.2);
-  color: #fbbf24;
-}
-
-.kpiIconDanger {
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-:global([data-theme="dark"]) .kpiIconDanger {
-  background: rgba(220, 38, 38, 0.2);
-  color: #f87171;
-}
-
-.kpiInfo {
-  display: flex;
-  flex-direction: column;
-}
-
-.kpiLabel {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 2px;
-}
-
-.kpiValue {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
 
 /* Banner de Alerta de Reposición (SCRUM-24) */
-.alertBanner {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 12px;
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  animation: fadeIn 0.2s ease-out;
-}
-
-:global([data-theme="dark"]) .alertBanner {
-  background: rgba(245, 158, 11, 0.15);
-  border-color: rgba(245, 158, 11, 0.35);
-}
-
-.alertBannerContent {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.alertBannerIcon {
-  color: #d97706;
-  flex-shrink: 0;
-}
-
-:global([data-theme="dark"]) .alertBannerIcon {
-  color: #fbbf24;
-}
-
-.alertBannerTitle {
-  font-size: 14px;
-  font-weight: 700;
-  color: #92400e;
-  margin: 0 0 2px 0;
-}
-
-:global([data-theme="dark"]) .alertBannerTitle {
-  color: #fde68a;
-}
-
-.alertBannerDesc {
-  font-size: 12.5px;
-  color: #b45309;
-  margin: 0;
-}
-
-:global([data-theme="dark"]) .alertBannerDesc {
-  color: #fcd34d;
-}
-
-.alertBannerBtn {
-  padding: 6px 14px;
-  background: #d97706;
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.alertBannerBtn:hover {
-  background: #b45309;
-}
 
 /* Barra de Filtros y Búsqueda */
 .filterBar {
@@ -1293,30 +1127,6 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
     gap: 8px !important;
   }
-  .kpiGrid {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8px !important;
-  }
-  .kpiCard {
-    padding: 10px 12px !important;
-    gap: 10px !important;
-    border-radius: 10px !important;
-  }
-  .kpiIconBox {
-    width: 34px !important;
-    height: 34px !important;
-    border-radius: 8px !important;
-  }
-  .kpiIconBox svg {
-    width: 17px !important;
-    height: 17px !important;
-  }
-  .kpiLabel {
-    font-size: 10.5px !important;
-  }
-  .kpiValue {
-    font-size: 1.1rem !important;
-  }
   .headerSection {
     flex-direction: column;
     align-items: stretch;
@@ -1330,16 +1140,6 @@
     flex: 1;
     padding: 8px 12px;
     font-size: 12.5px;
-  }
-  .alertBanner {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 12px 14px;
-    gap: 10px;
-  }
-  .alertBannerBtn {
-    width: 100%;
-    text-align: center;
   }
   .modalOverlay {
     padding: 0 !important;
@@ -1380,3 +1180,396 @@
 }
 
 
+
+/* ------------------------------------------------------------------
+ * Rediseño sobrio (coherente con login, marco, dashboard y órdenes).
+ * Va al final para ganar por orden a las reglas anteriores.
+ * ------------------------------------------------------------------ */
+.headerSection {
+  align-items: flex-end;
+}
+
+.headerTitle {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: normal;
+}
+
+.headerSubtitle {
+  font-size: 15px;
+}
+
+.actualizando {
+  color: var(--text-muted);
+}
+
+/* Botones */
+.btnSecondary {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.btnSecondary:hover {
+  border-color: var(--text-muted);
+}
+
+.btnPrimary,
+.btnTablaPrincipal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 4px;
+  background: #23262b;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+
+.btnPrimary:hover:not(:disabled),
+.btnTablaPrincipal:hover {
+  background: #34383e;
+  transform: none;
+}
+
+:global([data-theme="dark"]) .btnPrimary,
+:global([data-theme="dark"]) .btnTablaPrincipal {
+  background: #e9ebee;
+  color: #16181b;
+  box-shadow: none;
+}
+
+:global([data-theme="dark"]) .btnPrimary:hover:not(:disabled),
+:global([data-theme="dark"]) .btnTablaPrincipal:hover {
+  background: #ffffff;
+}
+
+.btnSecondary:focus-visible,
+.btnPrimary:focus-visible,
+.btnTablaPrincipal:focus-visible,
+.btnActionIcon:focus-visible,
+.filterSelect:focus-visible,
+.tipoTabBtn:focus-visible,
+.indicadorFiltro:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+.filterSelect {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+/* Pestañas por tipo: texto subrayado en vez de píldoras */
+.tipoTabsContainer {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tipoTabsGroup,
+:global([data-theme="dark"]) .tipoTabsGroup {
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.tipoTabBtn {
+  padding: 10px 14px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  box-shadow: inset 0 -2px 0 transparent;
+}
+
+.tipoTabBtn:hover {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.tipoTabBtnActive,
+:global([data-theme="dark"]) .tipoTabBtnActive {
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 600;
+  border: none;
+  box-shadow: inset 0 -2px 0 var(--text-primary);
+}
+
+/* Banda de resumen, igual que en el dashboard */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 18px 22px;
+  min-width: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+}
+
+.indicador + .indicador {
+  border-left: 1px solid var(--border-color);
+}
+
+.indicadorFiltro {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.indicadorFiltro:hover {
+  background: var(--bg-hover);
+}
+
+.indicadorActivo {
+  background: var(--bg-hover);
+  box-shadow: inset 0 -2px 0 var(--text-primary);
+}
+
+.indicadorNombre {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.indicadorValor {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.valorAviso { color: #9a4a10; }
+.valorAlerta { color: #b42318; }
+:global([data-theme="dark"]) .valorAviso { color: #eda872; }
+:global([data-theme="dark"]) .valorAlerta { color: #f3a99f; }
+
+.indicadorDetalle {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.indicadorFiltro .indicadorDetalle {
+  color: #15708f;
+}
+
+:global([data-theme="dark"]) .indicadorFiltro .indicadorDetalle {
+  color: #6cc8e8;
+}
+
+/* Celdas */
+.codeBadge {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.repuestoName {
+  font-weight: 500;
+}
+
+.repuestoUsage {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cifraSecundaria {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stockBadge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stockNormal { background: #e6f5ee; color: #1c6b45; border: none; }
+.stockWarning { background: #fcefe3; color: #9a4a10; border: none; }
+.stockDanger { background: #fdf0ee; color: #b42318; border: none; }
+:global([data-theme="dark"]) .stockNormal { background: #13281e; color: #8fd3ae; }
+:global([data-theme="dark"]) .stockWarning { background: #2f1f12; color: #eda872; }
+:global([data-theme="dark"]) .stockDanger { background: #2a1714; color: #f3a99f; }
+
+.stockDot {
+  display: none;
+}
+
+.priceText,
+.priceVentaText {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceText {
+  color: var(--text-secondary);
+}
+
+.marginBadge,
+.marginPositive,
+:global([data-theme="dark"]) .marginPositive {
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.btnActionIcon {
+  border-radius: 4px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.btnActionIcon:hover {
+  border-color: var(--border-color);
+}
+
+/* Modales */
+.modalContent {
+  border-radius: 6px;
+}
+
+.modalHeader h3 {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.formLabel {
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.formInput,
+.formSelect,
+.formTextarea {
+  border-radius: 4px;
+}
+
+.marginPreviewCard,
+.auditCurrentStockBox,
+.chipBtn,
+.dropzone {
+  border-radius: 4px;
+}
+
+/* Tarjetas en celular */
+.repuestoCard {
+  border-radius: 6px;
+}
+
+.tipoBadgeInsumo,
+.tipoBadgeRepuesto {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-muted);
+}
+
+.repCardPriceLabel {
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.repCardVerMas,
+:global([data-theme="dark"]) .repCardVerMas {
+  color: #15708f;
+}
+
+:global([data-theme="dark"]) .repCardVerMas {
+  color: #6cc8e8;
+}
+
+@media (max-width: 640px) {
+  .resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .indicador + .indicador {
+    border-left: none;
+  }
+
+  .indicador:nth-child(even) {
+    border-left: 1px solid var(--border-color);
+  }
+
+  .indicador:nth-child(n + 3) {
+    border-top: 1px solid var(--border-color);
+  }
+
+  .indicador {
+    padding: 14px 16px;
+  }
+
+  .indicadorValor {
+    font-size: 26px;
+  }
+}
+
+.stockCelda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.stockMinimoTexto {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.timelineBadge {
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 4px;
+}

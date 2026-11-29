@@ -122,7 +122,8 @@ export default function DataTable<T>({
 }: DataTableProps<T>) {
   const defaultColumnIds = useMemo(() => columns.map(getColumnId), [columns]);
   const defaultVisibleIds = useMemo(
-    () => columns.filter((c) => !c.defaultHidden).map(getColumnId),
+    // El índice debe ser el original: las columnas sin id usan col_{índice}
+    () => columns.map(getColumnId).filter((_, i) => !columns[i].defaultHidden),
     [columns]
   );
 

@@ -84,10 +84,18 @@ interface Props {
   userRole: Rol;
 }
 
+const NOMBRE_MOVIMIENTO: Record<string, string> = {
+  ENTRADA_MANUAL: 'Entrada',
+  SALIDA_OT: 'Salida a OT',
+  DEVOLUCION_OT: 'Devolución de OT',
+  AJUSTE_FISICO: 'Ajuste',
+  IMPORTACION_MASIVA: 'Importación',
+};
+
 const TABS_INVENTARIO = [
-  { id: 'TODOS', label: 'Inventario General', href: '/inventario?tipo=TODOS' },
+  { id: 'TODOS', label: 'Todo', href: '/inventario?tipo=TODOS' },
   { id: 'REPUESTO', label: 'Repuestos', href: '/inventario?tipo=REPUESTO' },
-  { id: 'INSUMO', label: 'Insumos de Taller', href: '/inventario?tipo=INSUMO' },
+  { id: 'INSUMO', label: 'Insumos de taller', href: '/inventario?tipo=INSUMO' },
 ];
 
 export default function InventarioView({ userRole }: Props) {
@@ -553,44 +561,19 @@ export default function InventarioView({ userRole }: Props) {
 
   return (
     <div className={styles.container}>
-      {/* Pestañas Rápidas de Navegación por Tipo (General | Repuestos | Insumos) */}
-      <div className={styles.tipoTabsContainer}>
-        <div className={styles.tipoTabsGroup}>
-          {TABS_INVENTARIO.map((tab) => (
-            <Link
-              key={tab.id}
-              href={tab.href}
-              className={`${styles.tipoTabBtn} ${tipoParam === tab.id ? styles.tipoTabBtnActive : ''}`}
-            >
-              {tab.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-
       {/* Encabezado del Módulo */}
       <div className={styles.headerSection}>
         <div>
-          <h2 className={styles.headerTitle}>
-            <span>
-              {esInsumo
-                ? 'Inventario de Insumos de Taller'
-                : esRepuesto
-                ? 'Inventario de Repuestos'
-                : 'Inventario General (Insumos + Repuestos)'}
-            </span>
-            {fetchingInventario && !loadingInventario && (
-              <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 'normal', marginLeft: '10px' }}>
-                Actualizando...
-              </span>
-            )}
-          </h2>
+          <h2 className={styles.headerTitle}>Inventario</h2>
           <p className={styles.headerSubtitle}>
             {esInsumo
-              ? 'Control de insumos operativos, consumibles, químicos y materiales de taller'
+              ? 'Insumos y consumibles que el taller usa en las reparaciones.'
               : esRepuesto
-              ? 'Control de piezas mecánicas, repuestos y componentes automotrices'
-              : 'Vista consolidada de stock, repuestos automotrices, insumos operativos y consumibles del taller'}
+              ? 'Piezas y componentes que se instalan en los vehículos.'
+              : 'Stock, precios y movimientos de repuestos e insumos.'}
+            {fetchingInventario && !loadingInventario && (
+              <span className={styles.actualizando}> Actualizando…</span>
+            )}
           </p>
         </div>
 
@@ -627,132 +610,77 @@ export default function InventarioView({ userRole }: Props) {
         </div>
       </div>
 
-      {/* Grid de KPIs de Inventario */}
-      <div className={styles.kpiGrid}>
-        <div className={styles.kpiCard}>
-          <div className={`${styles.kpiIconBox} ${styles.kpiIconTotal}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-              <path d="m3.3 7 8.7 5 8.7-5" />
-              <path d="M12 22V12" />
-            </svg>
-          </div>
-          <div className={styles.kpiInfo}>
-            <span className={styles.kpiLabel}>
-              {esInsumo ? 'Total Insumos' : esRepuesto ? 'Total Repuestos' : 'Total General'}
-            </span>
-            <span className={styles.kpiValue}>
-              {loadingInventario ? (
-                <Skeleton width={90} height={24} />
-              ) : (
-                <>{kpis.totalRepuestos} {kpis.totalRepuestos === 1 ? "ítem" : "ítems"}</>
-              )}
-            </span>
-          </div>
+      {/* Pestañas por tipo (Todo | Repuestos | Insumos) */}
+      <nav className={styles.tipoTabsContainer} aria-label="Tipo de artículo">
+        <div className={styles.tipoTabsGroup}>
+          {TABS_INVENTARIO.map((tab) => (
+            <Link
+              key={tab.id}
+              href={tab.href}
+              aria-current={tipoParam === tab.id ? 'page' : undefined}
+              className={`${styles.tipoTabBtn} ${tipoParam === tab.id ? styles.tipoTabBtnActive : ''}`}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      {/* Banda de resumen: los indicadores de stock filtran la tabla */}
+      <div className={styles.resumen}>
+        <div className={styles.indicador}>
+          <span className={styles.indicadorNombre}>
+            {esInsumo ? 'Insumos' : esRepuesto ? 'Repuestos' : 'Artículos'}
+          </span>
+          <span className={styles.indicadorValor}>
+            {loadingInventario ? <Skeleton width={70} height={30} /> : kpis.totalRepuestos}
+          </span>
+          <span className={styles.indicadorDetalle}>En el catálogo</span>
         </div>
 
         {userRole !== 'MECANICO' && (
-          <div className={styles.kpiCard}>
-            <div className={`${styles.kpiIconBox} ${styles.kpiIconValue}`}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="1" x2="12" y2="23" />
-                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-              </svg>
-            </div>
-            <div className={styles.kpiInfo}>
-              <span className={styles.kpiLabel}>Valor en Bodega</span>
-              <span className={styles.kpiValue}>
-                {loadingInventario ? (
-                  <Skeleton width={110} height={24} />
-                ) : (
-                  `$${kpis.valorTotalInventario.toLocaleString('es-CL')}`
-                )}
-              </span>
-            </div>
+          <div className={styles.indicador}>
+            <span className={styles.indicadorNombre}>Valor en bodega</span>
+            <span className={styles.indicadorValor}>
+              {loadingInventario ? (
+                <Skeleton width={120} height={30} />
+              ) : (
+                `$${kpis.valorTotalInventario.toLocaleString('es-CL')}`
+              )}
+            </span>
+            <span className={styles.indicadorDetalle}>A precio de compra</span>
           </div>
         )}
 
-        <div
-          className={`${styles.kpiCard} ${styles.kpiCardClickable}`}
+        <button
+          type="button"
+          className={`${styles.indicador} ${styles.indicadorFiltro} ${filtroStock === 'STOCK_BAJO' ? styles.indicadorActivo : ''}`}
+          aria-pressed={filtroStock === 'STOCK_BAJO'}
           onClick={() => setFiltroStock(filtroStock === 'STOCK_BAJO' ? 'TODOS' : 'STOCK_BAJO')}
-          title="Clic para filtrar repuestos con stock crítico"
         >
-          <div className={`${styles.kpiIconBox} ${styles.kpiIconWarning}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-              <line x1="12" y1="9" x2="12" y2="13" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-          </div>
-          <div className={styles.kpiInfo}>
-            <span className={styles.kpiLabel}>Stock Bajo / Crítico</span>
-            <span className={styles.kpiValue} style={{ color: '#d97706' }}>
-              {loadingInventario ? <Skeleton width={40} height={24} /> : kpis.totalStockBajo}
-            </span>
-          </div>
-        </div>
+          <span className={styles.indicadorNombre}>Bajo el mínimo</span>
+          <span className={`${styles.indicadorValor} ${kpis.totalStockBajo > 0 ? styles.valorAviso : ''}`}>
+            {loadingInventario ? <Skeleton width={40} height={30} /> : kpis.totalStockBajo}
+          </span>
+          <span className={styles.indicadorDetalle}>
+            {filtroStock === 'STOCK_BAJO' ? 'Filtrando la tabla. Quitar filtro' : 'Ver en la tabla'}
+          </span>
+        </button>
 
-        <div
-          className={`${styles.kpiCard} ${styles.kpiCardClickable}`}
+        <button
+          type="button"
+          className={`${styles.indicador} ${styles.indicadorFiltro} ${filtroStock === 'AGOTADOS' ? styles.indicadorActivo : ''}`}
+          aria-pressed={filtroStock === 'AGOTADOS'}
           onClick={() => setFiltroStock(filtroStock === 'AGOTADOS' ? 'TODOS' : 'AGOTADOS')}
-          title="Clic para filtrar repuestos agotados"
         >
-          <div className={`${styles.kpiIconBox} ${styles.kpiIconDanger}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="15" y1="9" x2="9" y2="15" />
-              <line x1="9" y1="9" x2="15" y2="15" />
-            </svg>
-          </div>
-          <div className={styles.kpiInfo}>
-            <span className={styles.kpiLabel}>Agotados (Stock 0)</span>
-            <span className={styles.kpiValue} style={{ color: '#dc2626' }}>
-              {loadingInventario ? <Skeleton width={40} height={24} /> : kpis.totalAgotados}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Banner de Alerta de Reposición */}
-      {(kpis.totalStockBajo > 0 || kpis.totalAgotados > 0) && (
-        <div className={styles.alertBanner}>
-          <div className={styles.alertBannerContent}>
-            <svg className={styles.alertBannerIcon} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-              <line x1="12" y1="9" x2="12" y2="13" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-            <div>
-              <h4 className={styles.alertBannerTitle}>¡Atención! Alerta de Reposición Activa</h4>
-              <p className={styles.alertBannerDesc}>
-                Hay {kpis.totalStockBajo + kpis.totalAgotados} repuesto(s) en bodega con stock igual o inferior al mínimo configurado.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            className={styles.alertBannerBtn}
-            onClick={() => setFiltroStock('STOCK_BAJO')}
-          >
-            Ver Repuestos en Alerta
-          </button>
-        </div>
-      )}
-
-      {/* Filtro Rápido de Estado de Stock */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: '-8px' }}>
-        <div className={styles.filterControls}>
-          <select
-            className={styles.filterSelect}
-            value={filtroStock}
-            onChange={(e) => setFiltroStock(e.target.value)}
-          >
-            <option value="TODOS">Todos los estados de stock</option>
-            <option value="STOCK_NORMAL">Stock Saludable</option>
-            <option value="STOCK_BAJO">Stock Crítico / Bajo Mínimo</option>
-            <option value="AGOTADOS">Agotados (0 uds)</option>
-          </select>
-        </div>
+          <span className={styles.indicadorNombre}>Agotados</span>
+          <span className={`${styles.indicadorValor} ${kpis.totalAgotados > 0 ? styles.valorAlerta : ''}`}>
+            {loadingInventario ? <Skeleton width={40} height={30} /> : kpis.totalAgotados}
+          </span>
+          <span className={styles.indicadorDetalle}>
+            {filtroStock === 'AGOTADOS' ? 'Filtrando la tabla. Quitar filtro' : 'Ver en la tabla'}
+          </span>
+        </button>
       </div>
 
       {/* TABLA PRINCIPAL DE REPUESTOS (DATATABLE) */}
@@ -837,22 +765,21 @@ export default function InventarioView({ userRole }: Props) {
               <div className={styles.repCardBody}>
                 <p className={styles.repCardTitle}>{r.nombre}</p>
                 <div className={styles.repCardSub}>
-                  <span>Usado en {r._count?.usosEnOT || 0} OT(s)</span>
-                  <span>•</span>
-                  <span>Mín: {r.stockMinimo} uds</span>
+                  <span>Usado en {r._count?.usosEnOT || 0} {(r._count?.usosEnOT || 0) === 1 ? 'orden' : 'órdenes'}</span>
+                  <span>Mínimo {r.stockMinimo} uds</span>
                 </div>
 
                 {/* Fila de Precios y Margen */}
                 <div className={styles.repCardPricesRow}>
                   <div className={styles.repCardPriceBlock}>
-                    <span className={styles.repCardPriceLabel}>Precio Venta</span>
+                    <span className={styles.repCardPriceLabel}>Precio de venta</span>
                     <span className={styles.repCardPriceVal}>
                       ${r.precioVenta.toLocaleString('es-CL')}
                     </span>
                   </div>
                   {userRole !== 'MECANICO' && (
                     <div className={styles.repCardPriceBlock} style={{ alignItems: 'flex-end' }}>
-                      <span className={styles.repCardPriceLabel}>Margen Est.</span>
+                      <span className={styles.repCardPriceLabel}>Margen</span>
                       <span
                         className={`${styles.marginBadge} ${
                           r.margenPorcentaje > 0 ? styles.marginPositive : ''
@@ -950,71 +877,47 @@ export default function InventarioView({ userRole }: Props) {
           );
         }}
         actions={
-          userRole !== 'MECANICO' ? (
-            <button
-              type="button"
-              className={styles.btnPrimary}
-              style={{ height: '36px', padding: '0 14px', fontSize: '12.5px' }}
-              onClick={abrirCrearModal}
-              title={`Registrar nuevo ${esInsumo ? 'insumo' : 'repuesto'} en el catálogo`}
+          <>
+            <select
+              className={styles.filterSelect}
+              value={filtroStock}
+              onChange={(e) => setFiltroStock(e.target.value)}
+              aria-label="Filtrar por estado de stock"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <span>{esInsumo ? 'Nuevo Insumo' : esRepuesto ? 'Nuevo Repuesto' : 'Nuevo Artículo'}</span>
-            </button>
-          ) : null
+              <option value="TODOS">Todo el stock</option>
+              <option value="STOCK_NORMAL">Stock suficiente</option>
+              <option value="STOCK_BAJO">Bajo el mínimo</option>
+              <option value="AGOTADOS">Agotados</option>
+            </select>
+            {userRole !== 'MECANICO' && (
+              <button
+                type="button"
+                className={styles.btnTablaPrincipal}
+                onClick={abrirCrearModal}
+              >
+                {esInsumo ? 'Nuevo insumo' : esRepuesto ? 'Nuevo repuesto' : 'Nuevo artículo'}
+              </button>
+            )}
+          </>
         }
         columns={[
           {
             id: 'codigo',
             accessor: 'codigo',
             header: 'Código',
+            width: '120px',
             cell: (r) => <span className={styles.codeBadge}>{r.codigo}</span>,
           },
           {
             id: 'nombre',
             accessor: 'nombre',
-            header: esInsumo ? 'Insumo' : esRepuesto ? 'Repuesto' : 'Repuesto / Insumo',
+            header: esInsumo ? 'Insumo' : esRepuesto ? 'Repuesto' : 'Artículo',
             cell: (r) => (
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <p className={styles.repuestoName}>{r.nombre}</p>
-                  {r.tipo === 'INSUMO' ? (
-                    <span
-                      style={{
-                        fontSize: '10px',
-                        fontWeight: 600,
-                        textTransform: 'uppercase',
-                        padding: '1px 6px',
-                        borderRadius: '4px',
-                        background: 'rgba(20, 184, 166, 0.12)',
-                        color: '#0d9488',
-                        border: '1px solid rgba(20, 184, 166, 0.25)',
-                      }}
-                    >
-                      Insumo
-                    </span>
-                  ) : (
-                    <span
-                      style={{
-                        fontSize: '10px',
-                        fontWeight: 600,
-                        textTransform: 'uppercase',
-                        padding: '1px 6px',
-                        borderRadius: '4px',
-                        background: 'rgba(59, 130, 246, 0.12)',
-                        color: '#2563eb',
-                        border: '1px solid rgba(59, 130, 246, 0.25)',
-                      }}
-                    >
-                      Repuesto
-                    </span>
-                  )}
-                </div>
+                <p className={styles.repuestoName}>{r.nombre}</p>
                 <p className={styles.repuestoUsage}>
-                  Usado en {r._count?.usosEnOT || 0} OT(s)
+                  {!esInsumo && !esRepuesto && (r.tipo === 'INSUMO' ? 'Insumo. ' : 'Repuesto. ')}
+                  Usado en {r._count?.usosEnOT || 0} {(r._count?.usosEnOT || 0) === 1 ? 'orden' : 'órdenes'}
                 </p>
               </div>
             ),
@@ -1022,12 +925,14 @@ export default function InventarioView({ userRole }: Props) {
           {
             id: 'stock',
             accessor: 'stock',
-            header: 'Stock Actual',
+            header: 'Stock',
+            width: '130px',
             cell: (r) => {
               const isCritico = r.enAlerta && !r.agotado;
               const isAgotado = r.agotado;
 
               return (
+                <div className={styles.stockCelda}>
                 <span
                   className={`${styles.stockBadge} ${
                     isAgotado
@@ -1048,23 +953,24 @@ export default function InventarioView({ userRole }: Props) {
                   />
                   <span>{r.stock} uds</span>
                 </span>
+                <span className={styles.stockMinimoTexto}>mín. {r.stockMinimo}</span>
+                </div>
               );
             },
           },
           {
             id: 'stockMinimo',
             accessor: 'stockMinimo',
-            header: 'Stock Mínimo',
-            cell: (r) => (
-              <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
-                {r.stockMinimo} uds
-              </span>
-            ),
+            header: 'Mínimo',
+            defaultHidden: true,
+            cell: (r) => <span className={styles.cifraSecundaria}>{r.stockMinimo} uds</span>,
           },
           {
             id: 'precioCompra',
             accessor: 'precioCompra',
-            header: 'P. Compra',
+            header: 'Compra',
+            width: '100px',
+            defaultHidden: true,
             cell: (r) => (
               <span className={styles.priceText}>
                 ${r.precioCompra.toLocaleString('es-CL')}
@@ -1074,7 +980,8 @@ export default function InventarioView({ userRole }: Props) {
           {
             id: 'precioVenta',
             accessor: 'precioVenta',
-            header: 'P. Venta',
+            header: 'Venta',
+            width: '100px',
             cell: (r) => (
               <span className={styles.priceVentaText}>
                 ${r.precioVenta.toLocaleString('es-CL')}
@@ -1085,6 +992,7 @@ export default function InventarioView({ userRole }: Props) {
             id: 'margenPorcentaje',
             accessor: 'margenPorcentaje',
             header: 'Margen',
+            width: '90px',
             cell: (r) => (
               <span
                 className={`${styles.marginBadge} ${
@@ -1099,6 +1007,7 @@ export default function InventarioView({ userRole }: Props) {
           {
             header: 'Acciones',
             align: 'right',
+            width: '160px',
             sortable: false,
             filterable: false,
             cell: (r) => (
@@ -1184,8 +1093,8 @@ export default function InventarioView({ userRole }: Props) {
             <div className={styles.modalHeader}>
               <h3>
                 {editandoId
-                  ? `Editar ${formTipo === 'INSUMO' ? 'Insumo' : 'Repuesto'}`
-                  : `Registrar Nuevo ${formTipo === 'INSUMO' ? 'Insumo' : 'Repuesto'}`}
+                  ? `Editar ${formTipo === 'INSUMO' ? 'insumo' : 'repuesto'}`
+                  : `Nuevo ${formTipo === 'INSUMO' ? 'insumo' : 'repuesto'}`}
               </h3>
               <button
                 type="button"
@@ -1200,15 +1109,15 @@ export default function InventarioView({ userRole }: Props) {
               <div className={styles.modalBody}>
                 <div className={styles.rowTwoCols}>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Tipo de Artículo *</label>
+                    <label className={styles.formLabel}>Tipo de artículo *</label>
                     <select
                       className={styles.formInput}
                       value={formTipo}
                       onChange={(e) => setFormTipo(e.target.value as 'REPUESTO' | 'INSUMO')}
                       required
                     >
-                      <option value="REPUESTO">Repuesto (Pieza / Mecánica)</option>
-                      <option value="INSUMO">Insumo de Taller (Consumible / Químico)</option>
+                      <option value="REPUESTO">Repuesto (pieza que se instala)</option>
+                      <option value="INSUMO">Insumo de taller (consumible)</option>
                     </select>
                   </div>
 
@@ -1227,15 +1136,15 @@ export default function InventarioView({ userRole }: Props) {
 
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>
-                    {formTipo === 'INSUMO' ? 'Nombre del Insumo *' : 'Nombre del Repuesto *'}
+                    {formTipo === 'INSUMO' ? 'Nombre del insumo *' : 'Nombre del repuesto *'}
                   </label>
                   <input
                     type="text"
                     className={styles.formInput}
                     placeholder={
                       formTipo === 'INSUMO'
-                        ? 'Ej: Paños de Microfibra / Desengrasante Industrial'
-                        : 'Ej: Pastillas de Freno Delanteras Cerámica Bosch'
+                        ? 'Ej: Paños de microfibra'
+                        : 'Ej: Pastillas de freno delanteras Bosch'
                     }
                     value={formNombre}
                     onChange={(e) => setFormNombre(e.target.value)}
@@ -1245,7 +1154,7 @@ export default function InventarioView({ userRole }: Props) {
 
                 <div className={styles.rowCompactCols}>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Stock Mínimo *</label>
+                    <label className={styles.formLabel}>Stock mínimo *</label>
                     <input
                       type="number"
                       className={styles.formInput}
@@ -1259,7 +1168,7 @@ export default function InventarioView({ userRole }: Props) {
 
                   {!editandoId && (
                     <div className={styles.formGroup}>
-                      <label className={styles.formLabel}>Stock Inicial</label>
+                      <label className={styles.formLabel}>Stock inicial</label>
                       <input
                         type="number"
                         className={styles.formInput}
@@ -1274,7 +1183,7 @@ export default function InventarioView({ userRole }: Props) {
 
                 <div className={styles.rowCompactCols}>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Costo Compra *</label>
+                    <label className={styles.formLabel}>Precio de compra *</label>
                     <input
                       type="number"
                       className={styles.formInput}
@@ -1288,7 +1197,7 @@ export default function InventarioView({ userRole }: Props) {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Precio Venta (PVP) *</label>
+                    <label className={styles.formLabel}>Precio de venta *</label>
                     <input
                       type="number"
                       className={styles.formInput}
@@ -1306,17 +1215,17 @@ export default function InventarioView({ userRole }: Props) {
                 <div className={styles.marginPreviewCard} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
                     <div>
-                      <strong>Margen Unitario:</strong>{' '}
+                      <strong>Margen por unidad:</strong>{' '}
                       <span style={{ color: margenEstimadoCalculado >= 0 ? '#059669' : '#dc2626', fontWeight: 700 }}>
                         ${margenEstimadoCalculado.toLocaleString('es-CL')} ({margenPorcentajeCalculado}%)
                       </span>
                     </div>
-                    <span style={{ fontSize: '11.5px', color: '#64748b' }}>Por cada unidad</span>
+                    
                   </div>
 
                   {!editandoId && (parseInt(formStock, 10) || 0) > 0 && precioCompraNum > 0 && (
-                    <div style={{ fontSize: '12px', color: '#1e40af', borderTop: '1px dashed #cbd5e1', paddingTop: '6px', display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Inversión total bodega ({parseInt(formStock, 10) || 0} uds):</span>
+                    <div style={{ fontSize: '12px', color: 'var(--text-secondary)', borderTop: '1px solid var(--border-color)', paddingTop: '6px', display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Valor en bodega ({parseInt(formStock, 10) || 0} uds):</span>
                       <strong>${((parseInt(formStock, 10) || 0) * precioCompraNum).toLocaleString('es-CL')}</strong>
                     </div>
                   )}
@@ -1339,13 +1248,13 @@ export default function InventarioView({ userRole }: Props) {
                   {guardandoRepuesto ? (
                     <>
                       <span className={styles.spinner} />
-                      <span>Guardando...</span>
+                      <span>Guardando…</span>
                     </>
                   ) : (
                     <span>
                       {editandoId
-                        ? `Guardar ${formTipo === 'INSUMO' ? 'Insumo' : 'Repuesto'}`
-                        : `Guardar ${formTipo === 'INSUMO' ? 'Insumo' : 'Repuesto'}`}
+                        ? 'Guardar cambios'
+                        : `Guardar ${formTipo === 'INSUMO' ? 'insumo' : 'repuesto'}`}
                     </span>
                   )}
                 </button>
@@ -1360,7 +1269,7 @@ export default function InventarioView({ userRole }: Props) {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
-              <h3>Auditoría / Ajuste de Stock Físico</h3>
+              <h3>Ajustar stock</h3>
               <button
                 type="button"
                 className={styles.closeBtn}
@@ -1380,7 +1289,7 @@ export default function InventarioView({ userRole }: Props) {
                     </h4>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 600 }}>STOCK SISTEMA</div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Stock en el sistema</div>
                     <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>
                       {repuestoAjustar.stock} uds
                     </div>
@@ -1388,7 +1297,7 @@ export default function InventarioView({ userRole }: Props) {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Stock Físico Real Contado en Bodega *</label>
+                  <label className={styles.formLabel}>Unidades contadas en bodega *</label>
                   <input
                     type="number"
                     className={styles.formInput}
@@ -1418,11 +1327,11 @@ export default function InventarioView({ userRole }: Props) {
                 })()}
 
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Motivo o Justificación del Ajuste *</label>
+                  <label className={styles.formLabel}>Motivo del ajuste *</label>
                   <input
                     type="text"
                     className={styles.formInput}
-                    placeholder="Indica la razón del cambio de stock..."
+                    placeholder="Por qué cambia el stock"
                     value={motivoAjuste}
                     onChange={(e) => setMotivoAjuste(e.target.value)}
                     required
@@ -1465,10 +1374,10 @@ export default function InventarioView({ userRole }: Props) {
                   {guardandoAjuste ? (
                     <>
                       <span className={styles.spinner} />
-                      <span>Registrando ajuste...</span>
+                      <span>Guardando…</span>
                     </>
                   ) : (
-                    <span>Confirmar Ajuste Físico</span>
+                    <span>Guardar ajuste</span>
                   )}
                 </button>
               </div>
@@ -1482,7 +1391,7 @@ export default function InventarioView({ userRole }: Props) {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent} style={{ maxWidth: '640px' }}>
             <div className={styles.modalHeader}>
-              <h3>Importación Masiva de Repuestos (CSV)</h3>
+              <h3>Importar desde CSV</h3>
               <button
                 type="button"
                 className={styles.closeBtn}
@@ -1513,7 +1422,7 @@ export default function InventarioView({ userRole }: Props) {
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  <span>Descargar Plantilla CSV Ejemplo</span>
+                  <span>Descargar plantilla</span>
                 </button>
               </div>
 
@@ -1552,8 +1461,8 @@ export default function InventarioView({ userRole }: Props) {
                         <th>Código</th>
                         <th>Nombre</th>
                         <th>Stock</th>
-                        <th>P. Compra</th>
-                        <th>P. Venta</th>
+                        <th>Compra</th>
+                        <th>Venta</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1597,7 +1506,7 @@ export default function InventarioView({ userRole }: Props) {
                     <span>Importando...</span>
                   </>
                 ) : (
-                  <span>Importar {csvPreview.length} Repuestos</span>
+                  <span>Importar {csvPreview.length} {csvPreview.length === 1 ? 'artículo' : 'artículos'}</span>
                 )}
               </button>
             </div>
@@ -1610,7 +1519,7 @@ export default function InventarioView({ userRole }: Props) {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent} style={{ maxWidth: '580px' }}>
             <div className={styles.modalHeader}>
-              <h3>Bitácora de Movimientos</h3>
+              <h3>Movimientos de stock</h3>
               <button
                 type="button"
                 className={styles.closeBtn}
@@ -1633,7 +1542,7 @@ export default function InventarioView({ userRole }: Props) {
                 <div className={styles.timeline}>
                   <div style={{ marginBottom: '8px' }}>
                     <span className={styles.codeBadge}>{repuestoHistorial.codigo}</span>{' '}
-                    <strong>{repuestoHistorial.nombre}</strong> (Stock actual: {repuestoHistorial.stock} uds)
+                    <strong>{repuestoHistorial.nombre}</strong> (stock actual: {repuestoHistorial.stock} uds)
                   </div>
                   {repuestoHistorial.movimientos.map((m) => {
                     const isEntrada = m.cantidad > 0;
@@ -1646,7 +1555,7 @@ export default function InventarioView({ userRole }: Props) {
                     return (
                       <div key={m.id} className={styles.timelineItem}>
                         <span className={`${styles.timelineBadge} ${badgeClass}`}>
-                          {m.tipo.replace('_', ' ')}
+                          {NOMBRE_MOVIMIENTO[m.tipo] || m.tipo}
                         </span>
                         <div style={{ flex: 1, fontSize: '12.5px' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
