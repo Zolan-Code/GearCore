@@ -157,54 +157,12 @@ function SidebarNavList({
   const searchParams = useSearchParams();
   const currentTipo = searchParams.get('tipo');
 
-  const navListRef = useRef<HTMLUListElement>(null);
-  const [indicatorReady, setIndicatorReady] = useState(false);
-  const [indicatorStyle, setIndicatorStyle] = useState<{
-    top: number;
-    height: number;
-    opacity: number;
-  }>({ top: 0, height: 0, opacity: 0 });
 
   const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    function updateIndicator() {
-      if (!navListRef.current) return;
-      const activeEl = navListRef.current.querySelector<HTMLElement>('[data-nav-active="true"]');
-      if (activeEl) {
-        const li = activeEl.closest('li') || activeEl;
-        setIndicatorStyle({
-          // El enlace va bajo el rótulo del grupo cuando lo hay
-          top: li.offsetTop + (li === activeEl ? 0 : activeEl.offsetTop),
-          height: activeEl.offsetHeight || 40,
-          opacity: 1,
-        });
-        setIndicatorReady(true);
-      } else {
-        setIndicatorStyle((prev) => ({ ...prev, opacity: 0 }));
-      }
-    }
-
-    updateIndicator();
-    const timer = setTimeout(updateIndicator, 260);
-    return () => clearTimeout(timer);
-  }, [activeNavHref, sidebarOpen, expandedMenus]);
 
   return (
-    <ul
-      className={`${styles.navList} ${indicatorReady ? styles.navListAnimated : ''}`}
-      ref={navListRef}
-      style={{ marginTop: '16px' }}
-    >
-      <div
-        className={styles.activeIndicator}
-        style={{
-          transform: `translateY(${indicatorStyle.top}px)`,
-          height: `${indicatorStyle.height}px`,
-          opacity: indicatorStyle.opacity,
-        }}
-        aria-hidden="true"
-      />
+    <ul className={styles.navList} style={{ marginTop: '16px' }}>
       {visibleNavItems.map((item, idx) => {
         const isActive = activeNavHref === item.href;
         const hasChildren = !!item.children && item.children.length > 0;
@@ -266,16 +224,6 @@ function SidebarNavList({
                 prefetch={true}
                 data-nav-active={isActive ? 'true' : 'false'}
                 onMouseEnter={() => prefetchNavRoute(queryClient, item.href)}
-                onClick={(e) => {
-                  const li = e.currentTarget.closest('li');
-                  if (li) {
-                    setIndicatorStyle({
-                      top: li.offsetTop + e.currentTarget.offsetTop,
-                      height: e.currentTarget.offsetHeight || 40,
-                      opacity: 1,
-                    });
-                  }
-                }}
                 className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
                 style={{ textDecoration: 'none' }}
                 data-tooltip={contador > 0 ? `${item.label} (${contador})` : item.label}
