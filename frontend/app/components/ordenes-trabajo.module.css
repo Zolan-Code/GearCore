@@ -3568,3 +3568,187 @@
   background: var(--bg-hover);
   color: var(--text-primary);
 }
+
+/* ------------------------------------------------------------------
+ * Formulario de nueva orden: misma línea sobria
+ * ------------------------------------------------------------------ */
+.modalHeader h3 {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.formLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.formLabelNota {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.subRotulo {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.formInput,
+.formTextarea,
+.formSelect {
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.formInput:focus-visible,
+.formTextarea:focus-visible,
+.formSelect:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 1px;
+}
+
+/* Vehículo elegido y catálogo */
+.selectedVehiculoCard,
+.vehiculosCatalogPanel,
+.vehiculoCatalogItem {
+  border-radius: 4px;
+}
+
+.vehiculosCatalogTitle {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-primary);
+}
+
+.vehiculosCatalogCountBadge {
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.vehiculoCatalogItemActive {
+  border-color: #1fa8d1;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px #1fa8d1;
+}
+
+.vehiculoCatalogYearBadge {
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.vehiculoPageBtn {
+  border-radius: 4px;
+}
+
+.vehiculoPageBtnActive {
+  background: #23262b !important;
+  border-color: #23262b !important;
+  color: #ffffff !important;
+}
+
+:global([data-theme="dark"]) .vehiculoPageBtnActive {
+  background: #e9ebee !important;
+  border-color: #e9ebee !important;
+  color: #16181b !important;
+}
+
+.btnActionSubtle {
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Atajos de falla y de recepción */
+.faultChip,
+.chipQuickOption {
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.faultChip:hover,
+.chipQuickOption:hover {
+  border-color: var(--text-muted);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.faultChip svg {
+  color: var(--text-muted);
+}
+
+.btnMarcarDanios {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btnMarcarDanios:hover {
+  border-color: var(--text-muted);
+  background: var(--bg-hover);
+}
+
+/* Combustible: barra en cian, cifra neutra */
+.fuelSegmentFilled {
+  background: #15708f;
+  box-shadow: none;
+}
+
+:global([data-theme="dark"]) .fuelSegmentFilled {
+  background: #1fa8d1;
+}
+
+.fuelPercentDisplay {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.faultChip:focus-visible,
+.chipQuickOption:focus-visible,
+.btnMarcarDanios:focus-visible,
+.vehiculoPageBtn:focus-visible,
+.btnActionSubtle:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+.fuelPercentDisplay.fuelPercentDisplayLow {
+  color: var(--text-muted);
+}
+
+/* Los campos ocupan el ancho de su columna (antes quedaban angostos fuera de un formGroup) */
+.formInput,
+.formTextarea,
+.formSelect {
+  width: 100%;
+  box-sizing: border-box;
+}

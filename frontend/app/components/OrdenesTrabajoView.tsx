@@ -63,14 +63,14 @@ const ESTADOS_OT: { id: EstadoOT; label: string; class: string }[] = [
 ];
 
 const FALLAS_COMUNES = [
-  { id: 'frenos', label: 'Frenos (Pastillas / Discos)', desc: 'Ruidos metálicos al frenar, pedal esponjoso o testigo encendido' },
-  { id: 'aceite', label: 'Cambio de Aceite y Filtros', desc: 'Mantención preventiva regular de 10.000 km' },
-  { id: 'bateria', label: 'Batería y Sistema Eléctrico', desc: 'Dificultad de arranque o descarga constante' },
-  { id: 'suspension', label: 'Suspensión y Amortiguadores', desc: 'Golpeteo en baches o inestabilidad al andar' },
-  { id: 'afinamiento', label: 'Afinamiento / Bujías', desc: 'Tirones en marcha, ralentí inestable, consumo alto' },
-  { id: 'scanner', label: 'Scanner / Check Engine', desc: 'Lectura de códigos OBD-II por testigo motor encendido' },
-  { id: 'clima', label: 'Aire Acondicionado', desc: 'Poco enfriamiento, recarga de gas o cambio filtro polen' },
-  { id: 'ruido_motor', label: 'Ruido Anormal en Motor', desc: 'Traqueteo o chillido en correas de accesorios' },
+  { id: 'frenos', label: 'Frenos (pastillas y discos)', desc: 'Ruidos metálicos al frenar, pedal esponjoso o testigo encendido' },
+  { id: 'aceite', label: 'Cambio de aceite y filtros', desc: 'Mantención preventiva regular de 10.000 km' },
+  { id: 'bateria', label: 'Batería y sistema eléctrico', desc: 'Dificultad de arranque o descarga constante' },
+  { id: 'suspension', label: 'Suspensión y amortiguadores', desc: 'Golpeteo en baches o inestabilidad al andar' },
+  { id: 'afinamiento', label: 'Afinamiento y bujías', desc: 'Tirones en marcha, ralentí inestable, consumo alto' },
+  { id: 'scanner', label: 'Escáner (check engine)', desc: 'Lectura de códigos OBD-II por testigo motor encendido' },
+  { id: 'clima', label: 'Aire acondicionado', desc: 'Poco enfriamiento, recarga de gas o cambio filtro polen' },
+  { id: 'ruido_motor', label: 'Ruido anormal en motor', desc: 'Traqueteo o chillido en correas de accesorios' },
 ];
 
 function renderFallaIcon(id: string) {
@@ -1160,12 +1160,12 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
-              <h3>Nueva Orden de Trabajo (Ingreso Vehículo)</h3>
+              <h3>Nueva orden de trabajo</h3>
               <button
                 type="button"
                 className={styles.closeBtn}
                 onClick={() => setShowCrearModal(false)}
-                title="Cerrar modal"
+                aria-label="Cerrar"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" />
@@ -1179,7 +1179,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                 {/* Paso 1: Selección de Vehículo (Buscador + Catálogo Paginado de 3 en 3) */}
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>
-                    1. Vehículo del Cliente *
+                    1. Vehículo *
                   </label>
 
                   <div className={styles.vehiculoStepLayout}>
@@ -1192,18 +1192,18 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                               {selectedVehiculo.marca} {selectedVehiculo.modelo}
                             </strong>
                             <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                              ({selectedVehiculo.anio || 'Año S/I'})
+                              {selectedVehiculo.anio || 'Año sin registrar'}
                             </span>
                           </div>
                           <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                             Propietario: <strong style={{ color: 'var(--text-primary)' }}>{selectedVehiculo.cliente.nombre}</strong>
-                            {selectedVehiculo.cliente.rut ? ` · RUT: ${selectedVehiculo.cliente.rut}` : ''}
+                            {selectedVehiculo.cliente.rut ? `, RUT ${selectedVehiculo.cliente.rut}` : ''}
                           </div>
                         </div>
                         <button
                           type="button"
                           className={styles.btnActionSubtle}
-                          style={{ color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.3)', whiteSpace: 'nowrap' }}
+                          style={{ whiteSpace: 'nowrap' }}
                           onClick={() => {
                             setSelectedVehiculo(null);
                             setVehiculoSearch('');
@@ -1218,7 +1218,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                           <input
                             type="text"
                             className={styles.formInput}
-                            placeholder="Buscar o filtrar por patente, modelo o cliente..."
+                            placeholder="Buscar por patente, modelo o cliente"
                             value={vehiculoSearch}
                             onChange={(e) => {
                               setVehiculoSearch(e.target.value);
@@ -1232,23 +1232,17 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                         <div className={styles.vehiculosCatalogPanel}>
                           <div className={styles.vehiculosCatalogHeader}>
                             <span className={styles.vehiculosCatalogTitle}>
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--accent-primary)' }}>
-                                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
-                                <circle cx="7" cy="17" r="2" />
-                                <path d="M9 17h6" />
-                                <circle cx="17" cy="17" r="2" />
-                              </svg>
-                              Patentes en Base de Datos
+                              Vehículos registrados
                             </span>
                             <span className={styles.vehiculosCatalogCountBadge}>
-                              {cargandoVehiculosPaginados ? '...' : `${vehiculosPaginadosData?.total ?? 0} totales`}
+                              {cargandoVehiculosPaginados ? '…' : `${vehiculosPaginadosData?.total ?? 0} en total`}
                             </span>
                           </div>
 
                           <div className={styles.vehiculosCatalogList}>
                             {cargandoVehiculosPaginados ? (
                               <div className={styles.vehiculosCatalogLoading}>
-                                Cargando vehículos...
+                                Cargando vehículos…
                               </div>
                             ) : !vehiculosPaginadosData?.items || vehiculosPaginadosData.items.length === 0 ? (
                               <div className={styles.vehiculosCatalogEmpty}>
@@ -1292,7 +1286,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                           {/* Barra de Paginación de 3 en 3 (Requerimiento de Usuario: Botones 1, 2...) */}
                           <div className={styles.vehiculosPaginationBar}>
                             <span className={styles.vehiculosPaginationInfo}>
-                              Pág. {paginaVehiculos} de {Math.max(1, vehiculosPaginadosData?.totalPaginas ?? 1)}
+                              Página {paginaVehiculos} de {Math.max(1, vehiculosPaginadosData?.totalPaginas ?? 1)}
                             </span>
                             <div className={styles.vehiculosPaginationBtns}>
                               <button
@@ -1355,7 +1349,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                 {/* Kilometraje de Ingreso */}
                 <div className={styles.rowTwoCols}>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Kilometraje de Recepción</label>
+                    <label className={styles.formLabel}>Kilometraje al recibir</label>
                     <input
                       type="number"
                       className={styles.formInput}
@@ -1366,13 +1360,13 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Mecánico Asignado</label>
+                    <label className={styles.formLabel}>Mecánico</label>
                     <select
                       className={styles.formSelect}
                       value={nuevoMecanicoId}
                       onChange={(e) => setNuevoMecanicoId(e.target.value)}
                     >
-                      <option value="">-- Asignar después --</option>
+                      <option value="">Asignar después</option>
                       {mecanicos.map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.nombre} ({m.email})
@@ -1385,8 +1379,8 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                 {/* Paso 2: Selector Visual de Fallas Preconfiguradas (SCRUM-21) */}
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>
-                    2. Falla reportada o motivo de ingreso *
-                    <span style={{ fontSize: '11px', color: '#64748b' }}>Clic en atajo para acelerar ingreso</span>
+                    2. Falla o motivo de ingreso *
+                    <span className={styles.formLabelNota}>Los atajos agregan el texto</span>
                   </label>
 
                   <div className={styles.chipsContainer}>
@@ -1410,7 +1404,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
 
                   <textarea
                     className={styles.formTextarea}
-                    placeholder="Detalle los síntomas descritos por el cliente..."
+                    placeholder="Qué le pasa al vehículo, según el cliente"
                     value={nuevaFalla}
                     onChange={(e) => setNuevaFalla(e.target.value)}
                     required
@@ -1419,7 +1413,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
 
                 {/* Paso 3: Checklist de Recepción (SCRUM-11) */}
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>3. Checklist de recepción</label>
+                  <label className={styles.formLabel}>3. Estado al recibir</label>
 
                   {/* Nivel de Combustible (Barra Segmentada) */}
                   <div style={{ marginTop: '8px' }}>
@@ -1531,37 +1525,15 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                   {/* Rayones / Chapa */}
                   <div style={{ marginTop: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', flexWrap: 'wrap', gap: '8px' }}>
-                      <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                        Estado de Carrocería / Daños:
-                      </span>
+                      <span className={styles.subRotulo}>Carrocería</span>
                       <button
                         type="button"
                         onClick={() => setShowInspeccionModal(true)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          background: daniosCarroceria.length > 0 ? 'rgba(59, 130, 246, 0.12)' : 'var(--bg-subtle)',
-                          border: daniosCarroceria.length > 0 ? '1px solid #3b82f6' : '1px solid var(--border-color)',
-                          color: daniosCarroceria.length > 0 ? '#3b82f6' : 'var(--text-primary)',
-                          borderRadius: '6px',
-                          padding: '4px 10px',
-                          fontSize: '12px',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
+                        className={styles.btnMarcarDanios}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
-                          <circle cx="7" cy="17" r="2" />
-                          <path d="M9 17h6" />
-                          <circle cx="17" cy="17" r="2" />
-                        </svg>
-                        <span>
-                          {daniosCarroceria.length > 0
-                            ? `Marcar daños (${daniosCarroceria.length} detalle${daniosCarroceria.length > 1 ? 's' : ''})`
-                            : 'Marcar daños'}
-                        </span>
+                        {daniosCarroceria.length > 0
+                          ? `Marcar daños (${daniosCarroceria.length} marcado${daniosCarroceria.length > 1 ? 's' : ''})`
+                          : 'Marcar daños'}
                       </button>
                     </div>
 
@@ -1574,25 +1546,24 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                           setDaniosCarroceria([]);
                         }}
                       >
-                        ✓ Sin daños visibles
+                        Sin daños visibles
                       </button>
                       <button
                         type="button"
                         className={styles.chipQuickOption}
                         onClick={() => {
-                          setNuevosRayones((prev) => prev ? `${prev} · Rayones leves de uso general` : 'Rayones leves de uso general');
+                          setNuevosRayones((prev) => prev ? `${prev}. Rayones leves de uso general` : 'Rayones leves de uso general');
                         }}
                       >
-                        + Rayones leves de uso
+                        Rayones leves de uso
                       </button>
                       {daniosCarroceria.length > 0 && (
                         <button
                           type="button"
                           className={styles.chipQuickOption}
-                          style={{ color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.3)' }}
                           onClick={() => setDaniosCarroceria([])}
                         >
-                          ✕ Limpiar puntos ({daniosCarroceria.length})
+                          Quitar puntos ({daniosCarroceria.length})
                         </button>
                       )}
                     </div>
@@ -1600,7 +1571,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     <input
                       type="text"
                       className={styles.formInput}
-                      placeholder="Observaciones generales o detalles de carrocería..."
+                      placeholder="Observaciones de la carrocería"
                       value={nuevosRayones}
                       onChange={(e) => setNuevosRayones(e.target.value)}
                     />
@@ -1622,7 +1593,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                               color: 'var(--text-secondary)',
                             }}
                           >
-                            <strong style={{ color: 'var(--text-primary)' }}>#{d.numero}</strong> {d.tipo} ({VISTAS_CONFIG[d.vista]?.shortLabel})
+                            <strong style={{ color: 'var(--text-primary)' }}>{d.numero}</strong> {d.tipo}, {VISTAS_CONFIG[d.vista]?.label.toLowerCase()}
                           </span>
                         ))}
                       </div>
@@ -1632,9 +1603,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                   {/* Elementos de Valor */}
                   <div style={{ marginTop: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                      <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                        Objetos de valor o accesorios dejados
-                      </span>
+                      <span className={styles.subRotulo}>Objetos que deja el cliente</span>
                     </div>
                     <div style={{ display: 'flex', gap: '6px', marginBottom: '8px', flexWrap: 'wrap' }}>
                       <button
@@ -1642,27 +1611,27 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                         className={styles.chipQuickOption}
                         onClick={() => setNuevosValores('Rueda de repuesto + Gata hidráulica + Llave de rueda')}
                       >
-                        ✓ Estándar (Rueda + Gata + Llave)
+                        Rueda, gata y llave
                       </button>
                       <button
                         type="button"
                         className={styles.chipQuickOption}
                         onClick={() => setNuevosValores('Sin objetos de valor')}
                       >
-                        ✓ Sin objetos de valor
+                        Sin objetos de valor
                       </button>
                       <button
                         type="button"
                         className={styles.chipQuickOption}
-                        onClick={() => setNuevosValores((prev) => prev ? `${prev} · Documentación al día` : 'Documentación al día')}
+                        onClick={() => setNuevosValores((prev) => prev ? `${prev}. Documentación al día` : 'Documentación al día')}
                       >
-                        + Documentos al día
+                        Documentos al día
                       </button>
                     </div>
                     <input
                       type="text"
                       className={styles.formInput}
-                      placeholder="Ej: Rueda de repuesto, gata hidráulica, radio, documentos al día..."
+                      placeholder="Ej: rueda de repuesto, radio, documentos"
                       value={nuevosValores}
                       onChange={(e) => setNuevosValores(e.target.value)}
                     />
@@ -1683,7 +1652,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                   className={styles.btnPrimary}
                   disabled={guardandoOT}
                 >
-                  {guardandoOT ? 'Guardando...' : 'Crear Orden de Trabajo'}
+                  {guardandoOT ? 'Creando…' : 'Crear orden'}
                 </button>
               </div>
             </form>
