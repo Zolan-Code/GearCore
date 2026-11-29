@@ -33,6 +33,30 @@ const ESTADOS_FILTRO: { id: EstadoCotizacion | 'TODAS'; label: string }[] = [
   { id: 'RECHAZADA', label: 'Rechazadas' },
 ];
 
+const NOMBRE_ESTADO_OT: Record<string, string> = {
+  RECIBIDO: 'Recibido',
+  DIAGNOSTICO: 'Diagnóstico',
+  COTIZACION: 'Cotización',
+  APROBADO: 'Aprobado',
+  EN_REPARACION: 'En reparación',
+  CONTROL_CALIDAD: 'Control de calidad',
+  ENTREGADO: 'Entregado',
+};
+
+const NOMBRE_PARTIDA: Record<string, string> = {
+  REPUESTO: 'Repuesto',
+  INSUMO: 'Insumo',
+  MANO_DE_OBRA: 'Mano de obra',
+};
+
+const NOMBRE_ESTADO: Record<string, string> = {
+  BORRADOR: 'Borrador',
+  ENVIADA: 'Enviada',
+  APROBADA: 'Aprobada',
+  RECHAZADA: 'Rechazada',
+  VENCIDA: 'Vencida',
+};
+
 export default function CotizacionesView({ userRole }: Props) {
   const [filtroEstado, setFiltroEstado] = useState<EstadoCotizacion | 'TODAS'>('TODAS');
   const [cotizacionSeleccionada, setCotizacionSeleccionada] = useState<Cotizacion | null>(null);
@@ -102,7 +126,7 @@ export default function CotizacionesView({ userRole }: Props) {
 
   // Formato de moneda chilena
   const formatoMoneda = (val?: number) => {
-    return `$${Math.round(val || 0).toLocaleString('es-CL')} CLP`;
+    return `$${Math.round(val || 0).toLocaleString('es-CL')}`;
   };
 
   // KPIs
@@ -173,10 +197,10 @@ export default function CotizacionesView({ userRole }: Props) {
           : `Arrástralo al chat de WhatsApp.`;
         setModalConfirmacion({
           abierto: true,
-          titulo: '¿Marcar como Enviada?',
-          mensaje: `Se abrió el chat con el cliente y se descargó ${nombreArchivo}. ${instruccion} ¿Deseas actualizar su estado a ENVIADA?`,
+          titulo: '¿Marcar como enviada?',
+          mensaje: `Se abrió el chat con el cliente y se descargó ${nombreArchivo}. ${instruccion} ¿La marcamos como enviada?`,
           tipo: 'GENERICO',
-          textoBoton: 'Sí, marcar como ENVIADA',
+          textoBoton: 'Marcar como enviada',
           onConfirm: async () => {
             try {
               await cambiarEstadoMutation.mutateAsync({
@@ -251,10 +275,10 @@ export default function CotizacionesView({ userRole }: Props) {
     if (nuevoEstado === 'APROBADA') {
       setModalConfirmacion({
         abierto: true,
-        titulo: '¿Aprobar Cotización?',
-        mensaje: `¿Estás seguro de dar el visto bueno a la cotización N° ${c.numero}? La Orden de Trabajo #${c.ordenTrabajoId.slice(0, 8).toUpperCase()} avanzará automáticamente a APROBADO para coordinar los trabajos mecánicos.`,
+        titulo: '¿Aprobar la cotización?',
+        mensaje: `La cotización COT-${String(c.numero).padStart(5, '0')} quedará aprobada y la OT #${c.ordenTrabajoId.slice(0, 8).toUpperCase()} pasará a la etapa Aprobado.`,
         tipo: 'APROBAR',
-        textoBoton: 'Sí, Aprobar Cotización',
+        textoBoton: 'Aprobar',
         onConfirm: async () => {
           try {
             await cambiarEstadoMutation.mutateAsync({
@@ -270,10 +294,10 @@ export default function CotizacionesView({ userRole }: Props) {
     } else if (nuevoEstado === 'RECHAZADA') {
       setModalConfirmacion({
         abierto: true,
-        titulo: '¿Rechazar Cotización?',
-        mensaje: `¿Deseas marcar como rechazada la cotización N° ${c.numero}? La Orden de Trabajo #${c.ordenTrabajoId.slice(0, 8).toUpperCase()} volverá a DIAGNÓSTICO para su renegociación o ajuste técnico.`,
+        titulo: '¿Rechazar la cotización?',
+        mensaje: `La cotización COT-${String(c.numero).padStart(5, '0')} quedará rechazada y la OT #${c.ordenTrabajoId.slice(0, 8).toUpperCase()} volverá a Diagnóstico para ajustarla.`,
         tipo: 'RECHAZAR',
-        textoBoton: 'Sí, Rechazar Cotización',
+        textoBoton: 'Rechazar',
         onConfirm: async () => {
           try {
             await cambiarEstadoMutation.mutateAsync({
@@ -357,81 +381,66 @@ export default function CotizacionesView({ userRole }: Props) {
       {/* Encabezado */}
       <div className={styles.header}>
         <div>
-          <h2 className={styles.title}>Cotizaciones y Facturación</h2>
+          <h2 className={styles.title}>Cotizaciones</h2>
           <p className={styles.subtitle}>
-            Generación de presupuestos, cálculo de margen neto y exportación de cotizaciones
+            Presupuestos de las órdenes de trabajo: estado, montos y margen.
           </p>
         </div>
       </div>
 
-      {/* KPIs de Resumen */}
-      <div className={styles.kpisGrid}>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span>Cotizaciones Emitidas</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            </svg>
-          </div>
-          <div className={styles.kpiValue}>{isLoading ? <Skeleton width="55%" height={28} /> : totalCotizaciones}</div>
-          <div className={styles.kpiDetail}>Total de presupuestos registrados</div>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span>Aprobadas por Cliente</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          </div>
-          <div className={styles.kpiValue} style={{ color: '#059669' }}>
-            {isLoading ? <Skeleton width="55%" height={28} /> : aprobadas}
-          </div>
-          <div className={styles.kpiDetail}>Listas o en proceso de reparación</div>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span>Monto Total Aprobado</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2">
-              <line x1="12" y1="1" x2="12" y2="23" />
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-            </svg>
-          </div>
-          <div className={styles.kpiValue}>{isLoading ? <Skeleton width="55%" height={28} /> : formatoMoneda(montoTotalCobrado)}</div>
-          <div className={styles.kpiDetail}>Facturación total comprometida</div>
-        </div>
-
-        {/* Tarjeta de Rentabilidad Interna (Solo ADMINISTRADOR) */}
-        {userRole === 'ADMINISTRADOR' && (
-          <div className={`${styles.kpiCard} ${styles.kpiCardAdmin}`}>
-            <div className={styles.kpiHeader}>
-              <span>Margen Neto Taller</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2">
-                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-                <polyline points="17 6 23 6 23 12" />
-              </svg>
-            </div>
-            <div className={styles.kpiValue}>{isLoading ? <Skeleton width="55%" height={28} /> : `${promedioMargenNeto.toFixed(1)}%`}</div>
-            <div className={styles.kpiDetail}>Rentabilidad neta promedio (repuestos + mano de obra)</div>
-          </div>
-        )}
+      {/* Pestañas por estado */}
+      <div className={styles.tabsGroup} role="tablist" aria-label="Estado de la cotización">
+        {ESTADOS_FILTRO.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={filtroEstado === tab.id}
+            className={`${styles.tabBtn} ${filtroEstado === tab.id ? styles.tabBtnActive : ''}`}
+            onClick={() => setFiltroEstado(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* Pestañas Rápidas de Estado de Cotización */}
-      <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginBottom: '-8px' }}>
-        <div className={styles.tabsGroup}>
-          {ESTADOS_FILTRO.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`${styles.tabBtn} ${filtroEstado === tab.id ? styles.tabBtnActive : ''}`}
-              onClick={() => setFiltroEstado(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
+      {/* Banda de resumen */}
+      <div className={styles.resumen}>
+        <div className={styles.indicador}>
+          <span className={styles.indicadorNombre}>Emitidas</span>
+          <span className={styles.indicadorValor}>
+            {isLoading ? <Skeleton width={60} height={30} /> : totalCotizaciones}
+          </span>
+          <span className={styles.indicadorDetalle}>Presupuestos registrados</span>
         </div>
+
+        <div className={styles.indicador}>
+          <span className={styles.indicadorNombre}>Aprobadas</span>
+          <span className={styles.indicadorValor}>
+            {isLoading ? <Skeleton width={60} height={30} /> : aprobadas}
+          </span>
+          <span className={styles.indicadorDetalle}>
+            {totalCotizaciones > 0 ? `${Math.round((aprobadas / totalCotizaciones) * 100)}% de las emitidas` : 'Sin cotizaciones aún'}
+          </span>
+        </div>
+
+        <div className={styles.indicador}>
+          <span className={styles.indicadorNombre}>Monto aprobado</span>
+          <span className={styles.indicadorValor}>
+            {isLoading ? <Skeleton width={120} height={30} /> : formatoMoneda(montoTotalCobrado)}
+          </span>
+          <span className={styles.indicadorDetalle}>Total con IVA</span>
+        </div>
+
+        {userRole === 'ADMINISTRADOR' && (
+          <div className={styles.indicador}>
+            <span className={styles.indicadorNombre}>Margen promedio</span>
+            <span className={styles.indicadorValor}>
+              {isLoading ? <Skeleton width={70} height={30} /> : `${promedioMargenNeto.toFixed(1)}%`}
+            </span>
+            <span className={styles.indicadorDetalle}>Repuestos y mano de obra</span>
+          </div>
+        )}
       </div>
 
       {/* TABLA PRINCIPAL DE COTIZACIONES (DATATABLE) */}
@@ -451,18 +460,12 @@ export default function CotizacionesView({ userRole }: Props) {
             <button
               type="button"
               className={styles.btnTablePrimary}
-              style={{ height: '36px', padding: '0 14px', fontSize: '12.5px' }}
               onClick={() => {
                 setErrorAccion(null);
                 setModalNuevoAbierto(true);
               }}
-              title="Emitir nueva cotización comercial"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <span>Nueva Cotización</span>
+              Nueva cotización
             </button>
           ) : null
         }
@@ -504,7 +507,7 @@ export default function CotizacionesView({ userRole }: Props) {
                   <span className={styles.folioBadge}>
                     COT-{String(c.numero).padStart(5, '0')}
                   </span>
-                  <span className={badgeClass}>{c.estado}</span>
+                  <span className={badgeClass}>{NOMBRE_ESTADO[c.estado] || c.estado}</span>
                 </div>
                 <div className={styles.cotCardHeaderRight}>
                   <span className={styles.otBadge}>
@@ -533,12 +536,12 @@ export default function CotizacionesView({ userRole }: Props) {
                 {/* Importes y Margen */}
                 <div className={styles.cotCardAmountsRow}>
                   <div className={styles.cotCardTotalBlock}>
-                    <span className={styles.cotCardAmountLabel}>Total Cliente</span>
+                    <span className={styles.cotCardAmountLabel}>Total</span>
                     <span className={styles.cotCardTotalVal}>{formatoMoneda(c.total)}</span>
                   </div>
                   {userRole === 'ADMINISTRADOR' && c.porcentajeMargen !== undefined && (
                     <div className={styles.cotCardMarginBlock}>
-                      <span className={styles.cotCardAmountLabel}>Margen Taller</span>
+                      <span className={styles.cotCardAmountLabel}>Margen</span>
                       <div className={styles.marginBadge}>
                         <span className={(c.margenNeto || 0) >= 0 ? styles.marginValuePositivo : styles.marginValueNegativo}>
                           {formatoMoneda(c.margenNeto)}
@@ -651,7 +654,7 @@ export default function CotizacionesView({ userRole }: Props) {
 
                 <div className={styles.cotCardFooterRight}>
                   <span className={styles.cotCardVerMas}>
-                    Ver Ficha
+                    Ver detalle
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
@@ -667,9 +670,14 @@ export default function CotizacionesView({ userRole }: Props) {
             accessor: 'numero',
             header: 'Folio',
             cell: (c) => (
-              <span className={styles.folioBadge}>
-                COT-{String(c.numero).padStart(5, '0')}
-              </span>
+              <div>
+                <span className={`${styles.folioBadge} ${styles.celdaPrincipal}`}>
+                  COT-{String(c.numero).padStart(5, '0')}
+                </span>
+                <span className={styles.celdaSecundaria}>
+                  OT #{c.ordenTrabajoId.slice(0, 8).toUpperCase()}
+                </span>
+              </div>
             ),
             filterFn: (c, q) =>
               `cot-${String(c.numero).padStart(5, '0')}`.toLowerCase().includes(q) ||
@@ -678,13 +686,14 @@ export default function CotizacionesView({ userRole }: Props) {
           {
             id: 'ordenTrabajoId',
             accessor: 'ordenTrabajoId',
-            header: 'OT Asociada',
+            header: 'Orden',
+            defaultHidden: true,
             cell: (c) => (
-              <div>
-                <strong>#{c.ordenTrabajoId.slice(0, 8).toUpperCase()}</strong>
-                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                  {c.ordenTrabajo?.fallaReportada?.slice(0, 28)}...
-                </div>
+              <div className={styles.celdaOrden}>
+                <span className={styles.otNumero}>#{c.ordenTrabajoId.slice(0, 8).toUpperCase()}</span>
+                <span className={styles.celdaSecundaria} title={c.ordenTrabajo?.fallaReportada || ''}>
+                  {c.ordenTrabajo?.fallaReportada}
+                </span>
               </div>
             ),
             filterFn: (c, q) =>
@@ -693,16 +702,13 @@ export default function CotizacionesView({ userRole }: Props) {
           },
           {
             id: 'cliente',
-            header: 'Cliente y Vehículo',
+            header: 'Cliente y vehículo',
             cell: (c) => (
               <div>
-                <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                  {c.ordenTrabajo?.vehiculo?.cliente?.nombre}
-                </div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                  {c.ordenTrabajo?.vehiculo?.marca} {c.ordenTrabajo?.vehiculo?.modelo} (
-                  {c.ordenTrabajo?.vehiculo?.patente})
-                </div>
+                <span className={styles.celdaPrincipal}>{c.ordenTrabajo?.vehiculo?.cliente?.nombre}</span>
+                <span className={styles.celdaSecundaria}>
+                  {c.ordenTrabajo?.vehiculo?.marca} {c.ordenTrabajo?.vehiculo?.modelo} ({c.ordenTrabajo?.vehiculo?.patente})
+                </span>
               </div>
             ),
             filterFn: (c, q) => {
@@ -716,29 +722,29 @@ export default function CotizacionesView({ userRole }: Props) {
           {
             id: 'subtotalNeto',
             accessor: 'subtotalNeto',
-            header: 'Subtotal Neto',
-            cell: (c) => formatoMoneda(c.subtotalNeto),
+            header: 'Neto',
+            defaultHidden: true,
+            cell: (c) => <span className={styles.cifra}>{formatoMoneda(c.subtotalNeto)}</span>,
           },
           {
             id: 'iva',
             accessor: 'iva',
-            header: 'IVA (19%)',
-            cell: (c) => formatoMoneda(c.iva),
+            header: 'IVA',
+            defaultHidden: true,
+            cell: (c) => <span className={styles.cifra}>{formatoMoneda(c.iva)}</span>,
           },
           {
             id: 'total',
             accessor: 'total',
-            header: 'Total Cliente',
-            cell: (c) => (
-              <strong style={{ color: 'var(--text-primary)' }}>{formatoMoneda(c.total)}</strong>
-            ),
+            header: 'Total',
+            cell: (c) => <span className={styles.cifraTotal}>{formatoMoneda(c.total)}</span>,
           },
           ...(userRole === 'ADMINISTRADOR'
             ? [
                 {
                   id: 'margenNeto',
                   accessor: 'margenNeto' as const,
-                  header: 'Margen Taller',
+                  header: 'Margen',
                   cell: (c: Cotizacion) => (
                     <div className={styles.marginBadge}>
                       <span
@@ -750,7 +756,7 @@ export default function CotizacionesView({ userRole }: Props) {
                       >
                         {formatoMoneda(c.margenNeto)}
                       </span>
-                      <span style={{ color: '#64748b' }}>
+                      <span className={styles.margenPorcentaje}>
                         {c.porcentajeMargen !== undefined
                           ? `${c.porcentajeMargen.toFixed(1)}%`
                           : '0%'}
@@ -775,7 +781,7 @@ export default function CotizacionesView({ userRole }: Props) {
                   : c.estado === 'VENCIDA'
                   ? styles.statusVencida
                   : styles.statusBorrador;
-              return <span className={badgeClass}>{c.estado}</span>;
+              return <span className={badgeClass}>{NOMBRE_ESTADO[c.estado] || c.estado}</span>;
             },
           },
           {
@@ -901,7 +907,7 @@ export default function CotizacionesView({ userRole }: Props) {
             <div className={styles.modalHeader}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                 <h3 className={styles.modalTitle} style={{ margin: 0 }}>
-                  Cotización COT-{String(cotizacionSeleccionada.numero).padStart(5, '0')}
+                  COT-{String(cotizacionSeleccionada.numero).padStart(5, '0')}
                 </h3>
                 <button
                   type="button"
@@ -971,9 +977,9 @@ export default function CotizacionesView({ userRole }: Props) {
                     </span>
                   </div>
                   <div>
-                    <span className={styles.infoLabel}>Estado OT</span>
+                    <span className={styles.infoLabel}>Etapa de la OT</span>
                     <span className={styles.infoValue}>
-                      {cotizacionSeleccionada.ordenTrabajo.estado}
+                      {NOMBRE_ESTADO_OT[cotizacionSeleccionada.ordenTrabajo.estado] || cotizacionSeleccionada.ordenTrabajo.estado}
                     </span>
                   </div>
                 </div>
@@ -985,35 +991,35 @@ export default function CotizacionesView({ userRole }: Props) {
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                       </svg>
-                      Rentabilidad Interna Taller (Margen Neto)
+                      Rentabilidad para el taller
                     </h4>
                     <div className={styles.profitGrid}>
                       <div className={styles.profitItem}>
-                        <span className={styles.profitLabel}>Costo Repuestos</span>
+                        <span className={styles.profitLabel}>Costo de repuestos</span>
                         <span className={styles.profitAmount}>
                           {formatoMoneda(cotizacionSeleccionada.costoRepuestos)}
                         </span>
                       </div>
                       <div className={styles.profitItem}>
-                        <span className={styles.profitLabel}>Costo Mano Obra</span>
+                        <span className={styles.profitLabel}>Costo de mano de obra</span>
                         <span className={styles.profitAmount}>
                           {formatoMoneda(cotizacionSeleccionada.costoManoObra)}
                         </span>
                       </div>
                       <div className={styles.profitItem}>
-                        <span className={styles.profitLabel}>Costo Total Taller</span>
+                        <span className={styles.profitLabel}>Costo total</span>
                         <span className={styles.profitAmount}>
                           {formatoMoneda(cotizacionSeleccionada.costoTotal)}
                         </span>
                       </div>
                       <div className={styles.profitItem}>
-                        <span className={styles.profitLabel}>Ganancia Neta</span>
+                        <span className={styles.profitLabel}>Ganancia neta</span>
                         <span className={`${styles.profitAmount} ${styles.profitHighlight}`}>
                           {formatoMoneda(cotizacionSeleccionada.margenNeto)}
                         </span>
                       </div>
                       <div className={styles.profitItem}>
-                        <span className={styles.profitLabel}>% Rentabilidad</span>
+                        <span className={styles.profitLabel}>Margen</span>
                         <span className={`${styles.profitAmount} ${styles.profitHighlight}`}>
                           {cotizacionSeleccionada.porcentajeMargen !== undefined
                             ? `${cotizacionSeleccionada.porcentajeMargen.toFixed(1)}%`
@@ -1027,7 +1033,7 @@ export default function CotizacionesView({ userRole }: Props) {
                 {/* Desglose de Partidas / Ítems */}
                 <div>
                   <h4 style={{ fontSize: '0.9rem', color: 'var(--text-primary)', margin: '0 0 0.5rem 0' }}>
-                    Partidas en Snapshot de Cotización
+                    Detalle cotizado
                   </h4>
                   <div className={styles.modalTableWrapper}>
                     <table className={styles.modalTable}>
@@ -1036,14 +1042,14 @@ export default function CotizacionesView({ userRole }: Props) {
                           <th style={{ textAlign: 'left' }}>Tipo</th>
                           <th style={{ textAlign: 'left' }}>Descripción</th>
                           <th style={{ textAlign: 'right' }}>Cant.</th>
-                          <th style={{ textAlign: 'right' }}>Precio Unit.</th>
+                          <th style={{ textAlign: 'right' }}>Precio unitario</th>
                           <th style={{ textAlign: 'right' }}>Subtotal</th>
                         </tr>
                       </thead>
                       <tbody>
                         {cotizacionSeleccionada.items?.map((it) => (
                           <tr key={it.id}>
-                            <td>{it.tipo}</td>
+                            <td>{NOMBRE_PARTIDA[it.tipo] || it.tipo}</td>
                             <td>{it.descripcion}</td>
                             <td style={{ textAlign: 'right' }}>{it.cantidad}</td>
                             <td style={{ textAlign: 'right' }}>
@@ -1062,8 +1068,8 @@ export default function CotizacionesView({ userRole }: Props) {
                 {/* Campos Editables */}
                 <div className={styles.formGrid2Col}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                      Horas Hombre Estimadas
+                    <label className={styles.rotulo}>
+                      Horas de trabajo estimadas
                     </label>
                     <input
                       type="number"
@@ -1071,12 +1077,12 @@ export default function CotizacionesView({ userRole }: Props) {
                       min="0"
                       value={editHorasHombre}
                       onChange={(e) => setEditHorasHombre(parseFloat(e.target.value) || 0)}
-                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                      Precio Cobrado por Hora (CLP)
+                    <label className={styles.rotulo}>
+                      Precio por hora
                     </label>
                     <input
                       type="number"
@@ -1084,15 +1090,15 @@ export default function CotizacionesView({ userRole }: Props) {
                       min="0"
                       value={editValorHora}
                       onChange={(e) => setEditValorHora(parseFloat(e.target.value) || 0)}
-                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                     />
                   </div>
                 </div>
 
                 {userRole === 'ADMINISTRADOR' && (
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                      Costo Interno Taller por Hora (CLP) - Solo Admin
+                    <label className={styles.rotulo}>
+                      Costo interno por hora (solo administrador)
                     </label>
                     <input
                       type="number"
@@ -1100,15 +1106,15 @@ export default function CotizacionesView({ userRole }: Props) {
                       min="0"
                       value={editCostoHora}
                       onChange={(e) => setEditCostoHora(parseFloat(e.target.value) || 0)}
-                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                     />
                   </div>
                 )}
 
                 <div className={styles.formGrid2Col}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                      Descuento Comercial (CLP)
+                    <label className={styles.rotulo}>
+                      Descuento
                     </label>
                     <input
                       type="number"
@@ -1116,7 +1122,7 @@ export default function CotizacionesView({ userRole }: Props) {
                       min="0"
                       value={editDescuento}
                       onChange={(e) => setEditDescuento(parseFloat(e.target.value) || 0)}
-                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                     />
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', paddingTop: '1.25rem' }}>
@@ -1126,39 +1132,39 @@ export default function CotizacionesView({ userRole }: Props) {
                       checked={editAplicaIva}
                       onChange={(e) => setEditAplicaIva(e.target.checked)}
                     />
-                    <label htmlFor="editIva" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                    <label htmlFor="editIva" className={styles.rotuloCheck}>
                       Aplicar IVA (19%)
                     </label>
                   </div>
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                    Observaciones / Términos de Garantía
+                  <label className={styles.rotulo}>
+                    Observaciones y garantía
                   </label>
                   <textarea
                     rows={2}
                     value={editObservaciones}
                     onChange={(e) => setEditObservaciones(e.target.value)}
-                    style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem', resize: 'vertical' }}
+                    style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px', resize: 'vertical' }}
                   />
                 </div>
 
                 {/* Campo Obligatorio de Trazabilidad */}
                 <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', padding: '0.85rem', borderRadius: '0.5rem' }}>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                    Motivo de la Modificación (Obligatorio para Trazabilidad) *
+                  <label className={styles.rotulo}>
+                    Motivo del cambio *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="Ej: Renegociación tras rechazo del cliente, descuento en mano de obra..."
+                    placeholder="Ej: descuento acordado con el cliente"
                     value={editMotivo}
                     onChange={(e) => setEditMotivo(e.target.value)}
-                    style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                    style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                   />
                   <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                    Se guardará un snapshot inmutable de los valores e ítems anteriores en el historial de precios.
+                    Los valores anteriores quedan guardados en el historial de la cotización.
                   </span>
                 </div>
               </div>
@@ -1176,7 +1182,7 @@ export default function CotizacionesView({ userRole }: Props) {
                   className={styles.btnPrimary}
                   disabled={actualizarMutation.isPending}
                 >
-                  {actualizarMutation.isPending ? 'Guardando...' : 'Guardar y Registrar Historial'}
+                  {actualizarMutation.isPending ? 'Guardando…' : 'Guardar cambios'}
                 </button>
               </div>
             </form>
@@ -1190,7 +1196,7 @@ export default function CotizacionesView({ userRole }: Props) {
           <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
               <h3 className={styles.modalTitle}>
-                Historial de Precios y Auditoría: COT-{String(cotizacionSeleccionada.numero).padStart(5, '0')}
+                Historial de COT-{String(cotizacionSeleccionada.numero).padStart(5, '0')}
               </h3>
               <button
                 type="button"
@@ -1203,10 +1209,10 @@ export default function CotizacionesView({ userRole }: Props) {
 
             <div className={styles.modalBody}>
               {cargandoHistorial ? (
-                <div className={styles.loadingSpinner}>Cargando historial de cambios...</div>
+                <div className={styles.loadingSpinner}>Cargando historial…</div>
               ) : historial.length === 0 ? (
                 <div className={styles.emptyState}>
-                  <p>Esta cotización conserva su versión original (sin modificaciones registradas).</p>
+                  <p>Esta cotización no ha tenido cambios.</p>
                 </div>
               ) : (
                 <div className={styles.timeline}>
@@ -1224,8 +1230,7 @@ export default function CotizacionesView({ userRole }: Props) {
                         <div className={styles.timelineDot} />
                         <div className={styles.timelineHeader}>
                           <span className={styles.timelineUser}>
-                            Modificado por: {entry.usuario?.nombre || 'Usuario del Taller'} (
-                            {entry.usuario?.rol || 'Rol'})
+                            {entry.usuario?.nombre || 'Usuario del taller'}
                           </span>
                           <span className={styles.timelineDate}>
                             {new Date(entry.creadoEn).toLocaleString('es-CL')}
@@ -1238,13 +1243,13 @@ export default function CotizacionesView({ userRole }: Props) {
 
                         <div className={styles.timelineDeltas}>
                           <div>
-                            <span className={styles.infoLabel}>Total Anterior</span>
+                            <span className={styles.infoLabel}>Total anterior</span>
                             <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
                               {formatoMoneda(entry.totalAnterior)}
                             </span>
                           </div>
                           <div>
-                            <span className={styles.infoLabel}>Total Nuevo</span>
+                            <span className={styles.infoLabel}>Total nuevo</span>
                             <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
                               {formatoMoneda(entry.totalNuevo)}
                             </span>
@@ -1268,13 +1273,13 @@ export default function CotizacionesView({ userRole }: Props) {
 
                         {/* Snapshot detallado de ítems anteriores */}
                         {snapshotItems.length > 0 && (
-                          <details style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: '#475569' }}>
-                            <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#0284c7' }}>
-                              Ver lista de {snapshotItems.length} partida(s) de la versión anterior
+                          <details style={{ marginTop: '0.75rem', fontSize: '13px', color: 'var(--text-secondary)' }}>
+                            <summary className={styles.resumenDetalle}>
+                              Ver las {snapshotItems.length} partidas de la versión anterior
                             </summary>
-                            <div style={{ marginTop: '0.5rem', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '0.35rem', padding: '0.5rem' }}>
+                            <div style={{ marginTop: '0.5rem', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: '4px', padding: '0.5rem' }}>
                               {snapshotItems.map((item, idx) => (
-                                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.2rem 0', borderBottom: '1px dashed #f1f5f9' }}>
+                                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.2rem 0', borderBottom: '1px solid var(--border-subtle)' }}>
                                   <span>{item.cantidad}x {item.descripcion}</span>
                                   <strong>{formatoMoneda(item.subtotal)}</strong>
                                 </div>
@@ -1307,7 +1312,7 @@ export default function CotizacionesView({ userRole }: Props) {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
-              <h3 className={styles.modalTitle}>Emitir Cotización desde Orden de Trabajo</h3>
+              <h3 className={styles.modalTitle}>Nueva cotización</h3>
               <button
                 type="button"
                 className={styles.closeBtn}
@@ -1326,8 +1331,8 @@ export default function CotizacionesView({ userRole }: Props) {
                 )}
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                    Seleccionar Orden de Trabajo (OT) *
+                  <label className={styles.rotulo}>
+                    Orden de trabajo *
                   </label>
                   <select
                     required
@@ -1340,9 +1345,9 @@ export default function CotizacionesView({ userRole }: Props) {
                         setNuevoHorasHombre(otObj.horasHombre);
                       }
                     }}
-                    style={{ width: '100%', padding: '0.6rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem', background: 'var(--input-bg)', color: 'var(--text-primary)' }}
+                    style={{ width: '100%', padding: '0.6rem', border: '1px solid var(--border-color)', borderRadius: '4px', background: 'var(--input-bg)', color: 'var(--text-primary)' }}
                   >
-                    <option value="">-- Seleccione una OT --</option>
+                    <option value="">Elige una orden</option>
                     {otsElegibles.map((ot) => (
                       <option key={ot.id} value={ot.id}>
                         OT #{ot.id.slice(0, 8).toUpperCase()} - {ot.vehiculo?.cliente?.nombre} (
@@ -1351,14 +1356,14 @@ export default function CotizacionesView({ userRole }: Props) {
                     ))}
                   </select>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                    Los repuestos asignados a la OT y horas hombre se incluirán automáticamente como un snapshot fijo.
+                    Se copian los repuestos y las horas de la orden. Cambios posteriores en la orden no afectan esta cotización.
                   </span>
                 </div>
 
                 <div className={styles.formGrid3Col}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                      Horas Estimadas (HH)
+                    <label className={styles.rotulo}>
+                      Horas estimadas
                     </label>
                     <input
                       type="number"
@@ -1366,12 +1371,12 @@ export default function CotizacionesView({ userRole }: Props) {
                       min="0"
                       value={nuevoHorasHombre}
                       onChange={(e) => setNuevoHorasHombre(parseFloat(e.target.value) || 0)}
-                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                      Valor Cobrado por HH
+                    <label className={styles.rotulo}>
+                      Precio por hora
                     </label>
                     <input
                       type="number"
@@ -1379,27 +1384,27 @@ export default function CotizacionesView({ userRole }: Props) {
                       min="0"
                       value={nuevoValorHora}
                       onChange={(e) => setNuevoValorHora(parseFloat(e.target.value) || 0)}
-                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                      Días de Validez
+                    <label className={styles.rotulo}>
+                      Días de validez
                     </label>
                     <input
                       type="number"
                       min="1"
                       value={nuevoValidezDias}
                       onChange={(e) => setNuevoValidezDias(parseInt(e.target.value) || 15)}
-                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                     />
                   </div>
                 </div>
 
                 {userRole === 'ADMINISTRADOR' && (
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                      Costo Interno Taller por Hora (CLP) - Solo Admin
+                    <label className={styles.rotulo}>
+                      Costo interno por hora (solo administrador)
                     </label>
                     <input
                       type="number"
@@ -1407,15 +1412,15 @@ export default function CotizacionesView({ userRole }: Props) {
                       min="0"
                       value={nuevoCostoHora}
                       onChange={(e) => setNuevoCostoHora(parseFloat(e.target.value) || 0)}
-                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                     />
                   </div>
                 )}
 
                 <div className={styles.formGrid2Col}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                      Descuento Comercial (CLP)
+                    <label className={styles.rotulo}>
+                      Descuento
                     </label>
                     <input
                       type="number"
@@ -1424,7 +1429,7 @@ export default function CotizacionesView({ userRole }: Props) {
                       value={nuevoDescuento}
                       onChange={(e) => setNuevoDescuento(parseFloat(e.target.value) || 0)}
                       placeholder="0 (opcional)"
-                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem' }}
+                      style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px' }}
                     />
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', paddingTop: '1.25rem' }}>
@@ -1434,22 +1439,22 @@ export default function CotizacionesView({ userRole }: Props) {
                       checked={nuevoAplicaIva}
                       onChange={(e) => setNuevoAplicaIva(e.target.checked)}
                     />
-                    <label htmlFor="nuevoIva" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                      Calcular IVA (19%)
+                    <label htmlFor="nuevoIva" className={styles.rotuloCheck}>
+                      Aplicar IVA (19%)
                     </label>
                   </div>
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                    Observaciones y Condiciones Comerciales
+                  <label className={styles.rotulo}>
+                    Observaciones y condiciones
                   </label>
                   <textarea
                     rows={2}
                     value={nuevoObservaciones}
                     onChange={(e) => setNuevoObservaciones(e.target.value)}
                     placeholder="Garantía de 90 días o 5.000 km. Precios en pesos chilenos..."
-                    style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '0.35rem', resize: 'vertical' }}
+                    style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border-color)', borderRadius: '4px', resize: 'vertical' }}
                   />
                 </div>
               </div>
@@ -1467,7 +1472,7 @@ export default function CotizacionesView({ userRole }: Props) {
                   className={styles.btnPrimary}
                   disabled={crearMutation.isPending}
                 >
-                  {crearMutation.isPending ? 'Emitiendo...' : 'Crear Cotización'}
+                  {crearMutation.isPending ? 'Creando…' : 'Crear cotización'}
                 </button>
               </div>
             </form>
@@ -1514,9 +1519,9 @@ export default function CotizacionesView({ userRole }: Props) {
               <button
                 type="button"
                 className={
-                  modalConfirmacion.tipo === 'APROBAR'
-                    ? styles.btnConfirmSuccess
-                    : styles.btnConfirmDanger
+                  modalConfirmacion.tipo === 'RECHAZAR'
+                    ? styles.btnConfirmDanger
+                    : styles.btnConfirmSuccess
                 }
                 disabled={cambiarEstadoMutation.isPending}
                 onClick={() => modalConfirmacion.onConfirm()}
