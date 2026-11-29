@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import styles from './usuarios-seguridad.module.css';
 import DataTable from './DataTable';
+import Skeleton from './Skeleton';
 import {
   useUsuarios,
   useCrearUsuario,
@@ -33,6 +34,12 @@ interface NotifyModalState {
 interface Props {
   userRole: 'ADMINISTRADOR' | 'RECEPCIONISTA' | 'MECANICO';
 }
+
+const NOMBRE_ROL: Record<string, string> = {
+  ADMINISTRADOR: 'Administrador',
+  RECEPCIONISTA: 'Asesor de servicios',
+  MECANICO: 'Mecánico',
+};
 
 export default function UsuariosSeguridadView({ userRole }: Props) {
   const [sortUsuarios, setSortUsuarios] = useState<{ id: string; direction: 'asc' | 'desc' }>({
@@ -77,8 +84,8 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
     e.preventDefault();
     if (!nuevoNombre.trim() || !nuevoEmail.trim() || !nuevoPassword.trim()) {
       setNotifyModal({
-        title: 'Campos Incompletos',
-        message: 'Por favor completa todos los campos requeridos para registrar al usuario.',
+        title: 'Faltan datos',
+        message: 'Completa nombre, correo, contraseña y rol.',
         tipo: 'warning',
       });
       return;
@@ -96,14 +103,14 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
       setShowCrearModal(false);
       resetCrearForm();
       setNotifyModal({
-        title: 'Usuario Creado con Éxito',
-        message: `Usuario ${creado.nombre} creado con éxito con rol [${creado.rol}].`,
+        title: 'Usuario creado',
+        message: `${creado.nombre} ya puede entrar como ${NOMBRE_ROL[creado.rol] || creado.rol}.`,
         subMessage: `El usuario ya puede ingresar al sistema utilizando el correo ${creado.email}.`,
         tipo: 'success',
       });
     } catch (err: any) {
       setNotifyModal({
-        title: 'Error al Crear Usuario',
+        title: 'No se pudo crear el usuario',
         message: err.message || 'Ocurrió un error al registrar las credenciales.',
         tipo: 'error',
       });
@@ -125,13 +132,13 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
       setActualizandoId(usuarioId);
       const actualizado = await cambiarRolMutation.mutateAsync({ usuarioId, rol });
       setNotifyModal({
-        title: 'Rol Actualizado',
-        message: `El rol de ${actualizado.nombre} fue actualizado a [${actualizado.rol}].`,
+        title: 'Rol actualizado',
+        message: `${actualizado.nombre} ahora es ${NOMBRE_ROL[actualizado.rol] || actualizado.rol}.`,
         tipo: 'success',
       });
     } catch (err: any) {
       setNotifyModal({
-        title: 'Error al Cambiar Rol',
+        title: 'No se pudo cambiar el rol',
         message: err.message || 'No fue posible modificar el rol del usuario.',
         tipo: 'error',
       });
@@ -146,12 +153,12 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
     setConfirmModal({
       title: esDesactivar ? '¿Desactivar cuenta?' : '¿Reactivar cuenta?',
       message: esDesactivar
-        ? `¿Estás seguro de que deseas desactivar la cuenta de ${u.nombre}?`
-        : `¿Estás seguro de que deseas reactivar la cuenta de ${u.nombre}?`,
+        ? `${u.nombre} no podrá entrar al sistema.`
+        : `${u.nombre} podrá volver a entrar al sistema.`,
       subMessage: esDesactivar
-        ? 'El usuario no podrá ingresar a GearCore hasta que su cuenta sea reactivada.'
-        : 'El usuario recuperará acceso inmediato al sistema con sus credenciales habituales.',
-      confirmText: esDesactivar ? 'Sí, Desactivar' : 'Sí, Reactivar',
+        ? 'Puedes reactivarla cuando quieras.'
+        : 'Usará la misma contraseña que tenía.',
+      confirmText: esDesactivar ? 'Desactivar' : 'Reactivar',
       cancelText: 'Cancelar',
       tipo: esDesactivar ? 'danger' : 'primary',
       onConfirm: async () => {
@@ -161,14 +168,14 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
           await toggleEstadoMutation.mutateAsync({ usuarioId: u.id, activo: !u.activo });
           setConfirmModal(null);
           setNotifyModal({
-            title: esDesactivar ? 'Cuenta Desactivada' : 'Cuenta Reactivada',
-            message: `La cuenta de ${u.nombre} ha sido ${esDesactivar ? 'desactivada' : 'reactivada'} correctamente.`,
+            title: esDesactivar ? 'Cuenta desactivada' : 'Cuenta reactivada',
+            message: `La cuenta de ${u.nombre} quedó ${esDesactivar ? 'desactivada' : 'activa'}.`,
             tipo: 'info',
           });
         } catch (err: any) {
           setConfirmModal(null);
           setNotifyModal({
-            title: 'Error al Cambiar Estado',
+            title: 'No se pudo cambiar el estado',
             message: err.message || 'No se pudo actualizar el estado de la cuenta.',
             tipo: 'error',
           });
@@ -185,8 +192,8 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
     setConfirmModal({
       title: '¿Restablecer contraseña?',
       message: `Se generará una contraseña temporal para ${u.nombre}.`,
-      subMessage: 'Su contraseña actual dejará de funcionar. Podrá cambiar la temporal en «Mi Perfil».',
-      confirmText: 'Sí, Restablecer',
+      subMessage: 'Su contraseña actual dejará de funcionar. Podrá cambiar la temporal en Mi perfil.',
+      confirmText: 'Restablecer',
       cancelText: 'Cancelar',
       tipo: 'warning',
       onConfirm: async () => {
@@ -197,7 +204,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
           await restablecerPasswordMutation.mutateAsync({ usuarioId: u.id, password: temporal });
           setConfirmModal(null);
           setNotifyModal({
-            title: 'Contraseña Restablecida',
+            title: 'Contraseña restablecida',
             message: `Contraseña temporal de ${u.nombre}: ${temporal}`,
             subMessage: 'Anótala y entrégasela al usuario. No se volverá a mostrar.',
             tipo: 'success',
@@ -205,7 +212,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
         } catch (err: any) {
           setConfirmModal(null);
           setNotifyModal({
-            title: 'Error al Restablecer',
+            title: 'No se pudo restablecer',
             message: err.message || 'No se pudo restablecer la contraseña.',
             tipo: 'error',
           });
@@ -219,8 +226,8 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
   if (userRole !== 'ADMINISTRADOR') {
     return (
       <div className={styles.emptyState}>
-        <h3>Acceso Restringido</h3>
-        <p>Solo los usuarios con rol de Administrador pueden acceder al panel de seguridad y gestión de usuarios.</p>
+        <h3>Acceso restringido</h3>
+        <p>Solo un administrador puede gestionar usuarios y roles.</p>
       </div>
     );
   }
@@ -230,18 +237,32 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
       {/* Encabezado del Módulo */}
       <div className={styles.headerSection}>
         <div>
-          <h2 className={styles.headerTitle}>
-            Usuarios y Roles
-            {fetchingUsuarios && !loadingUsuarios && (
-              <span style={{ fontSize: '0.75rem', fontWeight: 'normal', color: '#64748b', marginLeft: '12px' }}>
-                Actualizando...
-              </span>
-            )}
-          </h2>
+          <h2 className={styles.headerTitle}>Usuarios y roles</h2>
           <p className={styles.headerSubtitle}>
-            Control de acceso basado en roles (RBAC) y gestión de cuentas del taller
+            Quién puede entrar al sistema y qué puede hacer cada uno.
+            {fetchingUsuarios && !loadingUsuarios && (
+              <span className={styles.actualizando}> Actualizando…</span>
+            )}
           </p>
         </div>
+      </div>
+
+      {/* Banda de resumen: cuentas por rol */}
+      <div className={styles.resumen}>
+        {[
+          { nombre: 'Administradores', valor: usuarios.filter((u) => u.rol === 'ADMINISTRADOR' && u.activo).length, detalle: 'Acceso completo' },
+          { nombre: 'Asesores de servicios', valor: usuarios.filter((u) => u.rol === 'RECEPCIONISTA' && u.activo).length, detalle: 'Clientes, órdenes y cotizaciones' },
+          { nombre: 'Mecánicos', valor: usuarios.filter((u) => u.rol === 'MECANICO' && u.activo).length, detalle: 'Órdenes asignadas e inventario' },
+          { nombre: 'Desactivados', valor: usuarios.filter((u) => !u.activo).length, detalle: 'Sin acceso al sistema' },
+        ].map((i) => (
+          <div key={i.nombre} className={styles.indicador}>
+            <span className={styles.indicadorNombre}>{i.nombre}</span>
+            <span className={styles.indicadorValor}>
+              {loadingUsuarios ? <Skeleton width={40} height={30} /> : i.valor}
+            </span>
+            <span className={styles.indicadorDetalle}>{i.detalle}</span>
+          </div>
+        ))}
       </div>
 
       {/* TABLA DE USUARIOS CON DATATABLE INTEGRADO */}
@@ -254,13 +275,8 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
             type="button"
             className={styles.btnTablePrimary}
             onClick={() => setShowCrearModal(true)}
-            title="Registrar nuevo usuario en el sistema"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-            <span>Nuevo Usuario</span>
+            Nuevo usuario
           </button>
         }
         searchPlaceholder="Buscar por nombre, correo o rol..."
@@ -308,7 +324,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
                     aria-label={u.activo ? `Desactivar usuario ${u.nombre}` : `Activar usuario ${u.nombre}`}
                   >
                     <span className={styles.toggleThumb} />
-                    <span className={styles.toggleText}>{u.activo ? 'ON' : 'OFF'}</span>
+                    
                   </button>
                 </div>
               </div>
@@ -316,7 +332,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
               {/* Selector de Rol directo sin truncarse */}
               <div className={styles.userCardBody}>
                 <div className={styles.userCardRoleRow}>
-                  <label className={styles.userCardRoleLabel}>Rol:</label>
+                  <label className={styles.userCardRoleLabel}>Rol</label>
                   <select
                     className={`${styles.roleSelector} ${
                       u.rol === 'ADMINISTRADOR'
@@ -332,7 +348,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
                     style={{ flex: 1 }}
                   >
                     <option value="ADMINISTRADOR">Administrador</option>
-                    <option value="RECEPCIONISTA">Asesor de Servicios</option>
+                    <option value="RECEPCIONISTA">Asesor de servicios</option>
                     <option value="MECANICO">Mecánico</option>
                   </select>
                 </div>
@@ -341,10 +357,10 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
               {/* Footer: OTs asignadas y fecha de registro */}
               <div className={styles.userCardFooter}>
                 <span className={styles.userCardMeta}>
-                  <strong>{u._count?.ordenesAsignadas || 0}</strong> OTs asignadas
+                  <strong>{u._count?.ordenesAsignadas || 0}</strong> órdenes asignadas
                 </span>
                 <span className={styles.userCardDate}>
-                  Registro: {new Date(u.creadoEn).toLocaleDateString('es-CL', {
+                  Creado el {new Date(u.creadoEn).toLocaleDateString('es-CL', {
                     day: '2-digit',
                     month: 'short',
                     year: 'numeric',
@@ -375,7 +391,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
           {
             id: 'rol',
             accessor: 'rol',
-            header: 'Rol en Sistema',
+            header: 'Rol',
             cell: (u) => (
               <select
                 className={`${styles.roleSelector} ${
@@ -391,7 +407,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
                 title="Cambiar rol de usuario"
               >
                 <option value="ADMINISTRADOR">Administrador</option>
-                <option value="RECEPCIONISTA">Asesor de Servicios</option>
+                <option value="RECEPCIONISTA">Asesor de servicios</option>
                 <option value="MECANICO">Mecánico</option>
               </select>
             ),
@@ -403,23 +419,21 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
             cell: (u) => (
               <span className={`${styles.statusBadge} ${u.activo ? styles.statusActive : styles.statusInactive}`}>
                 <span className={styles.statusDot} />
-                <span>{u.activo ? 'Activo' : 'Suspendido'}</span>
+                <span>{u.activo ? 'Activo' : 'Desactivado'}</span>
               </span>
             ),
           },
           {
-            header: 'OTs Asignadas',
+            header: 'Órdenes',
             sortable: false,
             cell: (u) => (
-              <span style={{ fontWeight: 600 }}>
-                {u._count?.ordenesAsignadas || 0}
-              </span>
+              <span className={styles.cifra}>{u._count?.ordenesAsignadas || 0}</span>
             ),
           },
           {
             id: 'creadoEn',
             accessor: 'creadoEn',
-            header: 'Fecha Registro',
+            header: 'Creado',
             cell: (u) =>
               new Date(u.creadoEn).toLocaleDateString('es-CL', {
                 day: '2-digit',
@@ -455,7 +469,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
                   aria-label={u.activo ? `Desactivar usuario ${u.nombre}` : `Activar usuario ${u.nombre}`}
                 >
                   <span className={styles.toggleThumb} />
-                  <span className={styles.toggleText}>{u.activo ? 'ON' : 'OFF'}</span>
+                  
                 </button>
               </div>
             ),
@@ -468,7 +482,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
-              <h3>Crear Nuevo Usuario</h3>
+              <h3>Nuevo usuario</h3>
               <button
                 type="button"
                 className={styles.closeBtn}
@@ -481,7 +495,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
             <form onSubmit={handleCrearUsuario}>
               <div className={styles.modalBody}>
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Nombre Completo *</label>
+                  <label className={styles.formLabel}>Nombre completo *</label>
                   <input
                     type="text"
                     className={styles.formInput}
@@ -494,7 +508,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Correo Electrónico (Login) *</label>
+                  <label className={styles.formLabel}>Correo para entrar *</label>
                   <input
                     type="email"
                     className={styles.formInput}
@@ -507,7 +521,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
 
                 <div className={styles.rowTwoCols}>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Contraseña Inicial *</label>
+                    <label className={styles.formLabel}>Contraseña inicial *</label>
                     <input
                       type="password"
                       className={styles.formInput}
@@ -520,14 +534,14 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Rol Asignado *</label>
+                    <label className={styles.formLabel}>Rol *</label>
                     <select
                       className={styles.formSelect}
                       value={nuevoRol}
                       onChange={(e) => setNuevoRol(e.target.value as Rol)}
                     >
                       <option value="MECANICO">Mecánico</option>
-                      <option value="RECEPCIONISTA">Asesor de Servicios</option>
+                      <option value="RECEPCIONISTA">Asesor de servicios</option>
                       <option value="ADMINISTRADOR">Administrador</option>
                     </select>
                   </div>
@@ -550,10 +564,10 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
                   {guardandoUsuario ? (
                     <>
                       <span className={styles.spinner} />
-                      <span>Creando cuenta...</span>
+                      <span>Creando…</span>
                     </>
                   ) : (
-                    <span>Guardar Usuario</span>
+                    <span>Crear usuario</span>
                   )}
                 </button>
               </div>
@@ -618,7 +632,7 @@ export default function UsuariosSeguridadView({ userRole }: Props) {
                 {confirmLoading ? (
                   <>
                     <span className={styles.spinner} />
-                    <span>Procesando...</span>
+                    <span>Procesando…</span>
                   </>
                 ) : (
                   confirmModal.confirmText

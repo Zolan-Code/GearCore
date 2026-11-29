@@ -393,28 +393,6 @@
   transform: translateX(0);
 }
 
-.toggleText {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  color: #ffffff;
-  line-height: 1;
-  z-index: 1;
-  transition: opacity 0.2s ease;
-}
-
-.toggleSwitchOn .toggleText {
-  left: 8px;
-}
-
-.toggleSwitchOff .toggleText {
-  right: 7px;
-  font-size: 9.5px;
-}
-
 /* Compatibilidad previa */
 .btnToggleStatus {
   background: none;
@@ -1042,4 +1020,359 @@
 
 :global([data-theme="dark"]) .btnIconAction:hover {
   color: var(--text-primary);
+}
+
+/* ------------------------------------------------------------------
+ * Rediseño sobrio (coherente con el resto de la app).
+ * Va al final para ganar por orden a las reglas anteriores.
+ * ------------------------------------------------------------------ */
+.headerTitle {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: normal;
+}
+
+.headerSubtitle {
+  font-size: 15px;
+}
+
+.actualizando {
+  color: var(--text-muted);
+}
+
+/* Banda de resumen */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 22px;
+  min-width: 0;
+}
+
+.indicador + .indicador {
+  border-left: 1px solid var(--border-color);
+}
+
+.indicadorNombre {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.indicadorValor {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.indicadorDetalle {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Celdas */
+.userAvatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.userName {
+  font-weight: 500;
+}
+
+.userEmail {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cifra {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* Rol: selector neutro, el rol se lee en el texto */
+.roleSelector,
+.roleAdmin,
+.roleRecepcion,
+.roleMecanico,
+:global([data-theme="dark"]) .roleSelector {
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.roleSelector:hover {
+  border-color: var(--text-muted);
+}
+
+/* Estado */
+.statusBadge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.statusDot {
+  display: none;
+}
+
+.statusActive,
+:global([data-theme="dark"]) .statusActive {
+  border: none;
+}
+
+.statusInactive,
+:global([data-theme="dark"]) .statusInactive {
+  border: none;
+}
+
+.statusActive { background: #e6f5ee; color: #1c6b45; }
+.statusInactive { background: #eceef1; color: #3e444c; }
+:global([data-theme="dark"]) .statusActive { background: #13281e; color: #8fd3ae; }
+:global([data-theme="dark"]) .statusInactive { background: #24272c; color: #b9bfc7; }
+
+/* Acciones */
+.btnIconAction,
+:global([data-theme="dark"]) .btnIconAction {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btnIconAction:hover,
+:global([data-theme="dark"]) .btnIconAction:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-muted);
+}
+
+/* Interruptor sin texto: cian encendido, gris apagado */
+.toggleSwitch {
+  width: 40px;
+  height: 22px;
+}
+
+.toggleThumb {
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  box-shadow: none;
+}
+
+.toggleSwitchOn {
+  background-color: #15708f;
+}
+
+.toggleSwitchOn .toggleThumb {
+  transform: translateX(18px);
+}
+
+.toggleSwitchOff {
+  background-color: #a3a9b1;
+}
+
+:global([data-theme="dark"]) .toggleSwitchOn {
+  background-color: #1fa8d1;
+}
+
+:global([data-theme="dark"]) .toggleSwitchOff {
+  background-color: #4a4f57;
+}
+
+.toggleSwitch:focus-visible,
+.btnIconAction:focus-visible,
+.roleSelector:focus-visible,
+.btnTablePrimary:focus-visible,
+.btnPrimary:focus-visible,
+.btnActionSecondary:focus-visible,
+.promptBtnCancel:focus-visible,
+.promptBtnConfirmPrimary:focus-visible,
+.promptBtnConfirmDanger:focus-visible,
+.promptBtnAccept:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+/* Botones grafito */
+.btnTablePrimary,
+.btnPrimary,
+.promptBtnConfirmPrimary,
+.promptBtnAccept {
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 4px;
+  background: #23262b;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.btnTablePrimary:hover,
+.btnPrimary:hover:not(:disabled),
+.promptBtnConfirmPrimary:hover:not(:disabled),
+.promptBtnAccept:hover {
+  background: #34383e;
+  transform: none;
+  box-shadow: none;
+}
+
+:global([data-theme="dark"]) .btnTablePrimary,
+:global([data-theme="dark"]) .btnPrimary,
+:global([data-theme="dark"]) .promptBtnConfirmPrimary,
+:global([data-theme="dark"]) .promptBtnAccept {
+  background: #e9ebee;
+  color: #16181b;
+  box-shadow: none;
+}
+
+:global([data-theme="dark"]) .btnTablePrimary:hover,
+:global([data-theme="dark"]) .btnPrimary:hover:not(:disabled),
+:global([data-theme="dark"]) .promptBtnConfirmPrimary:hover:not(:disabled),
+:global([data-theme="dark"]) .promptBtnAccept:hover {
+  background: #ffffff;
+}
+
+.promptBtnConfirmDanger {
+  height: 38px;
+  border-radius: 4px;
+  background: #b42318;
+  box-shadow: none;
+}
+
+.promptBtnConfirmDanger:hover:not(:disabled) {
+  background: #912018;
+  transform: none;
+  box-shadow: none;
+}
+
+.btnActionSecondary,
+.promptBtnCancel {
+  height: 38px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+/* Modales */
+.modalContent,
+.promptModalContent {
+  border-radius: 6px;
+}
+
+.modalHeader h3 {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.promptTitle {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.formLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.formInput,
+.formSelect {
+  border-radius: 4px;
+}
+
+/* Tarjetas en celular */
+.userCard {
+  border-radius: 6px;
+}
+
+.userCardRoleLabel {
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+@media (max-width: 640px) {
+  .resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .indicador + .indicador {
+    border-left: none;
+  }
+
+  .indicador:nth-child(even) {
+    border-left: 1px solid var(--border-color);
+  }
+
+  .indicador:nth-child(n + 3) {
+    border-top: 1px solid var(--border-color);
+  }
+
+  .indicador {
+    padding: 14px 16px;
+  }
+
+  .indicadorValor {
+    font-size: 26px;
+  }
+}
+
+/* Nombre completo arriba; acciones bajan si no caben */
+.userCardHeader {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.userCardHeaderLeft {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.userCardHeaderRight {
+  margin-left: auto;
 }
