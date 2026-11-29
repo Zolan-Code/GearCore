@@ -642,24 +642,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className={styles.sidebarToggleBtn}
-                  onClick={() => setSidebarOpen(!sidebarOpen)}
-                  title={sidebarOpen ? "Colapsar menú" : "Expandir menú"}
-                  aria-label={sidebarOpen ? "Colapsar menú" : "Expandir menú"}
-                  data-tooltip={sidebarOpen ? "Colapsar menú" : "Expandir menú"}
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                    <line x1="9" y1="3" x2="9" y2="21" />
-                    {sidebarOpen ? (
-                      <path d="m16 15-3-3 3-3" />
-                    ) : (
-                      <path d="m13 9 3 3-3 3" />
-                    )}
-                  </svg>
-                </button>
               </div>
 
               {/* Lista de navegación con submenús e indicador deslizante */}
@@ -674,6 +656,32 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </Suspense>
           </div>
 
+          {/* Plegar o abrir el menú: fila al pie, como el resto de ítems */}
+          <button
+            type="button"
+            className={`${styles.navItem} ${styles.botonPlegar}`}
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            aria-label={sidebarOpen ? 'Plegar menú' : 'Abrir menú'}
+            aria-expanded={sidebarOpen}
+            data-tooltip="Abrir menú"
+          >
+            <span className={styles.navItemContent}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {sidebarOpen ? (
+                  <>
+                    <polyline points="11 17 6 12 11 7" />
+                    <polyline points="18 17 13 12 18 7" />
+                  </>
+                ) : (
+                  <>
+                    <polyline points="13 17 18 12 13 7" />
+                    <polyline points="6 17 11 12 6 7" />
+                  </>
+                )}
+              </svg>
+              <span className={styles.navLabel}>Plegar menú</span>
+            </span>
+          </button>
         </aside>
       </div>
 

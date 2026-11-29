@@ -398,23 +398,6 @@
   justify-content: center;
 }
 
-.sidebarCollapsed .sidebarToggleBtn {
-  display: flex !important;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  border: 1px solid var(--sb-linea);
-  background: transparent;
-  color: #ffffff;
-  margin: 0 auto;
-}
-
-.sidebarCollapsed .sidebarToggleBtn:hover {
-  background: var(--sb-hover);
-  color: var(--sb-acento);
-  border-color: var(--sb-acento);
-}
-
 .sidebarCollapsed .navItem {
   position: relative;
   justify-content: center;
@@ -427,7 +410,6 @@
 }
 
 /* NUBE / FLYOUT TOOLTIP AL PASAR EL MOUSE (solo en colapsado) */
-.sidebarCollapsed .sidebarToggleBtn:hover::after,
 .sidebarCollapsed .navItem:hover::after {
   content: attr(data-tooltip);
   position: absolute;
@@ -450,7 +432,6 @@
 }
 
 /* Flechita / triángulo de la nube apuntando al ícono */
-.sidebarCollapsed .sidebarToggleBtn:hover::before,
 .sidebarCollapsed .navItem:hover::before {
   content: '';
   position: absolute;
@@ -502,26 +483,6 @@
   align-items: center;
   gap: 12px;
   overflow: hidden;
-}
-
-.sidebarToggleBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--sb-texto);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  flex-shrink: 0;
-}
-
-.sidebarToggleBtn:hover {
-  background: var(--sb-hover);
-  color: #ffffff;
 }
 
 .brandLogo {
@@ -1080,17 +1041,12 @@
   }
 
   /* En móvil no queremos tooltips flotantes al pasar el dedo */
-  .sidebarCollapsed .sidebarToggleBtn:hover::after,
   .sidebarCollapsed .navItem:hover::after,
-  .sidebarCollapsed .sidebarToggleBtn:hover::before,
   .sidebarCollapsed .navItem:hover::before {
     display: none !important;
   }
 
   /* Botón colapsar del sidebar oculto en móvil (se usa botón hamburguesa) */
-  .sidebarToggleBtn {
-    display: none !important;
-  }
 
   /* Backdrop oscuro para móvil */
   .mobileBackdrop {
@@ -1577,4 +1533,65 @@ button.usuarioBloque:focus-visible {
 .btnCancelConfirm:focus-visible {
   outline: 2px solid #1fa8d1;
   outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------
+ * Plegar / abrir el menú: fila discreta al pie de la barra lateral
+ * ------------------------------------------------------------------ */
+.botonPlegar {
+  flex-shrink: 0;
+  margin-top: 12px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--sb-texto);
+  cursor: pointer;
+}
+
+.botonPlegar:hover {
+  background: var(--sb-hover);
+  color: #ffffff;
+}
+
+.botonPlegar:focus-visible {
+  outline: 2px solid var(--sb-acento);
+  outline-offset: -2px;
+}
+
+/* Abierto no hace falta tooltip: la fila ya dice "Plegar menú" */
+.sidebar:not(.sidebarCollapsed) .botonPlegar::after,
+.sidebar:not(.sidebarCollapsed) .botonPlegar::before {
+  display: none;
+}
+
+/* Tooltip lateral del menú plegado, igual al tooltip global */
+.sidebarCollapsed .navItem:hover::after {
+  background: #23262b;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  box-shadow: none;
+  font-family: var(--fuente-texto), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: normal;
+  padding: 5px 9px;
+}
+
+:global([data-theme="dark"]) .sidebarCollapsed .navItem:hover::after {
+  background: #e9ebee;
+  color: #16181b;
+}
+
+.sidebarCollapsed .navItem:hover::before {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* En celular el menú se abre con el botón de la barra superior */
+  .botonPlegar {
+    display: none;
+  }
 }
