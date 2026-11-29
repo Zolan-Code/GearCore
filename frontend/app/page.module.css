@@ -1305,7 +1305,7 @@
   }
 }
 
-/* Pantalla de Carga Minimalista y Cinemática (Alineada a la paleta de GearCore) */
+/* Pantalla de carga */
 .splashContainer {
   position: fixed;
   top: 0;
@@ -1325,63 +1325,7 @@
   user-select: none;
 }
 
-.kineticStack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 0.92;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Arial Black", sans-serif;
-  font-weight: 900;
-  font-size: clamp(24px, 3.5vw, 36px);
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-}
 
-.kineticWord {
-  display: block;
-  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: opacity, transform;
-}
-
-.kineticWordGear {
-  color: var(--text-primary);
-  animation: kineticWaveGear 2s ease-in-out infinite;
-}
-
-.kineticWordCore {
-  color: #3b82f6;
-  animation: kineticWaveCore 2s ease-in-out infinite;
-  animation-delay: 0.5s;
-}
-
-@keyframes kineticWaveGear {
-  0%, 100% {
-    opacity: 0.22;
-    transform: translateY(0) scale(0.97);
-    color: var(--text-muted);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-1px) scale(1.02);
-    color: var(--text-primary);
-    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-  }
-}
-
-@keyframes kineticWaveCore {
-  0%, 100% {
-    opacity: 0.22;
-    transform: translateY(0) scale(0.97);
-    color: var(--text-muted);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-1px) scale(1.02);
-    color: #3b82f6;
-    text-shadow: 0 4px 18px rgba(59, 130, 246, 0.4);
-  }
-}
 
 
 
@@ -1405,5 +1349,63 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Pantalla de carga: la marca del menú y una barra que avanza */
+.splashMarca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.splashLogo {
+  width: 44px;
+  height: 44px;
+}
+
+.splashNombre {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+
+.splashBarra {
+  position: relative;
+  width: 168px;
+  height: 2px;
+  margin-top: 22px;
+  border-radius: 1px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.splashAvance {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  border-radius: 1px;
+  background: #1fa8d1;
+  animation: splashAvanza 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes splashAvanza {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splashAvance {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
   }
 }

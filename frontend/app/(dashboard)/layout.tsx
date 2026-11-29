@@ -581,10 +581,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (loading) {
     return (
-      <div className={styles.splashContainer}>
-        <div className={styles.kineticStack}>
-          <span className={`${styles.kineticWord} ${styles.kineticWordGear}`}>GEAR</span>
-          <span className={`${styles.kineticWord} ${styles.kineticWordCore}`}>CORE</span>
+      <div className={styles.splashContainer} role="status" aria-label="Cargando GearCore">
+        <div className={styles.splashMarca}>
+          <img src="/icons/icon-192.png" alt="" className={styles.splashLogo} />
+          <span className={styles.splashNombre}>GearCore</span>
+        </div>
+        <div className={styles.splashBarra} aria-hidden="true">
+          <span className={styles.splashAvance} />
         </div>
         {cargaLenta && (
           <p className={styles.splashAviso} role="status">
