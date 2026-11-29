@@ -582,7 +582,7 @@ export default function InventarioView({ userRole }: Props) {
             type="button"
             className={styles.btnSecondary}
             onClick={exportarInventarioCSV}
-            title="Descargar catálogo actual con stock y precios en formato CSV"
+            title="Descarga el catálogo con stock y precios"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -800,7 +800,7 @@ export default function InventarioView({ userRole }: Props) {
                   <button
                     type="button"
                     className={styles.btnActionIcon}
-                    title="Ajuste manual de stock"
+                    title="Ajustar stock"
                     onClick={(e) => {
                       e.stopPropagation();
                       abrirAjusteModal(r);
@@ -816,7 +816,7 @@ export default function InventarioView({ userRole }: Props) {
                   <button
                     type="button"
                     className={styles.btnActionIcon}
-                    title="Ver historial de movimientos"
+                    title="Ver movimientos"
                     onClick={(e) => {
                       e.stopPropagation();
                       abrirHistorial(r);
@@ -833,7 +833,7 @@ export default function InventarioView({ userRole }: Props) {
                     <button
                       type="button"
                       className={styles.btnActionIcon}
-                      title="Editar datos"
+                      title="Editar"
                       onClick={(e) => {
                         e.stopPropagation();
                         abrirEditarModal(r);
@@ -1017,7 +1017,7 @@ export default function InventarioView({ userRole }: Props) {
                 <button
                   type="button"
                   className={styles.btnActionIcon}
-                  title="Auditoría / Ajuste manual de stock físico"
+                  title="Ajustar stock"
                   data-prevent-row-click="true"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1034,7 +1034,7 @@ export default function InventarioView({ userRole }: Props) {
                 <button
                   type="button"
                   className={styles.btnActionIcon}
-                  title="Ver historial de movimientos"
+                  title="Ver movimientos"
                   data-row-click="true"
                   onClick={() => abrirHistorial(r)}
                 >
@@ -1049,7 +1049,7 @@ export default function InventarioView({ userRole }: Props) {
                   <button
                     type="button"
                     className={styles.btnActionIcon}
-                    title="Editar datos del repuesto"
+                    title="Editar"
                     data-prevent-row-click="true"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -1068,7 +1068,7 @@ export default function InventarioView({ userRole }: Props) {
                   <button
                     type="button"
                     className={`${styles.btnActionIcon} ${styles.btnActionIconDelete}`}
-                    title="Eliminar repuesto"
+                    title="Eliminar"
                     data-prevent-row-click="true"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -1416,7 +1416,7 @@ export default function InventarioView({ userRole }: Props) {
                   className={styles.btnSecondary}
                   style={{ fontSize: '12.5px', padding: '6px 12px' }}
                   onClick={descargarPlantillaCSV}
-                  title="Descarga un archivo de muestra con el formato de columnas para rellenar"
+                  title="Archivo de ejemplo con las columnas que se esperan"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

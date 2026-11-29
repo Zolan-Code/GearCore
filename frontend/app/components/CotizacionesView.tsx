@@ -562,7 +562,7 @@ export default function CotizacionesView({ userRole }: Props) {
                   <button
                     type="button"
                     className={`${styles.iconBtn} ${styles.iconBtnPdf}`}
-                    title="Descargar PDF comercial"
+                    title="Descargar PDF"
                     disabled={descargandoPdfId === c.id}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -795,7 +795,7 @@ export default function CotizacionesView({ userRole }: Props) {
                 <button
                   type="button"
                   className={`${styles.iconBtn} ${styles.iconBtnPdf}`}
-                  title="Descargar PDF comercial para cliente"
+                  title="Descargar PDF"
                   disabled={descargandoPdfId === c.id}
                   onClick={() => handleDescargarPdf(c)}
                 >
@@ -831,7 +831,7 @@ export default function CotizacionesView({ userRole }: Props) {
                 <button
                   type="button"
                   className={styles.iconBtn}
-                  title="Ver detalle o modificar"
+                  title="Ver o editar"
                   data-row-click="true"
                   onClick={() => handleAbrirEdicion(c)}
                 >
@@ -845,7 +845,7 @@ export default function CotizacionesView({ userRole }: Props) {
                 <button
                   type="button"
                   className={styles.iconBtn}
-                  title="Trazabilidad de cambios de precio"
+                  title="Historial de cambios"
                   data-prevent-row-click="true"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -863,7 +863,7 @@ export default function CotizacionesView({ userRole }: Props) {
                   <button
                     type="button"
                     className={`${styles.iconBtn} ${styles.iconBtnSuccess}`}
-                    title="Aprobar presupuesto"
+                    title="Aprobar"
                     data-prevent-row-click="true"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -881,7 +881,7 @@ export default function CotizacionesView({ userRole }: Props) {
                   <button
                     type="button"
                     className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                    title="Marcar rechazada"
+                    title="Rechazar"
                     data-prevent-row-click="true"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -927,7 +927,7 @@ export default function CotizacionesView({ userRole }: Props) {
                 <button
                   type="button"
                   className={`${styles.iconBtn} ${styles.iconBtnPdf}`}
-                  title="Descargar PDF comercial para cliente"
+                  title="Descargar PDF"
                   disabled={descargandoPdfId === cotizacionSeleccionada.id}
                   onClick={() => handleDescargarPdf(cotizacionSeleccionada)}
                 >
