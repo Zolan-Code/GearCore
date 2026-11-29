@@ -89,6 +89,11 @@ const NOMBRE_ESTADO_OT: Record<string, string> = {
   ENTREGADO: 'Entregado',
 };
 
+// Fecha como en el resto del sistema: "13 sept 2026"
+function fechaCorta(fecha: string): string {
+  return new Date(fecha).toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
 export default function ClientesVehiculosView({ userRole }: ClientesVehiculosProps) {
   // Estado para autocompletado y búsqueda
   const [searchTerm, setSearchTerm] = useState('');
@@ -794,64 +799,68 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
       {/* Detalle del Vehículo Seleccionado */}
       {selectedVehiculo ? (
         <div className={styles.vehicleHeroCard}>
-          <div className={styles.heroHeader}>
-            <div className={styles.plateContainer}>
-              <div className={styles.chilePlateBadge}>
-                <span className={styles.plateCountry}>CHILE</span>
-                <span className={styles.plateText}>{selectedVehiculo.patente}</span>
+          <div className={styles.fichaGrid}>
+            <div className={styles.fichaPrincipal}>
+              <div className={styles.plateContainer}>
+                <div className={styles.chilePlateBadge}>
+                  <span className={styles.plateCountry}>CHILE</span>
+                  <span className={styles.plateText}>{selectedVehiculo.patente}</span>
+                </div>
+                <div className={styles.vehicleTitle}>
+                  <h3>
+                    {selectedVehiculo.marca} {selectedVehiculo.modelo}
+                  </h3>
+                  <p className={styles.fichaPropietario}>
+                    {selectedVehiculo.cliente?.nombre || 'Sin cliente asignado'}
+                  </p>
+                  <p className={styles.fichaContacto}>
+                    {selectedVehiculo.cliente?.rut && <span>RUT {selectedVehiculo.cliente.rut}</span>}
+                    {selectedVehiculo.cliente?.telefono && (
+                      <a href={`tel:${selectedVehiculo.cliente.telefono.replace(/\s/g, '')}`}>
+                        {selectedVehiculo.cliente.telefono}
+                      </a>
+                    )}
+                  </p>
+                </div>
               </div>
-              <div className={styles.vehicleTitle}>
-                <h3>
-                  {selectedVehiculo.marca} {selectedVehiculo.modelo}
-                </h3>
-                <p>
-                  Propietario:{' '}
-                  <strong>{selectedVehiculo.cliente?.nombre || 'Sin cliente asignado'}</strong> (RUT:{' '}
-                  {selectedVehiculo.cliente?.rut})
-                </p>
-              </div>
+
+              <dl className={styles.fichaDatos}>
+                <div>
+                  <dt>Año</dt>
+                  <dd className={selectedVehiculo.anio ? '' : styles.datoVacio}>
+                    {selectedVehiculo.anio || 'Sin registrar'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Kilometraje</dt>
+                  <dd className={selectedVehiculo.kilometraje ? '' : styles.datoVacio}>
+                    {selectedVehiculo.kilometraje
+                      ? `${selectedVehiculo.kilometraje.toLocaleString('es-CL')} km`
+                      : 'Sin registrar'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Chasis (VIN)</dt>
+                  <dd className={selectedVehiculo.vin ? '' : styles.datoVacio}>
+                    {selectedVehiculo.vin || 'Sin registrar'}
+                  </dd>
+                </div>
+              </dl>
             </div>
 
-            {/* Foto de referencia automotriz real (Wikipedia) */}
-            <div className={styles.vehicleRenderWrapper}>
-              <VehiclePhoto
-                marca={selectedVehiculo.marca}
-                modelo={selectedVehiculo.modelo}
-              />
-            </div>
-
-            <button
-              type="button"
-              className={styles.btnSecondary}
-              onClick={() => {
-                setSelectedVehiculo(null);
-                setSearchTerm('');
-              }}
-            >
-              Cerrar ficha
-            </button>
-          </div>
-
-          <div className={styles.specsGrid}>
-            <div className={styles.specItem}>
-              <span>Año</span>
-              <strong>{selectedVehiculo.anio || 'No registrado'}</strong>
-            </div>
-            <div className={styles.specItem}>
-              <span>Kilometraje</span>
-              <strong>
-                {selectedVehiculo.kilometraje
-                  ? `${selectedVehiculo.kilometraje.toLocaleString()} km`
-                  : 'No registrado'}
-              </strong>
-            </div>
-            <div className={styles.specItem}>
-              <span>Chasis (VIN)</span>
-              <strong>{selectedVehiculo.vin || 'No registrado'}</strong>
-            </div>
-            <div className={styles.specItem}>
-              <span>Teléfono del cliente</span>
-              <strong>{selectedVehiculo.cliente?.telefono || 'No registrado'}</strong>
+            <div className={styles.fichaLateral}>
+              <button
+                type="button"
+                className={styles.btnSecondary}
+                onClick={() => {
+                  setSelectedVehiculo(null);
+                  setSearchTerm('');
+                }}
+              >
+                Cerrar ficha
+              </button>
+              {/* Foto de referencia (Wikipedia) o silueta */}
+              <VehiclePhoto marca={selectedVehiculo.marca} modelo={selectedVehiculo.modelo} />
             </div>
           </div>
 
@@ -878,47 +887,33 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                       key={ot.id}
                       href={`/ordenes?id=${otIdCorto}`}
                       className={styles.otCard}
-                      title={`Ir a gestionar Orden de Trabajo #${otIdCorto}`}
                       style={{ textDecoration: 'none', color: 'inherit', display: 'flex', cursor: 'pointer' }}
                     >
                       <div className={styles.otCardHeader}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span className={styles.otNumber}>OT #{otIdCorto}</span>
+                          <span className={styles.otNumber}>OT #{otIdCorto.toUpperCase()}</span>
                           <span className={`${styles.statusBadge} ${statusClass}`}>
                             {NOMBRE_ESTADO_OT[ot.estado] || ot.estado}
                           </span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <span className={styles.otDate}>
-                            Ingreso: {new Date(ot.fechaRecepcion).toLocaleDateString('es-CL')}
-                          </span>
-                          <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--accent-primary)', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                            <span>Ver OT</span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="9 18 15 12 9 6" />
-                            </svg>
-                          </span>
+                          <span className={styles.otDate}>Ingreso {fechaCorta(ot.fechaRecepcion)}</span>
+                          <span className={styles.enlaceOt}>Ver orden</span>
                         </div>
                       </div>
 
-                      <div className={styles.otFailure}>
-                        <strong>Falla:</strong> {ot.fallaReportada}
-                      </div>
+                      <p className={styles.otFailure}>{ot.fallaReportada}</p>
 
                       <div className={styles.otMeta}>
                         <div>
-                          Mecánico asignado:{' '}
-                          <strong>{ot.mecanico?.nombre || 'Sin asignar'}</strong>
+                          Mecánico <span>{ot.mecanico?.nombre || 'Sin asignar'}</span>
                         </div>
                         <div>
-                          Horas hombre: <strong>{ot.horasHombre} hrs</strong>
+                          Horas <span>{ot.horasHombre}</span>
                         </div>
                         {ot.fechaEntrega && (
                           <div>
-                            Entrega:{' '}
-                            <strong>
-                              {new Date(ot.fechaEntrega).toLocaleDateString('es-CL')}
-                            </strong>
+                            Entrega <span>{fechaCorta(ot.fechaEntrega)}</span>
                           </div>
                         )}
                       </div>
@@ -927,7 +922,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                         <div className={styles.otParts}>
                           {ot.detalleRepuestos.map((dp) => (
                             <span key={dp.id} className={styles.partPill}>
-                              {dp.repuesto.nombre} (x{dp.cantidad})
+                              <span className={styles.partCodigo}>{dp.repuesto.codigo}</span> {dp.repuesto.nombre} ×{dp.cantidad}
                             </span>
                           ))}
                         </div>

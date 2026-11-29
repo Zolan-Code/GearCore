@@ -206,14 +206,6 @@
   gap: 20px;
 }
 
-.heroHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
 .plateContainer {
   display: flex;
   align-items: center;
@@ -260,61 +252,6 @@
 }
 
 /* Render del vehículo estilo Uber */
-.vehicleRenderWrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  min-width: 140px;
-  max-width: 240px;
-  height: 85px;
-  margin: 0 auto;
-}
-
-.vehicleRenderImg {
-  max-width: 100%;
-  max-height: 80px;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.1));
-  transition: transform 0.25s ease;
-}
-
-.vehicleRenderImg:hover {
-  transform: scale(1.08);
-}
-
-.specsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  background: var(--bg-subtle);
-  border-radius: 14px;
-  padding: 16px 20px;
-  border: 1px solid var(--border-color);
-}
-
-.specItem {
-  min-width: 0;
-  overflow: hidden;
-}
-
-.specItem span {
-  display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
-  margin-bottom: 2px;
-}
-
-.specItem strong {
-  display: block;
-  font-size: 14px;
-  color: var(--text-primary);
-  overflow-wrap: break-word;
-  word-break: break-all;
-}
 
 /* Sección de Historial de Órdenes (SCRUM-17) */
 .historySection {
@@ -1158,12 +1095,6 @@
     gap: 8px !important;
   }
 
-  .specsGrid {
-    grid-template-columns: repeat(2, 1fr) !important;
-    padding: 12px 14px !important;
-    gap: 10px !important;
-  }
-
   .emptyState {
     padding: 20px 16px !important;
     gap: 6px !important;
@@ -1186,10 +1117,6 @@
   .vehicleHeroCard {
     padding: 16px !important;
     gap: 14px !important;
-  }
-
-  .heroHeader {
-    gap: 12px !important;
   }
 
   .plateContainer {
@@ -1426,12 +1353,6 @@ td .clientPhoneLink:hover {
 }
 
 /* Ficha técnica y estados en el historial: sin mayúsculas forzadas */
-.specItem span {
-  font-size: 13px;
-  text-transform: none;
-  letter-spacing: normal;
-  font-weight: 500;
-}
 
 .statusBadge {
   font-size: 13px;
@@ -1445,10 +1366,6 @@ td .clientPhoneLink:hover {
 .vehicleHeroCard {
   border-radius: 6px;
   box-shadow: none;
-}
-
-.specsGrid {
-  border-radius: 4px;
 }
 
 .otCard {
@@ -1473,11 +1390,6 @@ td .clientPhoneLink:hover {
 }
 
 /* Imagen del vehículo (foto o silueta) en el espacio libre del encabezado */
-.vehicleRenderWrapper {
-  height: auto;
-  max-width: 260px;
-  min-width: 180px;
-}
 
 /* Patente: Barlow, sin monoespaciada */
 .plateText {
@@ -1690,5 +1602,202 @@ td .clientPhoneLink:hover {
 
   .clientVehicleVer {
     display: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Ficha del vehículo: dos columnas (datos | cerrar + foto)
+ * ------------------------------------------------------------------ */
+.fichaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 24px 32px;
+  align-items: start;
+}
+
+.fichaPrincipal {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.fichaLateral {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.vehicleTitle h3 {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: normal;
+}
+
+.fichaPropietario {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary) !important;
+}
+
+.fichaContacto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.fichaContacto a {
+  color: #15708f;
+  text-decoration: none;
+}
+
+.fichaContacto a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:global([data-theme="dark"]) .fichaContacto a {
+  color: #6cc8e8;
+}
+
+/* Datos del auto: banda con separadores, como el dashboard */
+.fichaDatos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.fichaDatos > div {
+  padding: 14px 18px;
+  min-width: 0;
+}
+
+.fichaDatos > div + div {
+  border-left: 1px solid var(--border-color);
+}
+
+.fichaDatos dt {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.fichaDatos dd {
+  margin: 2px 0 0;
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.fichaDatos dd.datoVacio {
+  font-family: var(--fuente-texto), sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* Historial */
+.otNumber {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.otDate {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.enlaceOt {
+  font-size: 14px;
+  font-weight: 500;
+  color: #15708f;
+}
+
+:global([data-theme="dark"]) .enlaceOt {
+  color: #6cc8e8;
+}
+
+.otCard:hover .enlaceOt {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.otFailure {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.otMeta {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.otMeta span {
+  color: var(--text-primary);
+}
+
+.partPill {
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.partCodigo {
+  font-family: var(--fuente-marca), sans-serif;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Etapas con la misma paleta que el dashboard y Órdenes */
+.status_RECIBIDO { background: #e8f1fb; color: #1f5f99; }
+.status_DIAGNOSTICO { background: #fbf3dc; color: #8a6100; }
+.status_COTIZACION { background: #f1ebfa; color: #6b3fa0; }
+.status_APROBADO { background: #e6f5ee; color: #1c6b45; }
+.status_EN_REPARACION { background: #e5f4f9; color: #15708f; }
+.status_CONTROL_CALIDAD { background: #fcefe3; color: #9a4a10; }
+.status_ENTREGADO { background: #eceef1; color: #3e444c; }
+:global([data-theme="dark"]) .status_RECIBIDO { background: #16273a; color: #8cbcea; }
+:global([data-theme="dark"]) .status_DIAGNOSTICO { background: #2e2610; color: #e5c069; }
+:global([data-theme="dark"]) .status_COTIZACION { background: #261d33; color: #c3a6ea; }
+:global([data-theme="dark"]) .status_APROBADO { background: #13281e; color: #8fd3ae; }
+:global([data-theme="dark"]) .status_EN_REPARACION { background: #112a33; color: #6cc8e8; }
+:global([data-theme="dark"]) .status_CONTROL_CALIDAD { background: #2f1f12; color: #eda872; }
+:global([data-theme="dark"]) .status_ENTREGADO { background: #24272c; color: #b9bfc7; }
+
+@media (max-width: 860px) {
+  .fichaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fichaLateral {
+    order: -1;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .fichaDatos {
+    grid-template-columns: 1fr;
+  }
+
+  .fichaDatos > div + div {
+    border-left: none;
+    border-top: 1px solid var(--border-color);
   }
 }
