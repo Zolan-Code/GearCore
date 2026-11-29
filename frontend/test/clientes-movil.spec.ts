@@ -47,8 +47,10 @@ test('Clientes y Vehículos: Optimización móvil con tarjetas táctiles y grill
     'clientes-vehiculos.module.css debe incluir breakpoint 640px'
   );
   assert.ok(
-    css.includes('grid-template-columns: repeat(2, 1fr)'),
-    'specsGrid debe ser 2x2 en pantallas móviles'
+    css.includes('.fichaDatos {') &&
+      css.includes('grid-template-columns: repeat(3, minmax(0, 1fr))') &&
+      css.includes('@media (max-width: 560px)'),
+    'la banda de datos del vehículo tiene 3 columnas y se apila en celular'
   );
   assert.ok(
     css.includes('height: 100dvh'),
