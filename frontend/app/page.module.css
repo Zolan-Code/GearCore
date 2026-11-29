@@ -956,18 +956,6 @@
   text-align: center;
 }
 
-.confirmIconBox {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-}
-
 .confirmTitle {
   margin: 0 0 8px 0;
   font-size: 19px;
@@ -1482,4 +1470,135 @@ button.usuarioBloque:focus-visible {
 .usuarioMenuItem:focus-visible {
   outline: 2px solid #1fa8d1;
   outline-offset: -2px;
+}
+
+/* ------------------------------------------------------------------
+ * Avisos (campana) y confirmaciones de sesión en la misma línea sobria
+ * ------------------------------------------------------------------ */
+.notificationBadgeCount {
+  background: #b42318;
+  font-family: var(--fuente-texto), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.notificationsPopover {
+  width: 340px;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.notificationsTitle {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.notificationsCount {
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Íconos neutros: el texto dice de qué se trata */
+.notificationIcon,
+.notificationIconStock,
+.notificationIconOT,
+.notificationIconCot,
+:global([data-theme="dark"]) .notificationIconStock,
+:global([data-theme="dark"]) .notificationIconOT,
+:global([data-theme="dark"]) .notificationIconCot {
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.notificationItemTitle {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.notificationItemDesc {
+  font-size: 13px;
+}
+
+.notificationsEmpty {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.notificationItem:focus-visible,
+.notificationBtn:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: -2px;
+}
+
+/* Confirmaciones: alineadas a la izquierda, sin ícono, botones grafito */
+.confirmModalContent {
+  border-radius: 6px;
+  padding: 24px;
+  align-items: stretch;
+  text-align: left;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.confirmTitle {
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.confirmDesc {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.confirmActions {
+  justify-content: flex-end;
+}
+
+.btnLogoutConfirm,
+.btnCancelConfirm {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.btnLogoutConfirm {
+  background: #23262b;
+  border-color: #23262b;
+  font-weight: 600;
+}
+
+.btnLogoutConfirm:hover {
+  background: #34383e;
+  border-color: #34383e;
+  transform: none;
+  box-shadow: none;
+}
+
+:global([data-theme="dark"]) .btnLogoutConfirm {
+  background: #e9ebee;
+  border-color: #e9ebee;
+  color: #16181b;
+}
+
+:global([data-theme="dark"]) .btnLogoutConfirm:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.btnLogoutConfirm:focus-visible,
+.btnCancelConfirm:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
 }

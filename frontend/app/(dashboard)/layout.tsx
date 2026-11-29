@@ -553,11 +553,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         list.push({
           id: 'repuestos-bajos',
           tipo: 'stock',
-          titulo: `${repuestosBajos.length} artículo(s) con stock crítico`,
+          titulo: repuestosBajos.length === 1 ? '1 artículo bajo el mínimo' : `${repuestosBajos.length} artículos bajo el mínimo`,
           desc: repuestosBajos
             .slice(0, 2)
             .map((r) => `${r.nombre} (${r.stock} uds)`)
-            .join(', ') + (repuestosBajos.length > 2 ? ' y más...' : ''),
+            .join(', ') + (repuestosBajos.length > 2 ? ' y otros' : ''),
           href: '/inventario?tipo=TODOS',
         });
       }
@@ -573,7 +573,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         list.push({
           id: 'mis-ots-pendientes',
           tipo: 'ot',
-          titulo: `${misOTsPendientes.length} OT(s) asignadas por revisar`,
+          titulo: misOTsPendientes.length === 1 ? '1 orden asignada por revisar' : `${misOTsPendientes.length} órdenes asignadas por revisar`,
           desc: misOTsPendientes
             .slice(0, 2)
             .map((o) => `${o.vehiculo.patente} (${o.fallaReportada.slice(0, 24)})`)
@@ -584,14 +584,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     } else {
       // Admin / Recepcionista: OTs listas para entrega
       const otsListas = ordenesData.filter(
-        (o) => o.estado === 'CONTROL_CALIDAD' || o.estado === 'ENTREGADO'
+        (o) => o.estado === 'CONTROL_CALIDAD'
       );
       if (otsListas.length > 0) {
         list.push({
           id: 'ots-listas',
           tipo: 'ot',
-          titulo: `${otsListas.length} vehículo(s) en control o listos`,
-          desc: 'Vehículos con reparaciones completadas listos para retiro.',
+          titulo: otsListas.length === 1 ? '1 vehículo en control de calidad' : `${otsListas.length} vehículos en control de calidad`,
+          desc: 'Reparación terminada; falta revisarlos y avisar al cliente.',
           href: '/ordenes',
         });
       }
@@ -606,8 +606,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         list.push({
           id: 'cotizaciones-pendientes',
           tipo: 'cot',
-          titulo: `${cotizacionesPendientes.length} cotización(es) pendientes`,
-          desc: 'Cotizaciones en borrador o enviadas en espera de aprobación.',
+          titulo: cotizacionesPendientes.length === 1 ? '1 cotización sin respuesta' : `${cotizacionesPendientes.length} cotizaciones sin respuesta`,
+          desc: 'En borrador o enviadas, esperando la respuesta del cliente.',
           href: '/cotizaciones',
         });
       }
@@ -793,7 +793,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   type="button"
                   className={styles.notificationBtn}
                   onClick={() => setShowNotifications((prev) => !prev)}
-                  title={alertas.length > 0 ? `${alertas.length} alertas del taller` : 'Notificaciones: Todo al día'}
+                  title={alertas.length > 0 ? `${alertas.length} ${alertas.length === 1 ? 'aviso' : 'avisos'}` : 'Sin avisos'}
                   aria-label="Notificaciones"
                   aria-expanded={showNotifications}
                 >
@@ -810,20 +810,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 {showNotifications && (
                   <div className={styles.notificationsPopover}>
                     <div className={styles.notificationsHeader}>
-                      <span className={styles.notificationsTitle}>Notificaciones</span>
-                      <span className={styles.notificationsCount}>
-                        {alertas.length} {alertas.length === 1 ? 'alerta' : 'alertas'}
-                      </span>
+                      <span className={styles.notificationsTitle}>Avisos</span>
+                      <span className={styles.notificationsCount}>{alertas.length}</span>
                     </div>
 
                     <div className={styles.notificationsList}>
                       {alertas.length === 0 ? (
                         <div className={styles.notificationsEmpty}>
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#10b981' }}>
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                            <polyline points="22 4 12 14.01 9 11.01" />
-                          </svg>
-                          <span>Todo al día. No hay alertas pendientes.</span>
+                          <span>Todo al día. No hay avisos pendientes.</span>
                         </div>
                       ) : (
                         alertas.map((item) => (
@@ -924,17 +918,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {showLogoutConfirm && (
           <div className={styles.modalOverlay}>
             <div className={styles.confirmModalContent}>
-              <div className={styles.confirmIconBox}>
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-              </div>
-
               <h3 className={styles.confirmTitle}>¿Cerrar sesión?</h3>
               <p className={styles.confirmDesc}>
-                ¿Estás seguro de que deseas salir de <strong>GearCore</strong>? Deberás ingresar tus credenciales nuevamente para acceder.
+                Para volver a entrar tendrás que escribir tu correo y contraseña.
               </p>
 
               <div className={styles.confirmActions}>
@@ -962,28 +948,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {showInactivityWarning && (
           <div className={styles.modalOverlay} style={{ zIndex: 1200 }}>
             <div className={styles.confirmModalContent} style={{ maxWidth: '440px' }}>
-              <div className={styles.confirmIconBox} style={{ background: '#fffbeb', borderColor: '#fde68a' }}>
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-              </div>
-
-              <h3 className={styles.confirmTitle}>Sesión a punto de expirar</h3>
+              <h3 className={styles.confirmTitle}>Tu sesión está por cerrarse</h3>
               <p className={styles.confirmDesc}>
-                Por motivos de seguridad, tu sesión se cerrará automáticamente por inactividad en{' '}
-                <strong style={{ color: '#d97706' }}>{inactivitySeconds} segundos</strong>.
+                No has usado el sistema en un rato. Se cerrará en{' '}
+                <strong>{inactivitySeconds} segundos</strong>.
               </p>
 
               <div className={styles.confirmActions}>
                 <button
                   type="button"
                   className={styles.btnLogoutConfirm}
-                  style={{ background: '#1e1b4b', borderColor: '#1e1b4b' }}
                   onClick={mantenerSesionActiva}
                   autoFocus
                 >
-                  Mantener Sesión Activa
+                  Seguir conectado
                 </button>
                 <button
                   type="button"
