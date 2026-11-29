@@ -701,7 +701,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               prefetch={true}
               className={`${styles.navItem} ${pathname === '/perfil' ? styles.navItemActive : ''}`}
               style={{ textDecoration: 'none' }}
-              data-tooltip="Mi Perfil"
+              data-tooltip="Mi perfil"
               onMouseEnter={() => prefetchNavRoute(queryClient, '/perfil')}
             >
               <span className={styles.navItemContent}>
@@ -709,7 +709,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                   <circle cx="12" cy="7" r="4" />
                 </svg>
-                <span className={styles.navLabel}>Mi Perfil</span>
+                <span className={styles.navLabel}>Mi perfil</span>
               </span>
             </Link>
 
@@ -718,14 +718,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               onClick={() => setShowLogoutConfirm(true)}
               className={styles.logoutBtn}
               title="Cerrar sesión"
-              data-tooltip="Cerrar Sesión"
+              data-tooltip="Cerrar sesión"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                 <polyline points="16 17 21 12 16 7" />
                 <line x1="21" y1="12" x2="9" y2="12" />
               </svg>
-              <span className={styles.navLabel}>Cerrar Sesión</span>
+              <span className={styles.navLabel}>Cerrar sesión</span>
             </button>
           </div>
         </aside>
@@ -921,7 +921,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   className={styles.btnLogoutConfirm}
                   onClick={handleLogout}
                 >
-                  Sí, Cerrar Sesión
+                  Cerrar sesión
                 </button>
               </div>
             </div>
@@ -960,7 +960,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   className={styles.btnCancelConfirm}
                   onClick={handleLogout}
                 >
-                  Cerrar Sesión Ahora
+                  Cerrar sesión ahora
                 </button>
               </div>
             </div>

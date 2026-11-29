@@ -5,6 +5,25 @@ import styles from './mi-perfil.module.css';
 import { useMiPerfil, useActualizarMiPerfil, Rol, getNombreRol } from '../../hooks/usuarios/useUsuarios';
 import { fetchWithAuth } from '../../lib/api';
 
+// Qué puede hacer cada rol, en palabras del taller
+const PERMISOS: Record<Rol, { nombre: string; detalle: string }[]> = {
+  ADMINISTRADOR: [
+    { nombre: 'Todo el taller', detalle: 'Clientes, vehículos, órdenes, inventario y cotizaciones.' },
+    { nombre: 'Usuarios y roles', detalle: 'Crear cuentas, cambiar roles, restablecer claves y desactivar cuentas.' },
+    { nombre: 'Auditoría y ajustes', detalle: 'Revisar los cambios sensibles y editar los datos del taller.' },
+  ],
+  RECEPCIONISTA: [
+    { nombre: 'Clientes y vehículos', detalle: 'Registrar clientes, sus vehículos y hacer seguimiento.' },
+    { nombre: 'Órdenes de trabajo', detalle: 'Abrir órdenes, registrar kilometraje y coordinar con los mecánicos.' },
+    { nombre: 'Inventario y cotizaciones', detalle: 'Consultar repuestos y preparar presupuestos para el cliente.' },
+  ],
+  MECANICO: [
+    { nombre: 'Diagnóstico y reparación', detalle: 'Registrar hallazgos, trabajos realizados y fotos de las órdenes asignadas.' },
+    { nombre: 'Horas y repuestos', detalle: 'Cargar horas de trabajo y los repuestos usados en cada orden.' },
+    { nombre: 'Consulta de inventario', detalle: 'Ver qué repuestos hay disponibles en bodega.' },
+  ],
+};
+
 export default function MiPerfilView() {
   const { data: perfil, isLoading, isError, refetch } = useMiPerfil();
   const actualizarPerfilMutation = useActualizarMiPerfil();
@@ -35,7 +54,7 @@ export default function MiPerfilView() {
   async function handleGuardarNombre(e: React.FormEvent) {
     e.preventDefault();
     if (!nombre.trim()) {
-      setErrorNombre('El nombre no puede estar vacío.');
+      setErrorNombre('Escribe tu nombre.');
       return;
     }
 
@@ -46,7 +65,7 @@ export default function MiPerfilView() {
       setNombreGuardado(true);
       setTimeout(() => setNombreGuardado(false), 3500);
     } catch (err: any) {
-      setErrorNombre(err.message || 'Error al actualizar el nombre en el sistema.');
+      setErrorNombre(err.message || 'No se pudo guardar el nombre.');
     }
   }
 
@@ -57,7 +76,7 @@ export default function MiPerfilView() {
     setSuccessPassword(false);
 
     if (!passwordActual.trim()) {
-      setErrorPassword('Debes ingresar tu contraseña actual.');
+      setErrorPassword('Escribe tu contraseña actual.');
       return;
     }
 
@@ -72,7 +91,7 @@ export default function MiPerfilView() {
     }
 
     if (password === passwordActual) {
-      setErrorPassword('La nueva contraseña no puede ser idéntica a tu contraseña actual.');
+      setErrorPassword('La nueva contraseña debe ser distinta de la actual.');
       return;
     }
 
@@ -90,7 +109,7 @@ export default function MiPerfilView() {
       setConfirmPassword('');
       setTimeout(() => setSuccessPassword(false), 5000);
     } catch (err: any) {
-      setErrorPassword(err.message || 'No fue posible actualizar la contraseña.');
+      setErrorPassword(err.message || 'No se pudo cambiar la contraseña.');
     } finally {
       setCambiandoPassword(false);
     }
@@ -98,32 +117,18 @@ export default function MiPerfilView() {
 
   if (isLoading) {
     return (
-      <div className={styles.container}>
-        <div style={{ textAlign: 'center', padding: '60px', color: '#64748b' }}>
-          <p>Cargando información de tu perfil...</p>
-        </div>
+      <div className={styles.pagina}>
+        <p className={styles.estadoCarga}>Cargando tu perfil…</p>
       </div>
     );
   }
 
   if (isError || !perfil) {
     return (
-      <div className={styles.container}>
-        <div className={styles.alertError}>
-          <span>No fue posible cargar los datos de tu perfil.</span>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            style={{
-              marginLeft: 'auto',
-              padding: '6px 12px',
-              borderRadius: '6px',
-              background: '#ef4444',
-              color: '#fff',
-              border: 'none',
-              cursor: 'pointer',
-            }}
-          >
+      <div className={styles.pagina}>
+        <div className={styles.avisoError} role="alert">
+          <span>No se pudo cargar tu perfil.</span>
+          <button type="button" className={styles.botonSecundario} onClick={() => refetch()}>
             Reintentar
           </button>
         </div>
@@ -131,360 +136,183 @@ export default function MiPerfilView() {
     );
   }
 
-  const initial = (perfil.nombre || perfil.email || 'U').charAt(0).toUpperCase();
   const rol = (perfil.rol || 'MECANICO') as Rol;
+  const iniciales = (perfil.nombre || perfil.email || 'U')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toUpperCase())
+    .join('');
 
   return (
-    <div className={styles.container}>
-      {/* Tarjeta de Encabezado */}
-      <div className={styles.headerCard}>
-        <div className={styles.headerMain}>
-          <div className={styles.avatarCircle}>{initial}</div>
-          <div className={styles.headerInfo}>
-            <h2>{perfil.nombre || 'Usuario'}</h2>
-            <p>{perfil.email}</p>
-            <div className={styles.badgeRow}>
-              <span
-                className={`${styles.roleBadge} ${
-                  rol === 'ADMINISTRADOR'
-                    ? styles.roleAdmin
-                    : rol === 'RECEPCIONISTA'
-                    ? styles.roleRecepcion
-                    : styles.roleMecanico
-                }`}
-              >
-                Rol: {getNombreRol(rol)}
-              </span>
-              <span className={styles.statusOnlineBadge}>
-                <span className={styles.statusDot} />
-                Sesión Activa
-              </span>
-            </div>
-          </div>
+    <div className={styles.pagina}>
+      {/* Encabezado */}
+      <div className={styles.encabezado}>
+        <div className={styles.iniciales} aria-hidden="true">{iniciales}</div>
+        <div>
+          <h2 className={styles.nombrePagina}>Mi perfil</h2>
+          <p className={styles.bajada}>
+            Entraste como {perfil.email}.
+          </p>
         </div>
       </div>
 
-      {/* Grilla: Ficha de Cuenta vs Seguridad */}
-      <div className={styles.gridTwoCols}>
-        {/* COLUMNA 1: FICHA DEL USUARIO */}
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <div className={`${styles.cardIcon} ${styles.cardIconPrimary}`}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
-            </div>
-            <div>
-              <h3 className={styles.cardTitle}>Datos de tu Cuenta</h3>
-              <p className={styles.cardSubtitle}>
-                Información personal visible en órdenes de trabajo y registros del taller
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={handleGuardarNombre} className={styles.form}>
-            {nombreGuardado && (
-              <div className={styles.alertSuccess}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span>¡Tu nombre ha sido actualizado correctamente!</span>
-              </div>
-            )}
-
-            {errorNombre && (
-              <div className={styles.alertError}>
-                <span>{errorNombre}</span>
-              </div>
-            )}
-
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>
-                <span>Nombre Completo *</span>
-                <span className={styles.formLabelHint}>Editable</span>
-              </label>
-              <input
-                type="text"
-                className={styles.formInput}
-                value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
-                placeholder="Ingresa tu nombre y apellido"
-                required
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>
-                <span>Correo Electrónico (Login)</span>
-                <span className={styles.formLabelHint}>Solo Lectura</span>
-              </label>
-              <input
-                type="email"
-                className={`${styles.formInput} ${styles.formInputReadonly}`}
-                value={perfil.email}
-                disabled
-                readOnly
-                title="El correo es tu usuario de acceso y no se puede cambiar"
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>
-                <span>Rol en el Sistema</span>
-                <span className={styles.formLabelHint}>Administrado por el Taller</span>
-              </label>
-              <input
-                type="text"
-                className={`${styles.formInput} ${styles.formInputReadonly}`}
-                value={perfil.rol}
-                disabled
-                readOnly
-                title="Los roles solo pueden ser modificados por un Administrador desde el panel de seguridad"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className={styles.btnPrimary}
-              disabled={actualizarPerfilMutation.isPending || nombre.trim() === perfil.nombre}
-            >
-              {actualizarPerfilMutation.isPending ? (
-                <>
-                  <span className={styles.spinner} />
-                  <span>Guardando...</span>
-                </>
-              ) : (
-                <span>Guardar Cambios</span>
-              )}
-            </button>
-          </form>
-        </div>
-
-        {/* COLUMNA 2: CAMBIO DE CONTRASEÑA */}
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <div className={`${styles.cardIcon} ${styles.cardIconSecurity}`}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </div>
-            <div>
-              <h3 className={styles.cardTitle}>Cambio de Contraseña</h3>
-              <p className={styles.cardSubtitle}>
-                Cambia la contraseña con la que ingresas a GearCore
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={handleCambiarPassword} className={styles.form}>
-            {successPassword && (
-              <div className={styles.alertSuccess}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span>¡Contraseña actualizada exitosamente!</span>
-              </div>
-            )}
-
-            {errorPassword && (
-              <div className={styles.alertError}>
-                <span>{errorPassword}</span>
-              </div>
-            )}
-
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Contraseña Actual *</label>
-              <div className={styles.passwordInputWrapper}>
-                <input
-                  type={showPasswordActual ? 'text' : 'password'}
-                  className={styles.formInput}
-                  value={passwordActual}
-                  onChange={(e) => setPasswordActual(e.target.value)}
-                  placeholder="Tu contraseña actual"
-                  required
-                />
-                <button
-                  type="button"
-                  className={styles.passwordToggleBtn}
-                  onClick={() => setShowPasswordActual(!showPasswordActual)}
-                  title={showPasswordActual ? 'Ocultar' : 'Mostrar'}
-                >
-                  {showPasswordActual ? (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </svg>
-                  ) : (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Nueva Contraseña *</label>
-              <div className={styles.passwordInputWrapper}>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className={styles.formInput}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mínimo 8 caracteres"
-                  minLength={8}
-                  required
-                />
-                <button
-                  type="button"
-                  className={styles.passwordToggleBtn}
-                  onClick={() => setShowPassword(!showPassword)}
-                  title={showPassword ? 'Ocultar' : 'Mostrar'}
-                >
-                  {showPassword ? (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </svg>
-                  ) : (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Confirmar Nueva Contraseña *</label>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                className={styles.formInput}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repite la nueva contraseña"
-                minLength={8}
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              className={styles.btnPrimary}
-              disabled={cambiandoPassword || !passwordActual || !password || !confirmPassword}
-            >
-              {cambiandoPassword ? (
-                <>
-                  <span className={styles.spinner} />
-                  <span>Actualizando clave...</span>
-                </>
-              ) : (
-                <span>Actualizar Contraseña</span>
-              )}
-            </button>
-          </form>
-        </div>
-      </div>
-
-      {/* SECCIÓN OPCIONAL: PERMISOS Y ALCANCE OPERATIVO SEGÚN ROL */}
-      <div className={styles.permissionsCard}>
-        <div className={styles.cardHeader}>
-          <div className={`${styles.cardIcon} ${styles.cardIconPermissions}`}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            </svg>
-          </div>
+      <div className={styles.hoja}>
+        {/* Sección 1: datos */}
+        <section className={styles.seccion} aria-labelledby="perfil-datos">
           <div>
-            <h3 className={styles.cardTitle}>Alcance Operativo de tu Rol ({rol})</h3>
-            <p className={styles.cardSubtitle}>
-              Módulos y facultades habilitadas en la plataforma según la política de seguridad RBAC
+            <h3 id="perfil-datos" className={styles.seccionNombre}>Tus datos</h3>
+            <p className={styles.seccionAyuda}>
+              Tu nombre aparece en las órdenes y en la auditoría. El correo y el rol los cambia un administrador.
             </p>
           </div>
-        </div>
 
-        <div className={styles.permissionsList}>
-          {rol === 'ADMINISTRADOR' && (
-            <>
-              <div className={styles.permissionItem}>
-                <div className={styles.permissionCheck}>✓</div>
-                <div className={styles.permissionText}>
-                  <h5>Control Total del Sistema</h5>
-                  <p>Acceso irrestricto a clientes, vehículos, órdenes de trabajo, catálogo e inventario.</p>
-                </div>
-              </div>
-              <div className={styles.permissionItem}>
-                <div className={styles.permissionCheck}>✓</div>
-                <div className={styles.permissionText}>
-                  <h5>Gestión de Usuarios y Roles</h5>
-                  <p>Creación de credenciales, modificación de roles RBAC y suspensión de cuentas.</p>
-                </div>
-              </div>
-              <div className={styles.permissionItem}>
-                <div className={styles.permissionCheck}>✓</div>
-                <div className={styles.permissionText}>
-                  <h5>Bitácora de Auditoría</h5>
-                  <p>Supervisión inmutable de eventos críticos, eliminaciones y cambios de precio.</p>
-                </div>
-              </div>
-            </>
-          )}
+          <form onSubmit={handleGuardarNombre} className={styles.campos}>
+            <div className={styles.campo}>
+              <label className={styles.rotulo} htmlFor="perfil-nombre">Nombre</label>
+              <input
+                id="perfil-nombre"
+                type="text"
+                className={styles.entrada}
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                placeholder="Nombre y apellido"
+                required
+              />
+            </div>
 
-          {rol === 'RECEPCIONISTA' && (
-            <>
-              <div className={styles.permissionItem}>
-                <div className={styles.permissionCheck}>✓</div>
-                <div className={styles.permissionText}>
-                  <h5>Atención de Clientes y Entendimiento de Necesidades</h5>
-                  <p>Recepción profesional del cliente, levantamiento de requerimientos, registro de fichas de vehículos y seguimiento.</p>
-                </div>
+            <dl className={styles.datosFijos}>
+              <div>
+                <dt>Correo para entrar</dt>
+                <dd>{perfil.email}</dd>
               </div>
-              <div className={styles.permissionItem}>
-                <div className={styles.permissionCheck}>✓</div>
-                <div className={styles.permissionText}>
-                  <h5>Coordinación de Atención y Reparación</h5>
-                  <p>Apertura de Órdenes de Trabajo, registro de kilometraje, estado de carrocería y coordinación con mecánicos.</p>
-                </div>
+              <div>
+                <dt>Rol</dt>
+                <dd>{getNombreRol(rol)}</dd>
               </div>
-              <div className={styles.permissionItem}>
-                <div className={styles.permissionCheck}>✓</div>
-                <div className={styles.permissionText}>
-                  <h5>Soluciones, Inventario y Cotizaciones</h5>
-                  <p>Consulta de repuestos disponibles, elaboración de presupuestos transparentes y ofrecimiento de soluciones al cliente.</p>
-                </div>
-              </div>
-            </>
-          )}
+            </dl>
 
-          {rol === 'MECANICO' && (
-            <>
-              <div className={styles.permissionItem}>
-                <div className={styles.permissionCheck}>✓</div>
-                <div className={styles.permissionText}>
-                  <h5>Diagnóstico Técnico y Reparación</h5>
-                  <p>Registro de hallazgos mecánicos, trabajos realizados y evidencia fotográfica.</p>
+            <div className={styles.acciones}>
+              <div aria-live="polite">
+                {nombreGuardado && <span className={styles.textoOk}>Nombre guardado.</span>}
+                {errorNombre && <span className={styles.textoError} role="alert">{errorNombre}</span>}
+              </div>
+              <button
+                type="submit"
+                className={styles.botonPrincipal}
+                disabled={actualizarPerfilMutation.isPending || nombre.trim() === perfil.nombre}
+              >
+                {actualizarPerfilMutation.isPending ? 'Guardando…' : 'Guardar nombre'}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* Sección 2: contraseña */}
+        <section className={styles.seccion} aria-labelledby="perfil-clave">
+          <div>
+            <h3 id="perfil-clave" className={styles.seccionNombre}>Contraseña</h3>
+            <p className={styles.seccionAyuda}>
+              Usa al menos 8 caracteres. Si te dieron una contraseña temporal, cámbiala aquí.
+            </p>
+          </div>
+
+          <form onSubmit={handleCambiarPassword} className={styles.campos}>
+            <div className={styles.campo}>
+              <label className={styles.rotulo} htmlFor="perfil-actual">Contraseña actual</label>
+              <div className={styles.conBoton}>
+                <input
+                  id="perfil-actual"
+                  type={showPasswordActual ? 'text' : 'password'}
+                  className={styles.entrada}
+                  value={passwordActual}
+                  onChange={(e) => setPasswordActual(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className={styles.botonMostrar}
+                  onClick={() => setShowPasswordActual(!showPasswordActual)}
+                  aria-label={showPasswordActual ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'}
+                >
+                  {showPasswordActual ? 'Ocultar' : 'Mostrar'}
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.dosColumnas}>
+              <div className={styles.campo}>
+                <label className={styles.rotulo} htmlFor="perfil-nueva">Nueva contraseña</label>
+                <div className={styles.conBoton}>
+                  <input
+                    id="perfil-nueva"
+                    type={showPassword ? 'text' : 'password'}
+                    className={styles.entrada}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    minLength={8}
+                    autoComplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className={styles.botonMostrar}
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Ocultar contraseña nueva' : 'Mostrar contraseña nueva'}
+                  >
+                    {showPassword ? 'Ocultar' : 'Mostrar'}
+                  </button>
                 </div>
               </div>
-              <div className={styles.permissionItem}>
-                <div className={styles.permissionCheck}>✓</div>
-                <div className={styles.permissionText}>
-                  <h5>Registro de Mano de Obra y Repuestos</h5>
-                  <p>Carga de horas dedicadas y solicitud/asignación de repuestos consumidos en OTs asignadas.</p>
-                </div>
+
+              <div className={styles.campo}>
+                <label className={styles.rotulo} htmlFor="perfil-repetir">Repite la nueva</label>
+                <input
+                  id="perfil-repetir"
+                  type={showPassword ? 'text' : 'password'}
+                  className={styles.entrada}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  minLength={8}
+                  autoComplete="new-password"
+                  required
+                />
               </div>
-              <div className={styles.permissionItem}>
-                <div className={styles.permissionCheck}>✓</div>
-                <div className={styles.permissionText}>
-                  <h5>Consulta de Inventario de Repuestos</h5>
-                  <p>Visualización de compatibilidad, disponibilidad en taller y ubicación física en bodega.</p>
-                </div>
+            </div>
+
+            <div className={styles.acciones}>
+              <div aria-live="polite">
+                {successPassword && <span className={styles.textoOk}>Contraseña cambiada.</span>}
+                {errorPassword && <span className={styles.textoError} role="alert">{errorPassword}</span>}
               </div>
-            </>
-          )}
-        </div>
+              <button
+                type="submit"
+                className={styles.botonPrincipal}
+                disabled={cambiandoPassword || !passwordActual || !password || !confirmPassword}
+              >
+                {cambiandoPassword ? 'Cambiando…' : 'Cambiar contraseña'}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* Sección 3: permisos del rol */}
+        <section className={styles.seccion} aria-labelledby="perfil-permisos">
+          <div>
+            <h3 id="perfil-permisos" className={styles.seccionNombre}>Qué puedes hacer</h3>
+            <p className={styles.seccionAyuda}>Según tu rol de {getNombreRol(rol).toLowerCase()}.</p>
+          </div>
+
+          <ul className={styles.permisos}>
+            {PERMISOS[rol].map((p) => (
+              <li key={p.nombre}>
+                <span className={styles.permisoNombre}>{p.nombre}</span>
+                <span className={styles.permisoDetalle}>{p.detalle}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );

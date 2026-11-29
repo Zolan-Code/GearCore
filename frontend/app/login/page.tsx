@@ -165,7 +165,7 @@ export default function LoginPage() {
               </h1>
               <p className={styles.bajada}>
                 Pide al administrador del taller que la restablezca desde «Usuarios y roles». Te
-                entregará una contraseña temporal que luego puedes cambiar en «Mi Perfil».
+                entregará una contraseña temporal que luego puedes cambiar en Mi perfil.
               </p>
               <button type="button" onClick={() => cambiarVista('login')} className={styles.botonPrincipal}>
                 Volver a iniciar sesión

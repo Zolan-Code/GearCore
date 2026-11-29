@@ -81,7 +81,7 @@ test('Fase 0: Detección de ruta activa en Sidebar (getActiveNavHref)', () => {
 });
 
 test('Fase 0: Nombre representativo de roles (getNombreRol)', () => {
-  assert.equal(getNombreRol('RECEPCIONISTA'), 'Asesor de Servicios');
+  assert.equal(getNombreRol('RECEPCIONISTA'), 'Asesor de servicios');
   assert.equal(getNombreRol('ADMINISTRADOR'), 'Administrador');
   assert.equal(getNombreRol('MECANICO'), 'Mecánico');
 });
