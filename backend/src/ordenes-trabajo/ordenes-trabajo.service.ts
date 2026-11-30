@@ -13,6 +13,7 @@ import { RegistrarHorasDto } from './dto/registrar-horas.dto';
 import { AgregarRepuestoOTDto } from './dto/agregar-repuesto-ot.dto';
 import { NotificadorWhatsAppService } from './notificadores/notificador-whatsapp.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
+import { descontarStock } from './stock';
 
 const ordenInclude = Prisma.validator<Prisma.OrdenTrabajoInclude>()({
   vehiculo: {
@@ -378,11 +379,14 @@ export class OrdenesTrabajoService {
     const precioUnitario = dto.precioUnitario ?? repuesto.precioVenta;
 
     return this.prisma.$transaction(async (tx) => {
-      // 1. Descontar automáticamente el stock
-      const repuestoActualizado = await tx.repuesto.update({
-        where: { id: dto.repuestoId },
-        data: { stock: { decrement: dto.cantidad } },
-      });
+      // 1. Descontar el stock solo si alcanza (atómico: evita stock negativo con cargas simultáneas)
+      const stock = await descontarStock(tx, dto.repuestoId, dto.cantidad);
+      if (!stock) {
+        const actual = await tx.repuesto.findUniqueOrThrow({ where: { id: dto.repuestoId }, select: { stock: true } });
+        throw new BadRequestException(
+          `Stock insuficiente para [${repuesto.codigo}] "${repuesto.nombre}". Solicitado: ${dto.cantidad}, Disponible en inventario: ${actual.stock}.`,
+        );
+      }
 
       // 2. Asociar a la OT
       const detalle = await tx.detalleOTRepuesto.create({
@@ -403,8 +407,8 @@ export class OrdenesTrabajoService {
           repuestoId: dto.repuestoId,
           tipo: TipoMovimientoStock.SALIDA_OT,
           cantidad: -dto.cantidad,
-          stockAnterior: repuesto.stock,
-          stockNuevo: repuestoActualizado.stock,
+          stockAnterior: stock.anterior,
+          stockNuevo: stock.nuevo,
           motivo: `Utilizado en OT #${orden.id.slice(0, 8).toUpperCase()} (Patente ${orden.vehiculo.patente})`,
           ordenTrabajoId: ordenId,
           usuarioId: usuarioId || null,

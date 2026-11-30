@@ -247,6 +247,26 @@ npm run dev
 
 ---
 
+### 6. Respaldos de la Base de Datos
+
+Los scripts de `backend/scripts/` usan `DATABASE_URL` de `backend/.env` (la contraseña no se muestra) y el `pg_dump`/`pg_restore` de PostgreSQL.
+
+```powershell
+# Respaldo manual: guarda gearcore-AAAA-MM-DD_HHMM.dump en Documentos\GearCore-respaldos
+# y conserva los últimos 14. -CopiaExtra copia además el más reciente a otra carpeta (OneDrive, pendrive).
+powershell -ExecutionPolicy Bypass -File backend\scripts\respaldo.ps1 -CopiaExtra "D:\Respaldos"
+
+# Programar el respaldo diario (tarea de Windows; si el PC estaba apagado, corre al encenderlo)
+powershell -ExecutionPolicy Bypass -File backend\scripts\programar-respaldo.ps1 -Hora "21:00"
+
+# Restaurar un respaldo (reemplaza los datos actuales; pide escribir RESTAURAR)
+powershell -ExecutionPolicy Bypass -File backend\scripts\restaurar.ps1 -Archivo "C:\...\gearcore-2026-11-30_2100.dump"
+```
+
+> Recomendado: usar `-CopiaExtra` hacia una carpeta fuera del PC. Una copia en el mismo disco no sirve si el disco falla.
+
+---
+
 ## Pruebas y Control de Calidad
 
 ### Pruebas Automatizadas del Frontend
