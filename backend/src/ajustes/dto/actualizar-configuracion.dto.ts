@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsNumber, Min, Max, IsNotEmpty } from 'class-validator';
+import { IsString, IsOptional, IsNumber, Min, Max, IsNotEmpty, MaxLength } from 'class-validator';
 
 export class ActualizarConfiguracionDto {
   @IsString()
@@ -23,8 +23,10 @@ export class ActualizarConfiguracionDto {
   @IsOptional()
   email?: string;
 
+  // Dirección web de la imagen o logo subido como data URL (PNG/JPG reducido en el navegador)
   @IsString()
   @IsOptional()
+  @MaxLength(3_000_000, { message: 'El logo es demasiado grande.' })
   logoUrl?: string;
 
   @IsNumber({}, { message: 'El IVA por defecto debe ser un número.' })

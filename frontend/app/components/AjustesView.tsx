@@ -8,6 +8,30 @@ import {
   ActualizarConfiguracionPayload,
 } from '../../hooks/ajustes/useAjustes';
 
+/** Reduce la imagen a `max` px por lado; PNG conserva la transparencia, JPG queda en JPG. */
+function reducirImagen(archivo: File, max: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(archivo);
+    const img = new Image();
+    img.onload = () => {
+      const escala = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * escala);
+      canvas.height = Math.round(img.height * escala);
+      const ctx = canvas.getContext('2d');
+      URL.revokeObjectURL(url);
+      if (!ctx) return reject(new Error('sin canvas'));
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(archivo.type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.9));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('imagen ilegible'));
+    };
+    img.src = url;
+  });
+}
+
 export default function AjustesView() {
   const { data: config, isLoading, isFetching, isError, error } = useConfiguracionTaller();
   const actualizarMutation = useActualizarConfiguracionTaller();
@@ -21,6 +45,33 @@ export default function AjustesView() {
   const [logoUrl, setLogoUrl] = useState('');
   const [ivaPorDefecto, setIvaPorDefecto] = useState<number>(19);
   const [validezDiasPorDefecto, setValidezDiasPorDefecto] = useState<number>(15);
+
+  const [procesandoLogo, setProcesandoLogo] = useState(false);
+  const [errorLogo, setErrorLogo] = useState<string | null>(null);
+
+  // Logo desde el dispositivo: se reduce a 400 px en el navegador y se guarda como data URL
+  async function subirLogo(e: React.ChangeEvent<HTMLInputElement>) {
+    const archivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!archivo) return;
+    setErrorLogo(null);
+    if (!['image/png', 'image/jpeg'].includes(archivo.type)) {
+      setErrorLogo('El logo debe ser una imagen PNG o JPG.');
+      return;
+    }
+    if (archivo.size > 10 * 1024 * 1024) {
+      setErrorLogo('La imagen pesa más de 10 MB. Elige una más liviana.');
+      return;
+    }
+    setProcesandoLogo(true);
+    try {
+      setLogoUrl(await reducirImagen(archivo, 400));
+    } catch {
+      setErrorLogo('No se pudo leer la imagen. Prueba con otro archivo.');
+    } finally {
+      setProcesandoLogo(false);
+    }
+  }
 
   const [feedbackSuccess, setFeedbackSuccess] = useState<string | null>(null);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
@@ -57,10 +108,10 @@ export default function AjustesView() {
     const payload: ActualizarConfiguracionPayload = {
       nombreComercial: nombreComercial.trim(),
       rut: rut.trim(),
-      direccion: direccion.trim() || undefined,
-      telefono: telefono.trim() || undefined,
-      email: email.trim() || undefined,
-      logoUrl: logoUrl.trim() || undefined,
+      direccion: direccion.trim(),
+      telefono: telefono.trim(),
+      email: email.trim(),
+      logoUrl: logoUrl.trim(), // vacío = quitar (el backend lo guarda como null)
       ivaPorDefecto: Number(ivaPorDefecto),
       validezDiasPorDefecto: Math.round(Number(validezDiasPorDefecto)),
     };
@@ -194,16 +245,44 @@ export default function AjustesView() {
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="aj-logo">Logo (dirección web de la imagen)</label>
-              <input
-                id="aj-logo"
-                type="url"
-                className={styles.input}
-                placeholder="https://ejemplo.com/logo.png"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-              />
-              <span className={styles.helperText}>Opcional. Imagen PNG o JPG en una dirección pública. Aparece en el PDF de las cotizaciones.</span>
+              <span className={styles.label} id="aj-logo-rotulo">Logo</span>
+              <div className={styles.logoFila}>
+                <div className={styles.logoVista}>
+                  {logoUrl ? <img src={logoUrl} alt="Logo actual del taller" /> : <span>Sin logo</span>}
+                </div>
+                <div className={styles.logoAcciones}>
+                  <label className={styles.btnArchivo}>
+                    {procesandoLogo ? 'Procesando…' : 'Subir imagen'}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg"
+                      onChange={subirLogo}
+                      disabled={procesandoLogo}
+                      aria-describedby="aj-logo-ayuda"
+                    />
+                  </label>
+                  {logoUrl && (
+                    <button type="button" className={styles.btnTexto} onClick={() => setLogoUrl('')}>
+                      Quitar
+                    </button>
+                  )}
+                </div>
+              </div>
+              {!logoUrl.startsWith('data:') && (
+                <input
+                  id="aj-logo"
+                  type="url"
+                  className={styles.input}
+                  placeholder="O pega una dirección web: https://ejemplo.com/logo.png"
+                  aria-labelledby="aj-logo-rotulo"
+                  value={logoUrl}
+                  onChange={(e) => setLogoUrl(e.target.value)}
+                />
+              )}
+              <span className={styles.helperText} id="aj-logo-ayuda">
+                Opcional. PNG o JPG; se reduce a 400 px. Aparece en el PDF de las cotizaciones al guardar los cambios.
+              </span>
+              {errorLogo && <span className={styles.avisoError} role="alert">{errorLogo}</span>}
             </div>
           </div>
         </section>

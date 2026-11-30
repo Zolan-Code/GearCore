@@ -338,3 +338,95 @@
     flex-wrap: wrap;
   }
 }
+
+/* Logo: vista previa + subir / quitar */
+.logoFila {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.logoVista {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.logoVista img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.logoVista span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.logoAcciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btnArchivo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btnArchivo:hover {
+  border-color: var(--text-muted);
+  background: var(--bg-hover);
+}
+
+/* El input queda encima del botón, invisible: así el teclado y los lectores lo usan */
+.btnArchivo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.btnArchivo:focus-within {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+.btnTexto {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.btnTexto:hover {
+  color: #b42318;
+}
+
+.btnTexto:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}

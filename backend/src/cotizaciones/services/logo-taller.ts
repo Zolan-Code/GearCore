@@ -17,7 +17,16 @@ export function esImagenSoportada(datos: Uint8Array): boolean {
   return png || jpg;
 }
 
+/** Logo subido desde el dispositivo: viene como data URL (data:image/png;base64,...). */
+export function logoDesdeDataUrl(valor: string): Buffer | null {
+  const m = /^data:image\/(png|jpe?g);base64,([A-Za-z0-9+/=\s]+)$/i.exec(valor);
+  if (!m) return null;
+  const datos = Buffer.from(m[2], 'base64');
+  return datos.length <= LIMITE_BYTES && esImagenSoportada(datos) ? datos : null;
+}
+
 export async function cargarLogo(url: string | null | undefined): Promise<Buffer | null> {
+  if (url?.startsWith('data:')) return logoDesdeDataUrl(url);
   if (!url || !/^https?:\/\//i.test(url)) return null;
   if (cache.has(url)) return cache.get(url) ?? null;
 
