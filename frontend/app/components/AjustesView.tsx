@@ -203,7 +203,7 @@ export default function AjustesView() {
                 value={logoUrl}
                 onChange={(e) => setLogoUrl(e.target.value)}
               />
-              <span className={styles.helperText}>Opcional. Si lo dejas vacío, el PDF sale sin logo.</span>
+              <span className={styles.helperText}>Opcional. Imagen PNG o JPG en una dirección pública. Aparece en el PDF de las cotizaciones.</span>
             </div>
           </div>
         </section>

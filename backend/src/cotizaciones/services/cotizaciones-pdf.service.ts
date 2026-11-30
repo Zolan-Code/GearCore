@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import { PrismaService } from '../../prisma/prisma.service';
+import { cargarLogo } from './logo-taller';
 
 export interface ItemPdfData {
   descripcion: string;
@@ -59,6 +60,7 @@ export class CotizacionesPdfService {
     }
 
     const nombreTaller = configTaller?.nombreComercial || 'GearCore';
+    const logo = await cargarLogo(configTaller?.logoUrl);
     const ivaPorc = configTaller?.ivaPorDefecto ?? 19;
     const lineasTaller = [
       configTaller?.rut ? `RUT ${configTaller.rut}` : '',
@@ -95,13 +97,25 @@ export class CotizacionesPdfService {
           new Date(new Date(data.creadoEn).getTime() + data.validezDias * 24 * 60 * 60 * 1000);
 
         // ================= ENCABEZADO =================
-        doc.fillColor(TINTA).font('Helvetica-Bold').fontSize(18).text(nombreTaller, IZQ, 40, { width: 320 });
+        // Logo del taller (si se configuró y se pudo cargar) a la izquierda del nombre
+        let xTaller = IZQ;
+        if (logo) {
+          try {
+            doc.image(logo, IZQ, 38, { fit: [60, 60], valign: 'center' });
+            xTaller = IZQ + 74;
+          } catch {
+            // archivo dañado: se omite el logo y el PDF sale igual
+          }
+        }
+        const anchoTaller = 332 - xTaller;
+        doc.fillColor(TINTA).font('Helvetica-Bold').fontSize(18).text(nombreTaller, xTaller, 40, { width: anchoTaller });
         doc.font('Helvetica').fontSize(8.5).fillColor(GRIS);
         let yTaller = doc.y + 4;
         for (const linea of lineasTaller) {
-          doc.text(linea, IZQ, yTaller, { width: 320 });
+          doc.text(linea, xTaller, yTaller, { width: anchoTaller });
           yTaller = doc.y + 1;
         }
+        if (xTaller !== IZQ) yTaller = Math.max(yTaller, 98);
 
         doc.fillColor(GRIS).font('Helvetica').fontSize(9).text('Cotización', 372, 40, { width: 200, align: 'right' });
         doc.fillColor(TINTA).font('Helvetica-Bold').fontSize(20).text(`N° ${String(data.numero).padStart(5, '0')}`, 372, 52, { width: 200, align: 'right' });
