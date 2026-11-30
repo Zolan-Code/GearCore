@@ -2683,12 +2683,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#047857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                </svg>
-                <h3 style={{ margin: 0 }}>Notificación al Cliente (WhatsApp)</h3>
-              </div>
+              <h3 style={{ margin: 0 }}>Avisar al cliente por WhatsApp</h3>
               <button
                 type="button"
                 className={styles.closeBtn}
@@ -2703,23 +2698,23 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
             </div>
 
             <div className={styles.modalBody}>
-              <div className={styles.whatsappBox}>
-                <div className={styles.whatsappHeader}>
-                  <span><strong>Destinatario:</strong> +{whatsappData.telefono || 'Sin número definido'}</span>
-                  <span className={styles.whatsappBadge}>
-                    Mensaje Editable
-                  </span>
-                </div>
-                <textarea
-                  value={textoWhatsappEditado}
-                  onChange={(e) => setTextoWhatsappEditado(e.target.value)}
-                  rows={8}
-                  className={styles.whatsappTextarea}
-                  placeholder="Redacta o ajusta el mensaje para el cliente..."
-                />
+              <p className={styles.whatsappPara}>
+                Para{' '}
+                <strong>{whatsappData.telefono ? `+${whatsappData.telefono}` : 'sin número registrado'}</strong>
+              </p>
+              <div>
+              <label className={styles.formLabel} htmlFor="wsp-mensaje">Mensaje</label>
+              <textarea
+                id="wsp-mensaje"
+                value={textoWhatsappEditado}
+                onChange={(e) => setTextoWhatsappEditado(e.target.value)}
+                rows={9}
+                className={styles.whatsappTextarea}
+                placeholder="Escribe el mensaje para el cliente"
+              />
               </div>
               <p className={styles.whatsappHint}>
-                Puedes editar directamente el texto antes de enviar. Al pulsar el botón se abrirá WhatsApp con el mensaje personalizado.
+                Puedes cambiar el texto antes de enviarlo. Los *asteriscos* se ven en negrita en WhatsApp.
               </p>
             </div>
 
@@ -2729,12 +2724,11 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                 className={styles.btnActionSecondary}
                 onClick={() => setShowWhatsappModal(false)}
               >
-                Cerrar
+                Cancelar
               </button>
               <button
                 type="button"
-                className={`${styles.btnWhatsApp} ${styles.btnWhatsAppPrimary}`}
-                style={{ padding: '10px 18px', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                className={styles.btnPrimary}
                 onClick={() => {
                   const fonoLimpio = (whatsappData.telefono || '').replace(/\D/g, '');
                   const encoded = encodeURIComponent(textoWhatsappEditado);
@@ -2744,11 +2738,7 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                   window.open(urlFinal, '_blank');
                 }}
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13" />
-                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                </svg>
-                <span>Abrir WhatsApp y Enviar</span>
+                Abrir WhatsApp
               </button>
             </div>
           </div>

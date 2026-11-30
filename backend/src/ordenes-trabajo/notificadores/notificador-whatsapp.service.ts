@@ -3,6 +3,7 @@ import {
   MensajeNotificacion,
   NotificadorCliente,
 } from './notificador-cliente.interface';
+import { mensajeWhatsApp } from './mensaje-whatsapp';
 
 @Injectable()
 export class NotificadorWhatsAppService implements NotificadorCliente {
@@ -28,12 +29,7 @@ export class NotificadorWhatsAppService implements NotificadorCliente {
 
     const codigoOt = otId.slice(0, 8).toUpperCase();
     const taller = nombreTaller?.trim() || 'GearCore Taller Mecánico';
-    const textoMensaje =
-      `Estimado(a) ${clienteNombre}:\n\n` +
-      `Le informamos desde *${taller}* que su vehículo patente *${patente}* ` +
-      `(Orden de Trabajo #${codigoOt}) se encuentra en estado: *${estado}*.\n\n` +
-      (detalle ? `*Detalle:* ${detalle}\n\n` : '') +
-      `Si tiene dudas o requiere más información, responda directamente a este mensaje. ¡Muchas gracias por su confianza!`;
+    const textoMensaje = mensajeWhatsApp({ clienteNombre, codigoOt, patente, estado, detalle, taller });
 
     const encoded = encodeURIComponent(textoMensaje);
     const url = fonoLimpio

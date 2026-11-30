@@ -37,9 +37,9 @@ test('Mejora Móvil: Modal de Gestión de Orden de Trabajo (Ficha OT)', () => {
   assert.ok(ordenesTsx.includes('placeholder="Detalle del diagnóstico..."'), 'Placeholder de diagnóstico debe ser breve');
 
   // 6. WhatsApp en Modo Oscuro
-  assert.ok(ordenesCss.includes('.btnWhatsAppPrimary'), 'ordenes-trabajo.module.css debe definir .btnWhatsAppPrimary');
-  assert.ok(ordenesCss.includes('[data-theme="dark"]) .btnWhatsAppPrimary'), 'Debe definir estilo en modo oscuro para el botón de WhatsApp');
-  assert.ok(ordenesTsx.includes('styles.btnWhatsAppPrimary'), 'OrdenesTrabajoView debe usar btnWhatsAppPrimary en modal de envío');
+  // El aviso por WhatsApp usa el botón principal grafito y un campo con etiqueta
+  assert.ok(ordenesTsx.includes('Abrir WhatsApp'), 'El modal de WhatsApp debe tener el botón Abrir WhatsApp');
+  assert.ok(ordenesTsx.includes('htmlFor="wsp-mensaje"'), 'El mensaje de WhatsApp debe tener una etiqueta asociada');
 });
 
 
