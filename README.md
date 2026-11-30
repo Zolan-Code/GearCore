@@ -267,6 +267,28 @@ powershell -ExecutionPolicy Bypass -File backend\scripts\restaurar.ps1 -Archivo 
 
 ---
 
+### 7. Arranque con un clic (instalación en el taller)
+
+Para usar GearCore en el PC del taller sin abrir terminales (modo producción):
+
+- **`Iniciar GearCore.bat`** (doble clic): comprueba que PostgreSQL esté corriendo, compila backend y frontend solo la primera vez, los levanta en segundo plano (puertos 3001 y 3000) y abre el navegador en `http://localhost:3000`. Los registros quedan en `logs\`.
+- **`Detener GearCore.bat`**: apaga el backend y el frontend (PostgreSQL sigue corriendo).
+- Tras actualizar el código, recompilar una vez:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\iniciar.ps1 -Compilar
+```
+
+- Para que se inicie solo al entrar a Windows (y quitarlo con `-Quitar`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\instalar-inicio.ps1
+```
+
+> El modo producción usa la carpeta `frontend\.next`. Antes de volver a `npm run dev`, borra esa carpeta para que no se mezclen las compilaciones.
+
+---
+
 ## Pruebas y Control de Calidad
 
 ### Pruebas Automatizadas del Frontend

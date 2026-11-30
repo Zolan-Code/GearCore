@@ -46,3 +46,5 @@ desktop.ini
 # Archivos temporales y de planificación local
 scratch/
 backend/planes/
+# Registros del arranque local (scripts/iniciar.ps1)
+logs/
