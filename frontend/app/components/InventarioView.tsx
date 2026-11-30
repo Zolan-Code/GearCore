@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { fetchWithAuth } from '../../lib/api';
 import styles from './inventario.module.css';
 import DataTable from './DataTable';
+import type { Column } from './DataTable';
 import Skeleton from './Skeleton';
 import { getNombreRol } from '../../hooks/usuarios/useUsuarios';
 import {
@@ -84,6 +85,9 @@ interface NotifyModalState {
 interface Props {
   userRole: Rol;
 }
+
+// El backend no envía costos al mecánico: estas columnas no se le muestran
+const COLUMNAS_COSTO = ['precioCompra', 'margenPorcentaje'];
 
 const NOMBRE_MOVIMIENTO: Record<string, string> = {
   ENTRADA_MANUAL: 'Entrada',
@@ -578,6 +582,7 @@ export default function InventarioView({ userRole }: Props) {
           </p>
         </div>
 
+        {userRole !== 'MECANICO' && (
         <div className={styles.toolbarActions}>
           <button
             type="button"
@@ -609,6 +614,7 @@ export default function InventarioView({ userRole }: Props) {
             <span>Importar CSV</span>
           </button>
         </div>
+        )}
       </div>
 
       {/* Pestañas por tipo (Todo | Repuestos | Insumos) */}
@@ -902,7 +908,7 @@ export default function InventarioView({ userRole }: Props) {
             )}
           </>
         }
-        columns={[
+        columns={([
           {
             id: 'codigo',
             accessor: 'codigo',
@@ -1085,7 +1091,7 @@ export default function InventarioView({ userRole }: Props) {
               </div>
             ),
           },
-        ]}
+        ] as Column<Repuesto>[]).filter((c) => userRole !== 'MECANICO' || !COLUMNAS_COSTO.includes(c.id ?? ''))}
       />
 
       {/* MODAL: CREAR / EDITAR REPUESTO */}

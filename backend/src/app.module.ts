@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { OcultarCostosInterceptor } from './common/ocultar-costos.interceptor';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { ClientesModule } from './clientes/clientes.module';
@@ -27,5 +29,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     AjustesModule,
     DashboardModule,
   ],
+  // Quita costos y márgenes de las respuestas para el rol MECANICO
+  providers: [{ provide: APP_INTERCEPTOR, useClass: OcultarCostosInterceptor }],
 })
 export class AppModule {}
