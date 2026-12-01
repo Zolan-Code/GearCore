@@ -97,6 +97,28 @@ export function useCrearVehiculo() {
   });
 }
 
+// Editar cliente o vehículo: los opcionales vacíos van como null para que el backend los borre
+export function useActualizarCliente() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, datos }: { id: string; datos: Record<string, unknown> }) =>
+      fetchWithAuth<Cliente>(`/clientes/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clientes'] }),
+  });
+}
+
+export function useActualizarVehiculo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, datos }: { id: string; datos: Record<string, unknown> }) =>
+      fetchWithAuth<VehiculoSimple>(`/vehiculos/${id}`, { method: 'PATCH', body: JSON.stringify(datos) }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['clientes'] });
+      queryClient.invalidateQueries({ queryKey: ['vehiculos'] });
+    },
+  });
+}
+
 export interface DecodificarVinResult {
   valido: boolean;
   marca?: string;

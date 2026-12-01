@@ -15,6 +15,8 @@ import DataTable from './DataTable';
 import {
   useClientes,
   useCrearCliente,
+  useActualizarCliente,
+  useActualizarVehiculo,
   useCrearVehiculo,
   useDecodificarVin,
 } from '../../hooks/clientes/useClientes';
@@ -166,6 +168,8 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
   } = useClientes();
 
   const crearClienteMutation = useCrearCliente();
+  const actualizarClienteMutation = useActualizarCliente();
+  const actualizarVehiculoMutation = useActualizarVehiculo();
   const crearVehiculoMutation = useCrearVehiculo();
   const decodificarVinMutation = useDecodificarVin();
   const [vinFeedback, setVinFeedback] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
@@ -210,6 +214,9 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
   const [showModalVehiculo, setShowModalVehiculo] = useState(false);
   // Cliente creado desde «Nuevo vehículo»: al guardarlo se vuelve al vehículo con ese dueño elegido
   const [volverAVehiculo, setVolverAVehiculo] = useState(false);
+  // Edición: los mismos modales de alta, con los datos del registro cargados
+  const [editandoClienteId, setEditandoClienteId] = useState<string | null>(null);
+  const [editandoVehiculoId, setEditandoVehiculoId] = useState<string | null>(null);
   const [clienteRecienCreado, setClienteRecienCreado] = useState<(typeof clientes)[number] | null>(null);
 
   // Formulario Nuevo Cliente
@@ -252,7 +259,27 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
     setShowModalVehiculo(true);
   }
 
+  function abrirEditarVehiculo(v: Vehiculo) {
+    setVehiculoError(null);
+    setVehiculoSuccess(null);
+    setVinFeedback(null);
+    setClienteSearchModal('');
+    setShowClienteSuggestions(false);
+    setFormVehiculo({
+      clienteId: v.clienteId || v.cliente?.id || '',
+      patente: v.patente,
+      marca: v.marca,
+      modelo: v.modelo,
+      vin: v.vin || '',
+      anio: v.anio ? String(v.anio) : '',
+      kilometraje: v.kilometraje != null ? String(v.kilometraje) : '',
+    });
+    setEditandoVehiculoId(v.id);
+    setShowModalVehiculo(true);
+  }
+
   function handleCerrarModalVehiculo() {
+    setEditandoVehiculoId(null);
     setShowModalVehiculo(false);
     setVinFeedback(null);
     setVehiculoError(null);
@@ -369,9 +396,25 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
     setShowModalCliente(true);
   }
 
+  function abrirEditarCliente(c: Cliente) {
+    setFormCliente({ nombre: c.nombre, rut: c.rut, telefono: c.telefono || '', email: c.email || '' });
+    setClienteError(null);
+    setClienteSuccess(null);
+    setEditandoClienteId(c.id);
+    setShowClienteDetailModal(false);
+    setShowModalCliente(true);
+  }
+
   function cerrarModalCliente() {
     setShowModalCliente(false);
     setClienteSuccess(null);
+    if (editandoClienteId) {
+      const id = editandoClienteId;
+      setEditandoClienteId(null);
+      setFormCliente({ nombre: '', rut: '', telefono: '', email: '' });
+      handleOpenClienteModal(id);
+      return;
+    }
     if (volverAVehiculo) {
       setVolverAVehiculo(false);
       setShowModalVehiculo(true);
@@ -396,6 +439,20 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
 
     setSavingCliente(true);
     try {
+      if (editandoClienteId) {
+        await actualizarClienteMutation.mutateAsync({
+          id: editandoClienteId,
+          datos: {
+            nombre: formCliente.nombre.trim(),
+            rut: formatearRut(formCliente.rut),
+            telefono: formCliente.telefono.trim() || null,
+            email: formCliente.email.trim() || null,
+          },
+        });
+        cerrarModalCliente();
+        return;
+      }
+
       const nuevoCliente = await crearClienteMutation.mutateAsync({
         nombre: formCliente.nombre.trim(),
         rut: formatearRut(formCliente.rut),
@@ -448,6 +505,24 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
 
     setSavingVehiculo(true);
     try {
+      if (editandoVehiculoId) {
+        const actualizado = await actualizarVehiculoMutation.mutateAsync({
+          id: editandoVehiculoId,
+          datos: {
+            clienteId: formVehiculo.clienteId,
+            patente: formatearPatente(formVehiculo.patente),
+            marca: formVehiculo.marca.trim(),
+            modelo: formVehiculo.modelo.trim(),
+            vin: formVehiculo.vin.trim() || null,
+            anio: formVehiculo.anio ? parseInt(formVehiculo.anio, 10) : null,
+            kilometraje: formVehiculo.kilometraje ? parseInt(formVehiculo.kilometraje, 10) : null,
+          },
+        });
+        handleCerrarModalVehiculo();
+        await handleSelectVehiculo(actualizado as any);
+        return;
+      }
+
       const payload: any = {
         clienteId: formVehiculo.clienteId,
         patente: formatearPatente(formVehiculo.patente),
@@ -901,6 +976,13 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
               >
                 Cerrar ficha
               </button>
+              <button
+                type="button"
+                className={styles.btnSecondary}
+                onClick={() => abrirEditarVehiculo(selectedVehiculo)}
+              >
+                Editar datos
+              </button>
               {/* Foto de referencia (Wikipedia) o silueta */}
               <VehiclePhoto marca={selectedVehiculo.marca} modelo={selectedVehiculo.modelo} />
             </div>
@@ -1004,7 +1086,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
         <div className={styles.modalOverlay}>
           <div className={styles.modalCard}>
             <div className={styles.modalHeader}>
-              <h3>Nuevo cliente</h3>
+              <h3>{editandoClienteId ? 'Editar cliente' : 'Nuevo cliente'}</h3>
               <button
                 type="button"
                 className={styles.modalClose}
@@ -1129,7 +1211,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                   className={styles.btnPrimary}
                   disabled={savingCliente}
                 >
-                  {savingCliente ? 'Guardando…' : 'Guardar cliente'}
+                  {savingCliente ? 'Guardando…' : editandoClienteId ? 'Guardar cambios' : 'Guardar cliente'}
                 </button>
               </div>
             </form>
@@ -1143,7 +1225,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
         <div className={styles.modalOverlay}>
           <div className={styles.modalCard}>
             <div className={styles.modalHeader}>
-              <h3>Nuevo vehículo</h3>
+              <h3>{editandoVehiculoId ? 'Editar vehículo' : 'Nuevo vehículo'}</h3>
               <button
                 type="button"
                 className={styles.modalClose}
@@ -1195,7 +1277,13 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                       Cambiar
                     </button>
                   </div>
-                ) : (
+                ) : null}
+                {editandoVehiculoId && clienteSeleccionadoVehiculo ? (
+                  <p className={styles.ayudaCampo}>
+                    Si el auto se vendió, usa «Cambiar» para elegir al nuevo dueño. El historial de órdenes se mantiene con la patente.
+                  </p>
+                ) : null}
+                {clienteSeleccionadoVehiculo ? null : (
                   <div style={{ position: 'relative' }} ref={clienteSearchModalRef}>
                     <div className={styles.clientSearchModalWrapper}>
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.clientSearchModalIcon}>
@@ -1420,7 +1508,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                   className={styles.btnPrimary}
                   disabled={savingVehiculo}
                 >
-                  {savingVehiculo ? 'Guardando…' : 'Guardar vehículo'}
+                  {savingVehiculo ? 'Guardando…' : editandoVehiculoId ? 'Guardar cambios' : 'Guardar vehículo'}
                 </button>
               </div>
             </form>
@@ -1539,6 +1627,13 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                 </div>
 
                 <div className={styles.modalFooter}>
+                  <button
+                    type="button"
+                    className={styles.btnSecondary}
+                    onClick={() => abrirEditarCliente(selectedClienteModal)}
+                  >
+                    Editar datos
+                  </button>
                   <button
                     type="button"
                     className={styles.btnSecondary}
