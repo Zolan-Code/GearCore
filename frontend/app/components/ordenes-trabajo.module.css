@@ -3752,3 +3752,160 @@
   padding: 0 16px;
   font-size: 14px;
 }
+
+/* ------------------------------------------------------------------
+ * Nueva orden: lista corta de vehículos, atajos marcables, km y pie
+ * ------------------------------------------------------------------ */
+.vehiculosCatalogList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.vehiculosCatalogList li + li {
+  border-top: 1px solid var(--border-color);
+}
+
+.vehiculoCatalogItem,
+.vehiculoCatalogItem:hover {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) minmax(0, 40%);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  font-family: inherit;
+}
+
+.vehiculoCatalogItem {
+  background: transparent;
+}
+
+.vehiculoCatalogItem:hover {
+  background: var(--bg-hover);
+}
+
+.vehiculoCatalogItem .plateBadge {
+  justify-self: start;
+}
+
+.vehiculoCatalogItem:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: -2px;
+}
+
+.vehiculoCatalogItemModel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vehiculoCatalogItemModel .vehiculoCatalogYearBadge {
+  font-weight: 400;
+}
+
+.vehiculoCatalogItemOwner {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.vehiculosCatalogLoading,
+.vehiculosCatalogEmpty {
+  padding: 12px 0;
+  text-align: left;
+  font-size: 14px;
+}
+
+.vehiculoNoEsta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.enlaceRegistrar {
+  font-weight: 600;
+  color: #15708f;
+  text-decoration: none;
+}
+
+.enlaceRegistrar:hover {
+  text-decoration: underline;
+}
+
+.enlaceRegistrar:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+:global([data-theme="dark"]) .enlaceRegistrar {
+  color: #6cc8e8;
+}
+
+@media (max-width: 640px) {
+  .vehiculoCatalogItem,
+  .vehiculoCatalogItem:hover {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .vehiculoCatalogItemOwner {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+/* Atajo marcado: borde y texto del color principal, sin relleno de acento */
+.faultChip.faultChipActive,
+:global([data-theme="dark"]) .faultChip.faultChipActive {
+  background: var(--bg-hover);
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.faultChip.faultChipActive svg {
+  color: var(--text-primary);
+}
+
+.campoKm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.campoKm .formInput {
+  max-width: 280px;
+}
+
+.kmAviso {
+  font-size: 13px;
+  color: #a15c00;
+}
+
+:global([data-theme="dark"]) .kmAviso {
+  color: #f0b45c;
+}
+
+.pieFaltante {
+  align-self: center;
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--text-muted);
+}

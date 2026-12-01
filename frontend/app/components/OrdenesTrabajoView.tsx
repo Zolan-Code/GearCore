@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { alternarAtajo, tieneAtajo } from '../../lib/atajos-falla';
 import { fetchWithAuth } from '../../lib/api';
 import styles from './ordenes-trabajo.module.css';
 import DataTable, { Column } from './DataTable';
@@ -73,6 +75,13 @@ const FALLAS_COMUNES = [
   { id: 'ruido_motor', label: 'Ruido anormal en motor', desc: 'Traqueteo o chillido en correas de accesorios' },
 ];
 
+function urlNuevoVehiculo(busqueda: string): string {
+  const posiblePatente = busqueda.replace(/[\s.-]/g, '').toUpperCase();
+  return /^[A-Z0-9]{5,6}$/.test(posiblePatente)
+    ? `/clientes?nuevo=vehiculo&patente=${posiblePatente}`
+    : '/clientes?nuevo=vehiculo';
+}
+
 function renderFallaIcon(id: string) {
   switch (id) {
     case 'frenos':
@@ -123,7 +132,8 @@ function renderFallaIcon(id: string) {
     case 'clima':
       return (
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          <path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" />
+          <path d="m9 3 3 3 3-3M9 21l3-3 3 3M3 9l3 3-3 3M21 9l-3 3 3 3" />
         </svg>
       );
     case 'ruido_motor':
@@ -187,12 +197,10 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
   const [showCrearModal, setShowCrearModal] = useState(false);
   const [vehiculoSearch, setVehiculoSearch] = useState('');
   const [selectedVehiculo, setSelectedVehiculo] = useState<VehiculoSimple | null>(null);
-  const [paginaVehiculos, setPaginaVehiculos] = useState(1);
-
-  // Consulta paginada de 3 en 3 vehículos en base de datos (con filtrado reactivo)
+  // Lista corta de los últimos vehículos registrados; el resto se encuentra con el buscador
   const { data: vehiculosPaginadosData, isLoading: cargandoVehiculosPaginados } = useVehiculosPaginados({
-    pagina: paginaVehiculos,
-    limite: 3,
+    pagina: 1,
+    limite: 5,
     search: vehiculoSearch,
     enabled: showCrearModal,
   });
@@ -428,7 +436,6 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
   function resetCrearForm() {
     setSelectedVehiculo(null);
     setVehiculoSearch('');
-    setPaginaVehiculos(1);
     setNuevaFalla('');
     setNuevoMecanicoId('');
     setNuevoCombustible('0%');
@@ -1209,131 +1216,65 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                       </div>
                     ) : (
                       <>
-                        <div className={styles.vehiculoSearchWrapper}>
-                          <input
-                            type="text"
-                            className={styles.formInput}
-                            placeholder="Buscar por patente, modelo o cliente"
-                            value={vehiculoSearch}
-                            onChange={(e) => {
-                              setVehiculoSearch(e.target.value);
-                              setPaginaVehiculos(1);
-                            }}
-                            autoFocus
-                          />
-                        </div>
+                        <input
+                          type="text"
+                          className={styles.formInput}
+                          placeholder="Buscar por patente, modelo o cliente"
+                          aria-label="Buscar vehículo"
+                          value={vehiculoSearch}
+                          onChange={(e) => setVehiculoSearch(e.target.value)}
+                          autoFocus
+                        />
 
-                        {/* Catálogo rápido de patentes con paginación de 3 en 3 (Opción A: Grilla horizontal de 3 tarjetas) */}
                         <div className={styles.vehiculosCatalogPanel}>
                           <div className={styles.vehiculosCatalogHeader}>
                             <span className={styles.vehiculosCatalogTitle}>
-                              Vehículos registrados
+                              {vehiculoSearch.trim() ? 'Coincidencias' : 'Últimos registrados'}
                             </span>
-                            <span className={styles.vehiculosCatalogCountBadge}>
-                              {cargandoVehiculosPaginados ? '…' : `${vehiculosPaginadosData?.total ?? 0} en total`}
-                            </span>
+                            {(vehiculosPaginadosData?.total ?? 0) > (vehiculosPaginadosData?.items.length ?? 0) && (
+                              <span className={styles.vehiculosCatalogCountBadge}>
+                                {vehiculosPaginadosData?.items.length} de {vehiculosPaginadosData?.total}, escribe para ver el resto
+                              </span>
+                            )}
                           </div>
 
-                          <div className={styles.vehiculosCatalogList}>
-                            {cargandoVehiculosPaginados ? (
-                              <div className={styles.vehiculosCatalogLoading}>
-                                Cargando vehículos…
-                              </div>
-                            ) : !vehiculosPaginadosData?.items || vehiculosPaginadosData.items.length === 0 ? (
-                              <div className={styles.vehiculosCatalogEmpty}>
-                                {vehiculoSearch ? 'No hay vehículos coincidentes.' : 'No hay vehículos registrados.'}
-                              </div>
-                            ) : (
-                              vehiculosPaginadosData.items.map((v) => {
-                                const estaSeleccionado = selectedVehiculo?.id === v.id;
-                                return (
-                                  <div
-                                    key={v.id}
-                                    className={`${styles.vehiculoCatalogItem} ${estaSeleccionado ? styles.vehiculoCatalogItemActive : ''}`}
+                          {cargandoVehiculosPaginados ? (
+                            <div className={styles.vehiculosCatalogLoading}>Cargando vehículos…</div>
+                          ) : !vehiculosPaginadosData?.items.length ? (
+                            <div className={styles.vehiculosCatalogEmpty}>
+                              {vehiculoSearch.trim()
+                                ? `No hay vehículos que coincidan con «${vehiculoSearch.trim()}».`
+                                : 'Todavía no hay vehículos registrados.'}
+                            </div>
+                          ) : (
+                            <ul className={styles.vehiculosCatalogList}>
+                              {vehiculosPaginadosData.items.map((v) => (
+                                <li key={v.id}>
+                                  <button
+                                    type="button"
+                                    className={styles.vehiculoCatalogItem}
                                     onClick={() => {
                                       setSelectedVehiculo(v);
                                       if (v.kilometraje) setNuevoKm(v.kilometraje.toString());
                                     }}
-                                    title="Seleccionar este vehículo para la orden"
                                   >
-                                    <div className={styles.vehiculoCatalogItemHeader}>
-                                      <span className={styles.plateBadge}>{v.patente}</span>
-                                      {v.anio && (
-                                        <span className={styles.vehiculoCatalogYearBadge}>{v.anio}</span>
-                                      )}
-                                    </div>
-                                    <div className={styles.vehiculoCatalogItemModel}>
+                                    <span className={styles.plateBadge}>{v.patente}</span>
+                                    <span className={styles.vehiculoCatalogItemModel}>
                                       {v.marca} {v.modelo}
-                                    </div>
-                                    <div className={styles.vehiculoCatalogItemOwner}>
-                                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                        <circle cx="12" cy="7" r="4" />
-                                      </svg>
-                                      <span>{v.cliente.nombre}</span>
-                                    </div>
-                                  </div>
-                                );
-                              })
-                            )}
-                          </div>
-
-                          {/* Barra de Paginación de 3 en 3 (Requerimiento de Usuario: Botones 1, 2...) */}
-                          <div className={styles.vehiculosPaginationBar}>
-                            <span className={styles.vehiculosPaginationInfo}>
-                              Página {paginaVehiculos} de {Math.max(1, vehiculosPaginadosData?.totalPaginas ?? 1)}
-                            </span>
-                            <div className={styles.vehiculosPaginationBtns}>
-                              <button
-                                type="button"
-                                className={styles.vehiculoPageBtn}
-                                disabled={paginaVehiculos <= 1 || cargandoVehiculosPaginados}
-                                onClick={() => setPaginaVehiculos((prev) => Math.max(1, prev - 1))}
-                                title="Página anterior"
-                              >
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                  <polyline points="15 18 9 12 15 6" />
-                                </svg>
-                              </button>
-
-                              {Array.from({ length: Math.min(5, Math.max(1, vehiculosPaginadosData?.totalPaginas ?? 1)) }, (_, i) => {
-                                const totalPags = Math.max(1, vehiculosPaginadosData?.totalPaginas ?? 1);
-                                let p = i + 1;
-                                if (totalPags > 5 && paginaVehiculos > 3) {
-                                  p = Math.min(totalPags - 4 + i, Math.max(1, paginaVehiculos - 2 + i));
-                                }
-                                return (
-                                  <button
-                                    key={p}
-                                    type="button"
-                                    className={`${styles.vehiculoPageBtn} ${paginaVehiculos === p ? styles.vehiculoPageBtnActive : ''}`}
-                                    onClick={() => setPaginaVehiculos(p)}
-                                    disabled={cargandoVehiculosPaginados}
-                                  >
-                                    {p}
+                                      {v.anio ? <span className={styles.vehiculoCatalogYearBadge}> {v.anio}</span> : null}
+                                    </span>
+                                    <span className={styles.vehiculoCatalogItemOwner}>{v.cliente.nombre}</span>
                                   </button>
-                                );
-                              })}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
 
-                              <button
-                                type="button"
-                                className={styles.vehiculoPageBtn}
-                                disabled={
-                                  paginaVehiculos >= (vehiculosPaginadosData?.totalPaginas ?? 1) ||
-                                  cargandoVehiculosPaginados
-                                }
-                                onClick={() =>
-                                  setPaginaVehiculos((prev) =>
-                                    Math.min(vehiculosPaginadosData?.totalPaginas ?? 1, prev + 1)
-                                  )
-                                }
-                                title="Página siguiente"
-                              >
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                  <polyline points="9 18 15 12 9 6" />
-                                </svg>
-                              </button>
-                            </div>
+                          <div className={styles.vehiculoNoEsta}>
+                            <span>¿No está en la lista?</span>
+                            <Link href={urlNuevoVehiculo(vehiculoSearch)} className={styles.enlaceRegistrar}>
+                              Registrar vehículo nuevo
+                            </Link>
                           </div>
                         </div>
                       </>
@@ -1341,74 +1282,70 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                   </div>
                 </div>
 
-                {/* Kilometraje de Ingreso */}
-                <div className={styles.rowTwoCols}>
-                  <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Kilometraje al recibir</label>
-                    <input
-                      type="number"
-                      className={styles.formInput}
-                      placeholder="Ej: 115000"
-                      value={nuevoKm}
-                      onChange={(e) => setNuevoKm(e.target.value)}
-                    />
-                  </div>
-
-                  <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Mecánico</label>
-                    <select
-                      className={styles.formSelect}
-                      value={nuevoMecanicoId}
-                      onChange={(e) => setNuevoMecanicoId(e.target.value)}
-                    >
-                      <option value="">Asignar después</option>
-                      {mecanicos.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.nombre} ({m.email})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Paso 2: Selector Visual de Fallas Preconfiguradas (SCRUM-21) */}
+                {/* Paso 2: Motivo de ingreso; cada atajo agrega su texto con un clic y lo quita con otro */}
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>
+                  <label className={styles.formLabel} htmlFor="ot-falla">
                     2. Falla o motivo de ingreso *
-                    <span className={styles.formLabelNota}>Los atajos agregan el texto</span>
+                    <span className={styles.formLabelNota}>Un clic en un atajo agrega el texto; otro lo quita</span>
                   </label>
 
                   <div className={styles.chipsContainer}>
-                    {FALLAS_COMUNES.map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        className={styles.faultChip}
-                        onClick={() => {
-                          setNuevaFalla((prev) =>
-                            prev ? `${prev}. ${f.label}: ${f.desc}` : `${f.label}: ${f.desc}`
-                          );
-                        }}
-                        title={f.desc}
-                      >
-                        {renderFallaIcon(f.id)}
-                        <span>{f.label}</span>
-                      </button>
-                    ))}
+                    {FALLAS_COMUNES.map((f) => {
+                      const frase = `${f.label}: ${f.desc}`;
+                      const activo = tieneAtajo(nuevaFalla, frase);
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          className={`${styles.faultChip} ${activo ? styles.faultChipActive : ''}`}
+                          aria-pressed={activo}
+                          onClick={() => setNuevaFalla((prev) => alternarAtajo(prev, frase))}
+                          title={activo ? 'Quitar del motivo' : f.desc}
+                        >
+                          {renderFallaIcon(f.id)}
+                          <span>{f.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
 
                   <textarea
+                    id="ot-falla"
                     className={styles.formTextarea}
                     placeholder="Qué le pasa al vehículo, según el cliente"
                     value={nuevaFalla}
                     onChange={(e) => setNuevaFalla(e.target.value)}
-                    required
                   />
                 </div>
 
                 {/* Paso 3: Checklist de Recepción (SCRUM-11) */}
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>3. Estado al recibir</label>
+
+                  <div className={styles.campoKm}>
+                    <label htmlFor="ot-km" className={styles.subRotulo}>Kilometraje</label>
+                    <input
+                      id="ot-km"
+                      type="number"
+                      min="0"
+                      inputMode="numeric"
+                      className={styles.formInput}
+                      placeholder="Ej: 115000"
+                      value={nuevoKm}
+                      onChange={(e) => setNuevoKm(e.target.value)}
+                    />
+                    {selectedVehiculo?.kilometraje ? (
+                      nuevoKm && Number(nuevoKm) < selectedVehiculo.kilometraje ? (
+                        <span className={styles.kmAviso} role="status">
+                          Es menor que el último registro ({selectedVehiculo.kilometraje.toLocaleString('es-CL')} km). Revisa el número.
+                        </span>
+                      ) : (
+                        <span className={styles.formLabelNota}>
+                          Último registro: {selectedVehiculo.kilometraje.toLocaleString('es-CL')} km
+                        </span>
+                      )
+                    ) : null}
+                  </div>
 
                   {/* Nivel de Combustible (Barra Segmentada) */}
                   <div style={{ marginTop: '8px' }}>
@@ -1632,9 +1569,36 @@ export default function OrdenesTrabajoView({ userRole, userId }: Props) {
                     />
                   </div>
                 </div>
+
+                {/* Paso 4: Mecánico */}
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel} htmlFor="ot-mecanico">4. Mecánico</label>
+                  <select
+                    id="ot-mecanico"
+                    className={styles.formSelect}
+                    value={nuevoMecanicoId}
+                    onChange={(e) => setNuevoMecanicoId(e.target.value)}
+                  >
+                    <option value="">Asignar después</option>
+                    {mecanicos.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div className={styles.modalFooter}>
+                {(() => {
+                  const faltan = [
+                    !selectedVehiculo && 'elegir el vehículo',
+                    !nuevaFalla.trim() && 'escribir el motivo de ingreso',
+                  ].filter(Boolean);
+                  return faltan.length ? (
+                    <span className={styles.pieFaltante}>Falta {faltan.join(' y ')}</span>
+                  ) : null;
+                })()}
                 <button
                   type="button"
                   className={styles.btnActionSecondary}

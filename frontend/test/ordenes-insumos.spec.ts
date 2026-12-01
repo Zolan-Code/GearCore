@@ -56,7 +56,7 @@ test('OTs: Insumos de Taller, Buscador por SKU/Nombre y Evidencia sin URL', asyn
     );
   });
 
-  await t.test('Catálogo paginado de 3 vehículos en Base de Datos (Botones 1, 2...)', () => {
+  await t.test('Lista corta de vehículos que se filtra con el buscador', () => {
     assert.ok(
       otViewContent.includes('useVehiculosPaginados'),
       'Debe utilizar el hook TanStack Query useVehiculosPaginados'
@@ -74,8 +74,12 @@ test('OTs: Insumos de Taller, Buscador por SKU/Nombre y Evidencia sin URL', asyn
       'Debe renderizar los items de vehículos con clase vehiculoCatalogItem'
     );
     assert.ok(
-      otViewContent.includes('vehiculoPageBtn'),
-      'Debe contener botones de paginación numérica'
+      !otViewContent.includes('vehiculoPageBtn'),
+      'La lista de vehículos ya no se pagina: se encuentra con el buscador'
+    );
+    assert.ok(
+      otViewContent.includes('Registrar vehículo nuevo'),
+      'Si no hay coincidencias, ofrece registrar el vehículo'
     );
   });
 });

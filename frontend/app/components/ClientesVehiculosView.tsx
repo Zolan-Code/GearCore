@@ -259,6 +259,17 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
     setFormVehiculo(initialFormVehiculo);
   }
 
+  // Desde «Nueva orden»: /clientes?nuevo=vehiculo&patente=XX abre el registro con la patente escrita
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('nuevo') !== 'vehiculo') return;
+    handleAbrirModalVehiculo();
+    const patente = params.get('patente');
+    if (patente) setFormVehiculo((f) => ({ ...f, patente }));
+    window.history.replaceState(null, '', window.location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Ficha de detalle de cliente y sus vehículos (Modal)
   const [selectedClienteModal, setSelectedClienteModal] = useState<Cliente | null>(null);
   const [loadingClienteModal, setLoadingClienteModal] = useState(false);
