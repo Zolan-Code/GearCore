@@ -1801,3 +1801,115 @@ td .clientPhoneLink:hover {
     border-top: 1px solid var(--border-color);
   }
 }
+
+/* ------------------------------------------------------------------
+ * Modales de cliente y vehículo en la línea sobria del sistema
+ * ------------------------------------------------------------------ */
+.modalHeader h3 {
+  margin: 0;
+  font-family: var(--fuente-marca), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.modalClose {
+  border-radius: 4px;
+}
+
+.modalClose:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+}
+
+.formField label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  align-items: baseline;
+}
+
+.inputControl {
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.inputControl:focus {
+  border-color: var(--input-border);
+  box-shadow: none;
+}
+
+.inputControl:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 1px;
+}
+
+.clientSearchModalWrapper .inputControl {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.inputMayus {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.inputMayus::placeholder {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.alertBox {
+  border-radius: 4px;
+}
+
+.ayudaCampo {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.enlaceAccion {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #15708f;
+  cursor: pointer;
+}
+
+.enlaceAccion:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.enlaceAccion:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.enlaceAccion:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+:global([data-theme="dark"]) .enlaceAccion:not(:disabled) {
+  color: #6cc8e8;
+}
+
+.modalFooter {
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* La regla global de modo oscuro pinta cabecera y pie con otro fondo; aquí van sobre la tarjeta */
+:global([data-theme="dark"]) .modalCard .modalHeader,
+:global([data-theme="dark"]) .modalCard .modalFooter {
+  background: transparent !important;
+}

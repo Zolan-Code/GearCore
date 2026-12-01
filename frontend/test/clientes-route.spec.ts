@@ -35,7 +35,7 @@ test('Fase 1: Módulo Clientes y Vehículos (/clientes)', async (t) => {
     const viewContent = fs.readFileSync(viewPath, 'utf8');
     assert.ok(viewContent.includes('useDecodificarVin'), 'Debe importar y usar useDecodificarVin');
     assert.ok(viewContent.includes('handleDecodificarVin'), 'Debe contener la función handleDecodificarVin');
-    assert.ok(viewContent.includes('Autocompletar'), 'Debe renderizar el botón de Autocompletar');
+    assert.ok(viewContent.includes('Completar con el VIN'), 'Debe renderizar el enlace para completar con el VIN');
   });
 });
 

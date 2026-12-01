@@ -173,7 +173,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
   async function handleDecodificarVin() {
     const rawVin = formVehiculo.vin.trim();
     if (!rawVin) {
-      setVinFeedback({ tipo: 'error', texto: 'Ingresa un VIN para autocompletar.' });
+      setVinFeedback({ tipo: 'error', texto: 'Escribe el VIN para completar los datos.' });
       return;
     }
     setVinFeedback(null);
@@ -208,6 +208,9 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
   // Modales
   const [showModalCliente, setShowModalCliente] = useState(false);
   const [showModalVehiculo, setShowModalVehiculo] = useState(false);
+  // Cliente creado desde «Nuevo vehículo»: al guardarlo se vuelve al vehículo con ese dueño elegido
+  const [volverAVehiculo, setVolverAVehiculo] = useState(false);
+  const [clienteRecienCreado, setClienteRecienCreado] = useState<(typeof clientes)[number] | null>(null);
 
   // Formulario Nuevo Cliente
   const [formCliente, setFormCliente] = useState({
@@ -355,6 +358,25 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
     }
   }
 
+  function abrirClienteDesdeVehiculo() {
+    const texto = clienteSearchModal.trim();
+    const pareceRut = /\d/.test(texto) && /^[\d.\-kK\s]+$/.test(texto);
+    setFormCliente({ nombre: pareceRut ? '' : texto, rut: pareceRut ? texto : '', telefono: '', email: '' });
+    setClienteError(null);
+    setClienteSuccess(null);
+    setVolverAVehiculo(true);
+    setShowModalVehiculo(false);
+    setShowModalCliente(true);
+  }
+
+  function cerrarModalCliente() {
+    setShowModalCliente(false);
+    if (volverAVehiculo) {
+      setVolverAVehiculo(false);
+      setShowModalVehiculo(true);
+    }
+  }
+
   // Guardar nuevo cliente
   async function handleSubmitCliente(e: React.FormEvent) {
     e.preventDefault();
@@ -379,6 +401,18 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
         telefono: formCliente.telefono.trim() || undefined,
         email: formCliente.email.trim() || undefined,
       });
+
+      if (volverAVehiculo) {
+        setClienteRecienCreado(nuevoCliente);
+        setFormVehiculo((prev) => ({ ...prev, clienteId: nuevoCliente.id }));
+        setClienteSearchModal('');
+        setShowClienteSuggestions(false);
+        setFormCliente({ nombre: '', rut: '', telefono: '', email: '' });
+        setVolverAVehiculo(false);
+        setShowModalCliente(false);
+        setShowModalVehiculo(true);
+        return;
+      }
 
       setClienteSuccess(`Cliente ${nuevoCliente.nombre} registrado con éxito.`);
       setFormCliente({ nombre: '', rut: '', telefono: '', email: '' });
@@ -462,9 +496,9 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
     : null;
 
   // Cliente seleccionado y filtrado para el modal Nuevo Vehículo
-  const clienteSeleccionadoVehiculo = clientes.find(
-    (c) => c.id === formVehiculo.clienteId
-  );
+  const clienteSeleccionadoVehiculo =
+    clientes.find((c) => c.id === formVehiculo.clienteId) ??
+    (clienteRecienCreado?.id === formVehiculo.clienteId ? clienteRecienCreado : undefined);
 
   const filteredClientesModal = clientes.filter((c) => {
     if (!clienteSearchModal.trim()) return true;
@@ -977,7 +1011,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
               <button
                 type="button"
                 className={styles.modalClose}
-                onClick={() => setShowModalCliente(false)}
+                onClick={cerrarModalCliente}
               >
                 ✕
               </button>
@@ -1064,7 +1098,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                 <button
                   type="button"
                   className={styles.btnSecondary}
-                  onClick={() => setShowModalCliente(false)}
+                  onClick={cerrarModalCliente}
                   disabled={savingCliente}
                 >
                   Cancelar
@@ -1150,7 +1184,8 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                         type="text"
                         className={styles.inputControl}
                         style={{ paddingLeft: '34px', paddingRight: clienteSearchModal ? '32px' : '14px' }}
-                        placeholder="Buscar por nombre o RUT del cliente..."
+                        placeholder="Buscar por nombre o RUT"
+                        aria-label="Buscar dueño por nombre o RUT"
                         value={clienteSearchModal}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -1201,11 +1236,17 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
 
                         {filteredClientesModal.length === 0 && (
                           <div style={{ padding: '14px', textAlign: 'center', fontSize: '12.5px', color: 'var(--text-muted)' }}>
-                            No se encontraron clientes con &quot;{clienteSearchModal}&quot;
+                            No hay clientes con «{clienteSearchModal.trim()}».
                           </div>
                         )}
                       </div>
                     )}
+                    <p className={styles.ayudaCampo}>
+                      ¿Es un cliente nuevo?{' '}
+                      <button type="button" className={styles.enlaceAccion} onClick={abrirClienteDesdeVehiculo}>
+                        Registrar cliente nuevo
+                      </button>
+                    </p>
                   </div>
                 )}
               </div>
@@ -1227,11 +1268,10 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                     type="text"
                     required
                     maxLength={7}
-                    style={{ textTransform: 'uppercase', fontFamily: 'monospace' }}
-                    className={`${styles.inputControl} ${
+                    className={`${styles.inputControl} ${styles.inputMayus} ${
                       isPatenteValid === false ? styles.inputError : ''
                     }`}
-                    placeholder="BBBB10 o AA1000"
+                    placeholder="Ej: BBBB10 o AA1000"
                     value={formVehiculo.patente}
                     onChange={(e) =>
                       setFormVehiculo({
@@ -1248,31 +1288,18 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                     <button
                       type="button"
                       onClick={handleDecodificarVin}
-                      disabled={decodificarVinMutation.isPending || !formVehiculo.vin.trim()}
-                      title="Autocompletar marca, modelo y año consultando la base pública NHTSA"
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--accent-primary)',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        cursor: formVehiculo.vin.trim() ? 'pointer' : 'not-allowed',
-                        opacity: formVehiculo.vin.trim() ? 1 : 0.5,
-                        padding: '0 2px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
+                      disabled={decodificarVinMutation.isPending}
+                      className={styles.enlaceAccion}
+                      title="Completa marca, modelo y año consultando la base pública NHTSA"
                     >
-                      {decodificarVinMutation.isPending ? 'Consultando...' : 'Autocompletar'}
+                      {decodificarVinMutation.isPending ? 'Consultando…' : 'Completar con el VIN'}
                     </button>
                   </div>
                   <input
                     type="text"
-                    className={styles.inputControl}
-                    placeholder="17 caracteres (opcional)"
+                    className={`${styles.inputControl} ${styles.inputMayus}`}
+                    placeholder="17 caracteres, opcional"
                     maxLength={17}
-                    style={{ textTransform: 'uppercase', fontFamily: 'monospace' }}
                     value={formVehiculo.vin}
                     onChange={(e) => {
                       setFormVehiculo({ ...formVehiculo, vin: e.target.value.toUpperCase() });
