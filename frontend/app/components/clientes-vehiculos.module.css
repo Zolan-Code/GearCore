@@ -1908,6 +1908,27 @@ td .clientPhoneLink:hover {
   border-top: 1px solid var(--border-color);
 }
 
+.formField > .ayudaCampo {
+  margin: 0;
+}
+
+.clienteListo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.clienteListoTexto {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.clienteListo .modalFooter {
+  margin-top: 14px;
+}
+
 /* La regla global de modo oscuro pinta cabecera y pie con otro fondo; aquí van sobre la tarjeta */
 :global([data-theme="dark"]) .modalCard .modalHeader,
 :global([data-theme="dark"]) .modalCard .modalFooter {

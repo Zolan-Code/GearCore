@@ -371,6 +371,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
 
   function cerrarModalCliente() {
     setShowModalCliente(false);
+    setClienteSuccess(null);
     if (volverAVehiculo) {
       setVolverAVehiculo(false);
       setShowModalVehiculo(true);
@@ -414,13 +415,9 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
         return;
       }
 
-      setClienteSuccess(`Cliente ${nuevoCliente.nombre} registrado con éxito.`);
+      setClienteRecienCreado(nuevoCliente);
+      setClienteSuccess(`${nuevoCliente.nombre} quedó registrado.`);
       setFormCliente({ nombre: '', rut: '', telefono: '', email: '' });
-
-      setTimeout(() => {
-        setShowModalCliente(false);
-        setClienteSuccess(null);
-      }, 1200);
     } catch (err: any) {
       setClienteError(err.message || 'Error al guardar cliente.');
     } finally {
@@ -1020,10 +1017,29 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
             {clienteError && (
               <div className={`${styles.alertBox} ${styles.alertError}`}>{clienteError}</div>
             )}
-            {clienteSuccess && (
-              <div className={`${styles.alertBox} ${styles.alertSuccess}`}>{clienteSuccess}</div>
-            )}
-
+            {clienteSuccess && clienteRecienCreado ? (
+              <div className={styles.clienteListo}>
+                <p className={styles.clienteListoTexto}>{clienteSuccess}</p>
+                <p className={styles.ayudaCampo}>¿Trae un vehículo? Regístralo ahora con este dueño ya elegido.</p>
+                <div className={styles.modalFooter}>
+                  <button type="button" className={styles.btnSecondary} onClick={cerrarModalCliente}>
+                    Listo
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.btnPrimary}
+                    onClick={() => {
+                      const id = clienteRecienCreado.id;
+                      cerrarModalCliente();
+                      handleAbrirModalVehiculo(id);
+                    }}
+                    autoFocus
+                  >
+                    Registrar su vehículo
+                  </button>
+                </div>
+              </div>
+            ) : (
             <form onSubmit={handleSubmitCliente} className={styles.formGrid}>
               <div className={styles.formField}>
                 <label>
@@ -1046,10 +1062,10 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                   <span>RUT *</span>
                   <span className={styles.fieldHint}>
                     {isRutValid === true && (
-                      <span className={styles.fieldValid}>✓ Formato y DV válido</span>
+                      <span className={styles.fieldValid}>✓ Válido</span>
                     )}
                     {isRutValid === false && (
-                      <span className={styles.fieldInvalid}>✗ RUT o DV incorrecto</span>
+                      <span className={styles.fieldInvalid}>✗ Inválido</span>
                     )}
                   </span>
                 </label>
@@ -1069,9 +1085,13 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
 
               <div className={styles.formRow2}>
                 <div className={styles.formField}>
-                  <label>Teléfono</label>
+                  <label htmlFor="cliente-telefono">Teléfono</label>
                   <input
-                    type="text"
+                    id="cliente-telefono"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    aria-describedby="cliente-telefono-ayuda"
                     className={styles.inputControl}
                     placeholder="+56 9 1234 5678"
                     value={formCliente.telefono}
@@ -1079,6 +1099,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                       setFormCliente({ ...formCliente, telefono: e.target.value })
                     }
                   />
+                  <span id="cliente-telefono-ayuda" className={styles.ayudaCampo}>Se usa para avisar por WhatsApp</span>
                 </div>
                 <div className={styles.formField}>
                   <label>Correo electrónico</label>
@@ -1112,6 +1133,7 @@ export default function ClientesVehiculosView({ userRole }: ClientesVehiculosPro
                 </button>
               </div>
             </form>
+            )}
           </div>
         </div>
       )}
