@@ -1021,3 +1021,137 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------
+ * Orden: el dibujo manda; la lista de daños a la derecha y cada daño
+ * se edita en su propia fila. Un solo marco y un solo fondo.
+ * ------------------------------------------------------------------ */
+.canvasColumn {
+  justify-content: center;
+}
+
+.vehicleCanvasContainer {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.blueprintCard {
+  max-width: 680px;
+  max-height: none;
+}
+
+.sidebarColumn {
+  gap: 12px;
+  background: var(--bg-surface);
+}
+
+.damageListTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.emptyStateList {
+  margin: 0;
+  padding: 0;
+  border: none;
+  text-align: left;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.damageItemsList {
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-color);
+}
+
+.damageItemRow,
+.damageItemRow:hover {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.damageItemMain {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 4px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.damageItemMain:hover .damageItemText {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.damageItemMain:focus-visible {
+  outline: 2px solid #1fa8d1;
+  outline-offset: -2px;
+}
+
+.damageItemMain .pinMiniBadge {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  margin-top: 1px;
+}
+
+.damageItemInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.damageItemText {
+  white-space: normal;
+}
+
+.damageItemVista {
+  margin-left: 0;
+}
+
+.damageItemRow .btnQuitarFila {
+  margin-top: 7px;
+}
+
+.damageItemRowActive .damageItemText {
+  font-weight: 600;
+}
+
+.editorDanio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-basis: 100%;
+  padding: 2px 4px 14px 36px;
+}
+
+.modalFooter {
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .editorDanio {
+    padding-left: 4px;
+  }
+}

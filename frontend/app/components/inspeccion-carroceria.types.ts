@@ -43,17 +43,9 @@ export const VISTAS_CONFIG: Record<
     isMirrored?: boolean;
   }
 > = {
-  LADO_DERECHO: {
-    label: 'Lado derecho (copiloto)',
-    shortLabel: 'Lado Der.',
-    viewBox: '0 0 615 230',
-    imageSrc: '/assets/inspeccion/auto-perfil.png',
-    aspectRatio: '615 / 230',
-    isMirrored: true,
-  },
   LADO_IZQUIERDO: {
-    label: 'Lado izquierdo (conductor)',
-    shortLabel: 'Lado Izq.',
+    label: 'Lado del conductor',
+    shortLabel: 'Lado conductor',
     viewBox: '0 0 615 230',
     imageSrc: '/assets/inspeccion/auto-perfil.png',
     aspectRatio: '615 / 230',
@@ -61,11 +53,19 @@ export const VISTAS_CONFIG: Record<
   },
   FRONTAL: {
     label: 'Frente',
-    shortLabel: 'Frontal',
+    shortLabel: 'Frente',
     viewBox: '0 0 296 225',
     imageSrc: '/assets/inspeccion/auto-frontal.png',
     aspectRatio: '296 / 225',
     isMirrored: false,
+  },
+  LADO_DERECHO: {
+    label: 'Lado del copiloto',
+    shortLabel: 'Lado copiloto',
+    viewBox: '0 0 615 230',
+    imageSrc: '/assets/inspeccion/auto-perfil.png',
+    aspectRatio: '615 / 230',
+    isMirrored: true,
   },
   TRASERA: {
     label: 'Parte trasera',
@@ -76,8 +76,8 @@ export const VISTAS_CONFIG: Record<
     isMirrored: false,
   },
   SUPERIOR: {
-    label: 'Vista superior (techo y capó)',
-    shortLabel: 'Superior',
+    label: 'Techo y capó',
+    shortLabel: 'Techo',
     viewBox: '0 0 615 296',
     imageSrc: '/assets/inspeccion/auto-superior.png',
     aspectRatio: '615 / 296',

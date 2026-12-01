@@ -28,7 +28,7 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
   readOnly = false,
   onGuardar,
 }) => {
-  const [vistaActual, setVistaActual] = useState<VistaCarroceria>('LADO_DERECHO');
+  const [vistaActual, setVistaActual] = useState<VistaCarroceria>('LADO_IZQUIERDO');
   const [danios, setDanios] = useState<DanioCarroceria[]>(daniosIniciales);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [notaAdicional, setNotaAdicional] = useState<string>(textoInicial);
@@ -41,11 +41,14 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
     }
   }, [isOpen, daniosIniciales, textoInicial]);
 
+  useEffect(() => {
+    if (selectedPinId) document.getElementById(`danio-${selectedPinId}`)?.scrollIntoView({ block: 'nearest' });
+  }, [selectedPinId]);
+
   if (!isOpen) return null;
 
   // Filtrar daños pertenecientes a la vista activa
   const daniosVistaActual = danios.filter((d) => d.vista === vistaActual);
-  const pinActivo = danios.find((d) => d.id === selectedPinId);
 
   // Manejo de clic o toque en el lienzo para estampar un nuevo pin
   const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -160,11 +163,6 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
         <div className={styles.modalBody}>
           {/* Columna Izquierda: Lienzo Interactivo */}
           <div className={styles.canvasColumn}>
-            <p className={styles.canvasInstruction}>
-              <strong>{VISTAS_CONFIG[vistaActual].label}</strong>
-              {!readOnly && daniosVistaActual.length === 0 && <span> Sin daños en esta vista.</span>}
-            </p>
-
             <div className={styles.vehicleCanvasContainer}>
               <div
                 className={styles.blueprintCard}
@@ -196,61 +194,10 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
             </div>
           </div>
 
-          {/* Columna Derecha: Editor del pin activo y lista total de daños */}
+          {/* Columna derecha: lista de daños; el daño elegido se edita en su propia fila */}
           <div className={styles.sidebarColumn}>
-            {/* Editor del Pin Seleccionado */}
-            {pinActivo && !readOnly ? (
-              <div className={styles.activePinCard}>
-                <div className={styles.activePinHeader}>
-                  <span className={styles.activePinTitle}>
-                    <span className={styles.pinMiniBadge}>{pinActivo.numero}</span>
-                    <span>Daño {pinActivo.numero}</span>
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.btnDeletePin}
-                    onClick={() => handleDeletePin(pinActivo.id)}
-                  >
-                    Quitar
-                  </button>
-                </div>
-
-                {/* Chips de tipo de daño */}
-                <div>
-                  <span className={styles.rotulo}>Tipo de daño</span>
-                  <div className={styles.damageChipsGroup}>
-                    {TIPOS_DANIO.map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        aria-pressed={pinActivo.tipo === t.id}
-                        className={`${styles.damageChip} ${pinActivo.tipo === t.id ? styles.damageChipActive : ''}`}
-                        onClick={() => handleUpdatePin(pinActivo.id, { tipo: t.id })}
-                      >
-                        {t.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Detalle o nota específica del punto */}
-                <div>
-                  <label className={styles.rotulo} htmlFor="insp-observacion">Observación (opcional)</label>
-                  <input
-                    id="insp-observacion"
-                    type="text"
-                    className={styles.pinDescInput}
-                    placeholder="Ej: raya profunda en la puerta"
-                    value={pinActivo.descripcion}
-                    onChange={(e) => handleUpdatePin(pinActivo.id, { descripcion: e.target.value })}
-                  />
-                </div>
-              </div>
-            ) : null}
-
-            {/* Listado de todos los daños marcados en el auto */}
             <div className={styles.damageListTitle}>
-              <span>Daños marcados ({danios.length})</span>
+              <span>Daños ({danios.length})</span>
               {danios.length > 0 && !readOnly && (
                 <button
                   type="button"
@@ -265,60 +212,95 @@ export const InspeccionCarroceriaModal: React.FC<InspeccionCarroceriaModalProps>
               )}
             </div>
 
-            <div className={styles.damageItemsList}>
-              {danios.length === 0 ? (
-                <div className={styles.emptyStateList}>
-                  {readOnly ? 'No se registraron daños en carrocería.' : 'Aún no hay daños. Haz clic sobre el vehículo para marcar el primero.'}
-                </div>
-              ) : (
-                danios.map((d) => {
+            {danios.length === 0 ? (
+              <p className={styles.emptyStateList}>
+                {readOnly
+                  ? 'No se registraron daños en la carrocería.'
+                  : 'Todavía no hay daños. Haz clic en el vehículo donde veas uno y aparecerá aquí.'}
+              </p>
+            ) : (
+              <ol className={styles.damageItemsList}>
+                {danios.map((d) => {
                   const isActive = d.id === selectedPinId;
                   return (
-                    <div
+                    <li
                       key={d.id}
+                      id={`danio-${d.id}`}
                       className={`${styles.damageItemRow} ${isActive ? styles.damageItemRowActive : ''}`}
-                      onClick={() => {
-                        setVistaActual(d.vista);
-                        setSelectedPinId(d.id);
-                      }}
-                      title="Clic para ver este punto en la silueta"
                     >
-                      <div className={styles.damageItemLeft}>
+                      <button
+                        type="button"
+                        className={styles.damageItemMain}
+                        aria-expanded={readOnly ? undefined : isActive}
+                        onClick={() => {
+                          setVistaActual(d.vista);
+                          setSelectedPinId(isActive && !readOnly ? null : d.id);
+                        }}
+                      >
                         <span className={styles.pinMiniBadge}>{d.numero}</span>
-                        <div style={{ minWidth: 0 }}>
-                          <span className={styles.damageItemText}>{TIPOS_DANIO.find((t) => t.id === d.tipo)?.label || d.tipo}</span>
-                          {d.descripcion && (
+                        <span className={styles.damageItemInfo}>
+                          <span className={styles.damageItemText}>
+                            {TIPOS_DANIO.find((t) => t.id === d.tipo)?.label || d.tipo}
+                          </span>
+                          <span className={styles.damageItemVista}>{VISTAS_CONFIG[d.vista].label}</span>
+                          {d.descripcion && !isActive && (
                             <span className={styles.damageItemNota}>{d.descripcion}</span>
                           )}
-                          <span className={styles.damageItemVista}>{VISTAS_CONFIG[d.vista].label}</span>
-                        </div>
-                      </div>
+                        </span>
+                      </button>
                       {!readOnly && (
                         <button
                           type="button"
                           className={styles.btnQuitarFila}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeletePin(d.id);
-                          }}
+                          onClick={() => handleDeletePin(d.id)}
                           aria-label={`Quitar daño ${d.numero}`}
+                          title="Quitar"
                         >
                           ✕
                         </button>
                       )}
-                    </div>
+
+                      {isActive && !readOnly && (
+                        <div className={styles.editorDanio}>
+                          <div>
+                            <span className={styles.rotulo}>Tipo de daño</span>
+                            <div className={styles.damageChipsGroup}>
+                              {TIPOS_DANIO.map((t) => (
+                                <button
+                                  key={t.id}
+                                  type="button"
+                                  aria-pressed={d.tipo === t.id}
+                                  className={`${styles.damageChip} ${d.tipo === t.id ? styles.damageChipActive : ''}`}
+                                  onClick={() => handleUpdatePin(d.id, { tipo: t.id })}
+                                >
+                                  {t.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <div>
+                            <label className={styles.rotulo} htmlFor="insp-observacion">Observación (opcional)</label>
+                            <input
+                              id="insp-observacion"
+                              type="text"
+                              className={styles.pinDescInput}
+                              placeholder="Ej: raya profunda en la puerta"
+                              value={d.descripcion}
+                              onChange={(e) => handleUpdatePin(d.id, { descripcion: e.target.value })}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </li>
                   );
-                })
-              )}
-            </div>
+                })}
+              </ol>
+            )}
           </div>
         </div>
 
         {/* Footer del Modal */}
         <div className={styles.modalFooter}>
-          <div className={styles.footerLeft}>
-            {danios.length === 0 ? 'Sin daños marcados' : danios.length === 1 ? '1 daño marcado' : `${danios.length} daños marcados`}
-          </div>
           <div className={styles.footerActions}>
             <button
               type="button"

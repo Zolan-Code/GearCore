@@ -58,7 +58,7 @@ describe('Inspección de Carrocería — Registro Visual e Interactivo de Daños
     assert.strictEqual(parseado.danios[0].tipo, 'Rayón');
     assert.strictEqual(parseado.danios[0].vista, 'FRONTAL');
     assert.strictEqual(parseado.resumen.includes('Observación inicial'), true);
-    assert.strictEqual(parseado.resumen.includes('[#1 Frontal]'), true);
+    assert.strictEqual(parseado.resumen.includes('[#1 Frente]'), true);
   });
 
   it('serializarRegistroCarroceria genera texto compatible cuando no hay daños visuales', () => {
