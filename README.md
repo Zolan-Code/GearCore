@@ -218,8 +218,8 @@ npm install
 
 Desde la carpeta `backend/`:
 ```bash
-# Crear la base y sus tablas desde schema.prisma
-npx prisma db push
+# Crear las tablas aplicando las migraciones de prisma/migrations
+npx prisma migrate deploy
 
 # Crear usuarios de prueba (admin, asesor y mecánico; clave Password123!)
 npm run seed:users
